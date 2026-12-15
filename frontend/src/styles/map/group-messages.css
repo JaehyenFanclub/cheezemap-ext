@@ -6116,7 +6116,7 @@ body.dark .schedule-modal .schedule-check {
     display: grid;
     gap: 3px;
     padding: 10px 12px;
-    border: 1px solid var(--line);
+    border: 1px solid #eadfca;
     border-radius: 12px;
     background: #fffdfa;
     text-align: left;
@@ -6129,3 +6129,21 @@ body.dark .schedule-modal .schedule-check {
 body.dark .schedule-hotels button { background: #2b2925; border-color: #4a4740; color: inherit; }
 body.dark .schedule-hotels button.active,
 body.dark .schedule-hotels button:hover { border-color: #e8a317; background: #3a3220; }
+
+/* 경로 제안 모달: 여행 테마 칩 */
+.schedule-themes { display: grid; gap: 6px; }
+.schedule-themes > span { font-size: 12px; font-weight: 700; }
+.schedule-themes > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.schedule-themes button {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 9px 6px; border: 1px solid #eadfca; border-radius: 12px;
+    background: #fffdfa; font-size: 12px; font-weight: 700; color: inherit; cursor: pointer;
+}
+.schedule-themes button.active { border-color: #e8a317; background: #fff6dc; color: #9a6a00; }
+body.dark .schedule-themes button { background: #2b2925; border-color: #4a4740; }
+body.dark .schedule-themes button.active { border-color: #e8a317; background: #3a3220; color: #f2c45a; }
+.schedule-theme-desc { margin: 2px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff8e6; color: #7a5a12; font-size: 12px; line-height: 1.5; }
+body.dark .schedule-theme-desc { background: #332c1d; color: #e9cf8f; }
+/* 테마 설명이 있어도 스크롤 없이 들어가도록 간격을 줄인다 (.modal p의 아래 여백 제거) */
+.schedule-modal form { gap: 12px; }
+.schedule-modal .schedule-theme-desc { margin: 0; }

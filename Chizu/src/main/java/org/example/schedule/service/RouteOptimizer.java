@@ -12,14 +12,13 @@ public class RouteOptimizer {
 
     public record Result(List<Slot> slots, Integer returnMinutes) {}
 
-    static final int STAY = 60; // 프런트 기본 체류 시간과 같다
 
     /**
      * AI 순서가 기본이고, 서버는 안전장치다. home(숙소)이 있으면 숙소→…→숙소 기준으로 2-opt(영업시간 위반 수 먼저, 그다음 거리).
      * 위반이 줄거나 거리가 10% 넘게 줄 때만 바꾸고, 아니면 AI 결과를 그대로 돌려준다(returnMinutes null).
      * 바꾸면 이동 분은 거리로 다시 계산하고 AI 메모는 지운다.
      */
-    public static Result reorder(List<Slot> day, Map<String, double[]> coords, double[] home, LocalTime depart, Map<String, String> hours) {
+    public static Result reorder(List<Slot> day, Map<String, double[]> coords, double[] home, LocalTime depart, Map<String, String> hours, int stay) {
         if (day.size() < 2 || !day.stream().allMatch(s -> coords.containsKey(s.id()))) return new Result(day, null);
         List<Slot> best = new ArrayList<>(day);
         for (boolean improved = true; improved; ) {
@@ -28,13 +27,13 @@ public class RouteOptimizer {
                 for (int j = i + 1; j < best.size(); j++) {
                     List<Slot> next = new ArrayList<>(best);
                     Collections.reverse(next.subList(i, j + 1));
-                    if (cost(next, coords, home, depart, hours) < cost(best, coords, home, depart, hours) - 1) {
+                    if (cost(next, coords, home, depart, hours, stay) < cost(best, coords, home, depart, hours, stay) - 1) {
                         best = next;
                         improved = true;
                     }
                 }
         }
-        int aiLate = late(day, coords, home, depart, hours), bestLate = late(best, coords, home, depart, hours);
+        int aiLate = late(day, coords, home, depart, hours, stay), bestLate = late(best, coords, home, depart, hours, stay);
         boolean better = bestLate < aiLate || (bestLate == aiLate && length(best, coords, home) < length(day, coords, home) * 0.9);
         if (!better) return new Result(day, null);
         List<Slot> out = new ArrayList<>();
@@ -46,8 +45,8 @@ public class RouteOptimizer {
     }
 
     // 위반 하나는 1000km만큼 나쁘다: 거리보다 영업시간이 항상 우선
-    private static double cost(List<Slot> order, Map<String, double[]> coords, double[] home, LocalTime depart, Map<String, String> hours) {
-        return late(order, coords, home, depart, hours) * 1_000_000.0 + length(order, coords, home);
+    private static double cost(List<Slot> order, Map<String, double[]> coords, double[] home, LocalTime depart, Map<String, String> hours, int stay) {
+        return late(order, coords, home, depart, hours, stay) * 1_000_000.0 + length(order, coords, home);
     }
 
     private static double length(List<Slot> order, Map<String, double[]> coords, double[] home) {
@@ -62,33 +61,33 @@ public class RouteOptimizer {
     }
 
     /** 영업시간 안에 머물 수 없는 장소 수. 문 열기 전에 도착하면 열 때까지 기다린다. */
-    private static int late(List<Slot> order, Map<String, double[]> coords, double[] home, LocalTime depart, Map<String, String> hours) {
+    private static int late(List<Slot> order, Map<String, double[]> coords, double[] home, LocalTime depart, Map<String, String> hours, int stay) {
         int now = depart.toSecondOfDay() / 60, bad = 0;
         double[] prev = home;
         for (Slot s : order) {
             double[] here = coords.get(s.id());
             now += prev == null ? 0 : minutes(prev, here);
-            int start = start(hours.get(s.id()), now);
+            int start = start(hours.get(s.id()), now, stay);
             if (start < 0) bad++;
             else now = start;
-            now += STAY;
+            now += stay;
             prev = here;
         }
         return bad;
     }
 
     /**
-     * "10:00-18:00, 19:00-22:00"에서 arrive 이후 STAY만큼 머물 수 있는 가장 이른 시작 시각(분). 열 때까지 기다리는 것 포함.
+     * "10:00-18:00, 19:00-22:00"에서 arrive 이후 stay분 머물 수 있는 가장 이른 시작 시각(분). 열 때까지 기다리는 것 포함.
      * 그런 구간이 없으면 -1. 정보 없음·24시간·휴무 문자열은 도착 시각 그대로(휴무는 앞 단계에서 이미 걸렀다).
      */
-    static int start(String hours, int arrive) {
+    static int start(String hours, int arrive, int stay) {
         if (hours == null || !hours.contains(":")) return arrive;
         for (String range : hours.split(", ")) {
             String[] t = range.split("-");
             int o = toMinutes(t[0]), c = toMinutes(t[1]);
             if (c <= o) c += 1440; // 자정 넘어 닫는 곳
             int begin = Math.max(arrive, o);
-            if (begin + STAY <= c) return begin;
+            if (begin + stay <= c) return begin;
         }
         return -1;
     }

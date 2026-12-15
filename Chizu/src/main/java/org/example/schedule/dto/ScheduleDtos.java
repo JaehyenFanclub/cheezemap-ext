@@ -11,7 +11,7 @@ import java.util.List;
 public class ScheduleDtos {
     public record SuggestRequest(@NotNull Long groupId, @NotNull LocalDate startDate, @Min(1) @Max(7) int days,
                                  LocalTime departTime, boolean includeExtra, String language,
-                                 String lodgingName, Double lodgingLat, Double lodgingLng, @jakarta.validation.constraints.Size(max = 100) String title) {}
+                                 String lodgingName, Double lodgingLat, Double lodgingLng, @jakarta.validation.constraints.Size(max = 100) String title, TripTheme theme) {}
 
     public record ScheduleSummary(Long scheduleId, String title, LocalDate startDate, int days, LocalDateTime createdAt) {}
 
@@ -21,5 +21,5 @@ public class ScheduleDtos {
 
     public record ScheduleDetail(Long scheduleId, String title, LocalDate startDate, int days, LocalTime departTime,
                                  List<List<ItemDto>> plan, List<ExcludedDto> excluded,
-                                 String lodgingName, Double lodgingLat, Double lodgingLng, List<Integer> returnMinutes) {}
+                                 String lodgingName, Double lodgingLat, Double lodgingLng, List<Integer> returnMinutes, TripTheme theme) {}
 }

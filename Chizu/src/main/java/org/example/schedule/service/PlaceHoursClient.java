@@ -109,9 +109,9 @@ public class PlaceHoursClient {
         return "%02d:%02d".formatted(t.path("hour").asInt(), t.path("minute").asInt());
     }
 
-    public List<Candidate> nearby(double lat, double lng, double radiusMeters) {
+    public List<Candidate> nearby(double lat, double lng, double radiusMeters, List<String> types) {
         Map<String, Object> body = Map.of(
-                "includedTypes", List.of("tourist_attraction", "museum", "park", "restaurant", "cafe"),
+                "includedTypes", types,
                 "maxResultCount", 20,
                 "languageCode", "ja",
                 "locationRestriction", Map.of("circle", Map.of(

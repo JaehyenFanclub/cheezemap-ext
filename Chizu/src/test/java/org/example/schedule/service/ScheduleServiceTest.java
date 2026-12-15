@@ -62,7 +62,7 @@ class ScheduleServiceTest {
     }
 
     SuggestRequest req() {
-        return new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 2, null, false, null, null, null, null, null);
+        return new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 2, null, false, null, null, null, null, null, null);
     }
 
     @Test
@@ -115,7 +115,7 @@ class ScheduleServiceTest {
         when(hours.weeklyHours("gp1")).thenReturn(java.util.Map.of(java.time.DayOfWeek.MONDAY, "10:00-18:00"));
         when(gemini.generate(any())).thenReturn(new ScheduleValidator.Plan(List.of(List.of(new ScheduleValidator.Slot("g:1", 20, null))), null, List.of(25)));
         when(scheduleRepo.save(any())).thenAnswer(i -> i.getArgument(0));
-        var d = service.suggest("t", new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 1, null, false, "ko", "호텔", 35.6, 139.7, " 도쿄 여행 "));
+        var d = service.suggest("t", new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 1, null, false, "ko", "호텔", 35.6, 139.7, " 도쿄 여행 ", null));
         var prompt = ArgumentCaptor.forClass(String.class);
         verify(gemini).generate(prompt.capture());
         assertTrue(prompt.getValue().contains("숙소: 호텔 | 35.6,139.7"));
@@ -148,25 +148,30 @@ class ScheduleServiceTest {
     void 후보_조회가_실패해도_나머지를_저장한다() {
         when(groupRepo.findById(1L)).thenReturn(Optional.of(group(me)));
         when(pgRepo.findByGroupId(1L)).thenReturn(List.of(pg(place(1, 37.5)), pg(place(3, null))));
-        when(hours.nearby(anyDouble(), anyDouble(), anyDouble())).thenReturn(List.of(new PlaceHoursClient.Candidate("x", "n", "t", 37.5, 127.0, java.util.Map.of(java.time.DayOfWeek.TUESDAY, "11:00-21:00"))));
+        when(hours.nearby(anyDouble(), anyDouble(), anyDouble(), any())).thenReturn(List.of(new PlaceHoursClient.Candidate("x", "n", "t", 37.5, 127.0, java.util.Map.of(java.time.DayOfWeek.TUESDAY, "11:00-21:00"))));
         when(gemini.generate(any())).thenReturn(new ScheduleValidator.Plan(List.of(
                 List.of(new ScheduleValidator.Slot("g:1", null, null), new ScheduleValidator.Slot("c:x", null, null)), List.of()), null));
         when(autoPlace.getOrFetchPlace("x")).thenThrow(new IllegalArgumentException("fail"));
         when(scheduleRepo.save(any())).thenAnswer(i -> i.getArgument(0));
-        var d = service.suggest("t", new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 2, null, true, "ko", null, null, null, null));
+        var d = service.suggest("t", new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 2, null, true, "ko", null, null, null, null, org.example.schedule.dto.TripTheme.FAMILY));
         assertEquals(1, d.plan().get(0).size());
         assertEquals("좌표 없음", d.excluded().get(0).reason());
         var prompt = ArgumentCaptor.forClass(String.class);
         verify(gemini).generate(prompt.capture());
         assertTrue(prompt.getValue().contains("c:x | n | t | 37.5,127.0 | 영업: 1일차 휴무 / 2일차 11:00-21:00"));
         verify(autoPlace, never()).getOrFetchPlace("x"); // 월요일 휴무라 검증에서 빠짐
+        // 가족 테마: 후보 종류·체류·규칙이 테마 값으로 들어가고 일정에 테마가 남는다
+        verify(hours).nearby(anyDouble(), anyDouble(), anyDouble(), org.mockito.ArgumentMatchers.eq(org.example.schedule.dto.TripTheme.FAMILY.placeTypes));
+        assertTrue(prompt.getValue().contains("약 90분 머문다"));
+        assertTrue(prompt.getValue().contains("여행 테마: 가족여행(아이 동반)\n- 하루 최대 5곳, 19:00 전에"));
+        assertEquals(org.example.schedule.dto.TripTheme.FAMILY, d.theme());
     }
 
     @Test
     void 고른_후보는_영업시간과_함께_저장한다() {
         when(groupRepo.findById(1L)).thenReturn(Optional.of(group(me)));
         when(pgRepo.findByGroupId(1L)).thenReturn(List.of(pg(place(1, 37.5))));
-        when(hours.nearby(anyDouble(), anyDouble(), anyDouble())).thenReturn(List.of(new PlaceHoursClient.Candidate("x", "n", "t", 37.5, 127.0, java.util.Map.of(java.time.DayOfWeek.TUESDAY, "11:00-21:00"))));
+        when(hours.nearby(anyDouble(), anyDouble(), anyDouble(), any())).thenReturn(List.of(new PlaceHoursClient.Candidate("x", "n", "t", 37.5, 127.0, java.util.Map.of(java.time.DayOfWeek.TUESDAY, "11:00-21:00"))));
         when(gemini.generate(any())).thenReturn(new ScheduleValidator.Plan(List.of(List.of(), List.of(new ScheduleValidator.Slot("c:x", null, null))), null));
         var dto = mock(org.example.autoPlace.DTO.AutoPlaceResponseDto.class);
         when(dto.getPlaceId()).thenReturn(9L);
@@ -174,7 +179,7 @@ class ScheduleServiceTest {
         Place cand = place(9, 37.5);
         when(placeRepo.findById(9L)).thenReturn(Optional.of(cand));
         when(scheduleRepo.save(any())).thenAnswer(i -> i.getArgument(0));
-        service.suggest("t", new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 2, null, true, "ko", null, null, null, null));
+        service.suggest("t", new SuggestRequest(1L, LocalDate.of(2026, 12, 7), 2, null, true, "ko", null, null, null, null, null));
         assertEquals("2=11:00-21:00", cand.getOpeningHours());
     }
 }

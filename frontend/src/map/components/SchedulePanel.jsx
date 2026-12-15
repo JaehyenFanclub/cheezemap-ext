@@ -8,7 +8,7 @@ const addDays = (date, n) => {
     d.setUTCDate(d.getUTCDate() + n);
     return d.toISOString().slice(0, 10);
 };
-const DEFAULT_STAY = 60;
+const THEME_STAY = { FAMILY: 90 }; // 서버 TripTheme.stayMinutes와 같다, 나머지는 60
 const toMinutes = time => { const [h, m] = String(time).split(":").map(Number); return h * 60 + m; };
 // 서버 RouteOptimizer.start와 같은 규칙: "11:00-14:30, 17:00-22:00"에서 stay분 머물 수 있는 가장 이른 시각. 못 찾으면 도착 시각 그대로
 const startAt = (hours, reach, stay) => {
@@ -37,7 +37,7 @@ export default function SchedulePanel({ schedule, mapRef, route, onClose }) {
     const dayLabel = n => (language === "en" ? `${t("schedule.day")} ${n}` : `${n}${t("schedule.day")}`);
     const date = n => addDays(schedule.startDate, n);
     const { close } = route; // useCallback으로 고정된 함수
-    const stayOf = p => stays[`${day}-${p.placeId}`] ?? DEFAULT_STAY;
+    const stayOf = p => stays[`${day}-${p.placeId}`] ?? THEME_STAY[schedule.theme] ?? 60;
 
     const back = schedule.returnMinutes?.[day]; // 마지막 장소 → 숙소 이동 분 (옛 일정엔 없음)
     // 각 지점의 도착/출발 시각(분)
@@ -100,6 +100,7 @@ export default function SchedulePanel({ schedule, mapRef, route, onClose }) {
                         <span><i className="ti ti-calendar"></i>{schedule.startDate}{schedule.days > 1 && ` ~ ${date(schedule.days - 1)}`}</span>
                         <span><i className="ti ti-clock"></i>{String(schedule.departTime).slice(0, 5)}</span>
                         {lodging && <span><i className="ti ti-bed"></i>{lodging.name}</span>}
+                        {schedule.theme && <span className="schedule-theme-badge"><i className="ti ti-sparkles"></i>{t(`schedule.theme.${schedule.theme}`)}</span>}
                     </p>
                 </div>
                 <button type="button" className="schedule-close" aria-label={t("schedule.close")} onClick={() => { close(); onClose(); }}>

@@ -6,7 +6,8 @@ import { suggestSchedule } from "../schedules.js";
 import { TOKYO_STATION, searchBestPlace, searchPlaces, toLatLng } from "../googlePlaces.js";
 
 const today = () => new Date().toLocaleDateString("sv"); // YYYY-MM-DD (로컬 날짜)
-const INIT = { groupId: "", startDate: today(), days: 1, departTime: "09:00", includeExtra: false, lodging: "", title: "" };
+const INIT = { groupId: "", startDate: today(), days: 1, departTime: "09:00", includeExtra: false, lodging: "", title: "", theme: "" };
+const THEMES = { FAMILY: "ti-friends", COUPLE: "ti-heart", FRIENDS: "ti-users", SOLO: "ti-user" }; // 서버 TripTheme과 같은 값
 
 // 그룹 장소로 AI 일정 제안 받기. 성공하면 onResult(상세)로 넘기고 닫는다.
 export default function ScheduleModal({ onResult }) {
@@ -52,7 +53,7 @@ export default function ScheduleModal({ onResult }) {
             const picked = hotel || (name ? await searchBestPlace(name, TOKYO_STATION, language) : null);
             if (name && !picked?.position) throw new Error(t("schedule.lodgingNotFound"));
             const lodging = picked ? { lodgingName: picked.name, lodgingLat: picked.position.lat, lodgingLng: picked.position.lng } : {};
-            const detail = await suggestSchedule({ ...form, ...lodging, groupId: Number(form.groupId), days: Number(form.days), language });
+            const detail = await suggestSchedule({ ...form, ...lodging, groupId: Number(form.groupId), days: Number(form.days), theme: form.theme || null, language });
             onResult(detail);
             closeModal();
         } catch (error) {
@@ -69,6 +70,18 @@ export default function ScheduleModal({ onResult }) {
             {groups && !groups.length ? <p>{t("schedule.noGroup")}</p> : (
                 <form onSubmit={submit}>
                     <label>{t("schedule.name")}<input type="text" maxLength={100} placeholder={t("schedule.nameHint")} value={form.title} onChange={set("title")} /></label>
+                    <div className="schedule-themes" role="radiogroup" aria-label={t("schedule.theme")}>
+                        <span>{t("schedule.theme")}</span>
+                        <div>
+                            {Object.entries(THEMES).map(([key, icon]) => (
+                                <button key={key} type="button" role="radio" aria-checked={form.theme === key} className={form.theme === key ? "active" : ""}
+                                    onClick={() => setForm(prev => ({ ...prev, theme: prev.theme === key ? "" : key }))}>
+                                    <i className={`ti ${icon}`}></i>{t(`schedule.theme.${key}`)}
+                                </button>
+                            ))}
+                        </div>
+                        {form.theme && <p className="schedule-theme-desc" aria-live="polite">{t(`schedule.themeDesc.${form.theme}`)}</p>}
+                    </div>
                     <label>{t("schedule.group")}
                         <select value={form.groupId} onChange={set("groupId")} required disabled={!groups || busy}>
                             {groups?.map(g => <option key={g.groupId} value={g.groupId}>{g.groupName}</option>)}

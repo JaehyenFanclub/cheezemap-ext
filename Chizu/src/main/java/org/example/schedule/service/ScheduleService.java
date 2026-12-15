@@ -19,6 +19,7 @@ import org.example.place.domain.Place;
 import org.example.place.repository.PlaceRepository;
 import org.example.placeGroup.repository.PlaceGroupRepository;
 import org.example.schedule.dto.ScheduleDtos.*;
+import org.example.schedule.dto.TripTheme;
 import org.example.schedule.entity.Schedule;
 import org.example.schedule.entity.ScheduleItem;
 import org.example.schedule.repository.ScheduleRepository;
@@ -74,13 +75,15 @@ public class ScheduleService {
         });
 
         Set<String> allowed = new HashSet<>(places.keySet());
+        TripTheme theme = req.theme();
+        int stay = theme == null ? 60 : theme.stayMinutes; // 테마별 기본 체류 (프런트 기본값과 같다)
         Map<String, PlaceHoursClient.Candidate> cands = new LinkedHashMap<>();
         if (req.includeExtra()) {
             double lat = places.values().stream().mapToDouble(Place::getPlaceLatitude).average().orElse(0);
             double lng = places.values().stream().mapToDouble(Place::getPlaceLongitude).average().orElse(0);
             double far = places.values().stream().mapToDouble(p -> meters(lat, lng, p.getPlaceLatitude(), p.getPlaceLongitude())).max().orElse(0);
             Set<String> own = places.values().stream().map(Place::getGooglePlaceId).filter(Objects::nonNull).collect(Collectors.toSet());
-            placeHoursClient.nearby(lat, lng, Math.max(1000, Math.min(10000, far))).stream()
+            placeHoursClient.nearby(lat, lng, Math.max(1000, Math.min(10000, far)), theme == null ? TripTheme.DEFAULT_TYPES : theme.placeTypes).stream()
                     .filter(c -> !own.contains(c.googlePlaceId())).forEach(c -> cands.put("c:" + c.googlePlaceId(), c));
             allowed.addAll(cands.keySet());
         }
@@ -113,7 +116,7 @@ public class ScheduleService {
         points.forEach((from, a) -> p.append(from).append(" → ").append(points.entrySet().stream().filter(e -> !e.getKey().equals(from))
                 .map(e -> e.getKey() + " " + RouteOptimizer.minutes(a, e.getValue())).collect(Collectors.joining(", "))).append("\n"));
         p.append("""
-                규칙: 휴무인 날엔 배정 금지. 이동 분은 반드시 위 표의 값을 쓰고(travelMinutes·returnMinutes도 표 값), 장소마다 약 60분 머문다.
+                규칙: 휴무인 날엔 배정 금지. 이동 분은 반드시 위 표의 값을 쓰고(travelMinutes·returnMinutes도 표 값), 장소마다 약 %d분 머문다.
                 출발 시간에 이동 분과 체류를 더해 도착 시각을 계산하고, 문 열기 전에 도착하면 열 때까지 기다린다(기다림이 짧은 순서가 좋다).
                 마감 전에 다 볼 수 있도록 날짜와 순서를 정해라(일찍 닫는 곳은 앞쪽, 늦게 여는 곳은 뒤쪽).
                 영업시간 안에 넣을 날이 없으면 excluded에 id와 reason. 영업시간이 '알 수 없음'이면 빼지 말고, 카테고리상 일반적인 영업 시간대(음식점은 점심·저녁 무렵, 관광지는 낮)에 배정하라.
@@ -121,7 +124,8 @@ public class ScheduleService {
                 출발 시간부터 저녁까지 무리 없게. 표에서 서로 가까운 장소끼리 같은 날로 묶고, 같은 날은 되돌아가지 않도록 이동 분 합이 가장 작은 순서로.
                 추가 후보가 있으면 사용자가 새 장소 추천을 원한 것이므로, 날마다 그날 동선 근처의 후보를 1~2개 꼭 넣어라(점심·저녁 무렵엔 음식점·카페 우선).
                 travelNote/reason은 %s로 작성. days는 %d개의 배열, 각 항목은 id, travelMinutes(이전 장소에서 이동 분, %s), travelNote.
-                """.formatted(lang, req.days(), lodging ? "하루 첫 장소는 숙소에서 이동 분" : "하루 첫 장소는 0"));
+                """.formatted(stay, lang, req.days(), lodging ? "하루 첫 장소는 숙소에서 이동 분" : "하루 첫 장소는 0"));
+        if (theme != null) p.append(theme.prompt());
         if (lodging) p.append("returnMinutes는 days와 같은 길이로, 날마다 마지막 장소에서 숙소로 돌아가는 이동 분.\n");
 
         var ai = geminiClient.generate(p.toString());
@@ -136,7 +140,7 @@ public class ScheduleService {
             DayOfWeek dow = req.startDate().plusDays(d).getDayOfWeek();
             Map<String, String> dayHours = new HashMap<>();
             weekly.forEach((id, h) -> dayHours.put(id, h.get(dow)));
-            var r = RouteOptimizer.reorder(plan.days().get(d), coords, home, depart, dayHours);
+            var r = RouteOptimizer.reorder(plan.days().get(d), coords, home, depart, dayHours, stay);
             ordered.add(r.slots());
             back.add(r.returnMinutes() != null ? r.returnMinutes() : d < ai.returnMinutes().size() ? ai.returnMinutes().get(d) : null);
         }
@@ -152,7 +156,7 @@ public class ScheduleService {
         Schedule schedule = Schedule.builder().user(user).groupId(group.getGroupId()).title(req.title() == null || req.title().isBlank() ? group.getGroupName() : req.title().trim())
                 .startDate(req.startDate()).days(req.days()).departTime(depart).excludedNote(note)
                 .lodgingName(lodging ? req.lodgingName() : null).lodgingLat(lodging ? req.lodgingLat() : null).lodgingLng(lodging ? req.lodgingLng() : null)
-                .returnMinutes(lodging ? back.stream().map(n -> n == null ? "" : String.valueOf(n)).collect(Collectors.joining(",")) : null).build();
+                .returnMinutes(lodging ? back.stream().map(n -> n == null ? "" : String.valueOf(n)).collect(Collectors.joining(",")) : null).theme(theme).build();
         for (int d = 0; d < ordered.size(); d++) {
             int order = 0;
             for (var s : ordered.get(d)) {
@@ -215,7 +219,7 @@ public class ScheduleService {
         return new ScheduleDetail(s.getScheduleId(), s.getTitle(), s.getStartDate(), s.getDays(), s.getDepartTime(), plan, ex,
                 s.getLodgingName(), s.getLodgingLat(), s.getLodgingLng(),
                 s.getReturnMinutes() == null || s.getReturnMinutes().isBlank() ? List.of()
-                        : Arrays.stream(s.getReturnMinutes().split(",", -1)).map(x -> x.isBlank() ? null : Integer.valueOf(x)).toList());
+                        : Arrays.stream(s.getReturnMinutes().split(",", -1)).map(x -> x.isBlank() ? null : Integer.valueOf(x)).toList(), s.getTheme());
     }
 
     /** 영업시간을 휴무 검증·순서 정렬용 맵에 넣고, 프롬프트용 "1일차 10:00-18:00 / 2일차 휴무"를 돌려준다. */
