@@ -58,7 +58,7 @@ function Assist({ items }) {
 }
 
 // 대중교통(NAVITIME) 구간별 안내: 시간, 역, 노선, 플랫폼/출입구, 환승, 운임.
-function TransitDetails({ route, language }) {
+export function TransitDetails({ route, language }) {
     const { sections } = route;
     if (!sections.length) return null;
     const transfers = route.transferCount;
@@ -229,7 +229,7 @@ function RouteCard({ route, index, result, selected, expanded, onSelect, languag
 }
 
 // 장소 상세 아래의 길찾기 패널 (예전 #routePanel 마크업 그대로).
-export default function RoutePanel({ route }) {
+export default function RoutePanel({ route, onExit }) {
     const { language, t } = useApp();
     const { result, active } = route;
 
@@ -245,10 +245,15 @@ export default function RoutePanel({ route }) {
                     <small>ROUTE</small>
                     <h2>{t("route.title")}</h2>
                 </div>
+                <div style={{ display: "flex", gap: 6 }}>
                 <button type="button" className="close-panel route-back-button" aria-label="장소 상세로 돌아가기" onClick={back}>
                     <i className="ti ti-arrow-left" aria-hidden="true"></i>
                     <span>{t("route.back")}</span>
                 </button>
+                <button type="button" className="close-panel route-back-button" aria-label={t("schedule.close")} onClick={() => { route.close(); onExit(); }}>
+                    <i className="ti ti-x" aria-hidden="true"></i>
+                </button>
+                </div>
             </div>
 
             <label htmlFor="startPoint">

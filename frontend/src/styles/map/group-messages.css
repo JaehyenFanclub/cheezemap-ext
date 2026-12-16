@@ -6055,3 +6055,95 @@ body.dark .message-mini-button.danger:hover {
     background: #3a2d2a !important;
 }
 
+
+/* AI 일정 제안 모달: select를 다른 입력칸과 같게, 체크박스는 한 줄 카드로 */
+.schedule-modal select {
+    width: 100%;
+    min-height: 46px;
+    padding: 12px 40px 12px 14px;
+    border: 1px solid #ddd3c2;
+    border-radius: 13px;
+    outline: none;
+    color: #332c24;
+    background: #fffefb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a7a60' stroke-width='3'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 15px center;
+    font: inherit;
+    font-size: 13px;
+    appearance: none;
+    cursor: pointer;
+}
+
+.schedule-modal select:hover { border-color: #cdbd9f; }
+.schedule-modal select:focus { border-color: #dfa818; box-shadow: 0 0 0 4px rgba(246, 201, 69, 0.18); }
+.schedule-modal h2 { margin-bottom: 14px; }
+.schedule-modal .schedule-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.schedule-modal .schedule-check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 14px;
+    border: 1px solid #ddd3c2;
+    border-radius: 13px;
+    background: #fffefb;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.schedule-modal .schedule-check { justify-content: space-between; }
+.schedule-modal .schedule-check i { color: #dfa818; }
+.schedule-modal .schedule-check input { width: 0; min-height: 0; padding: 0; }
+.schedule-modal .schedule-check:has(input:checked) { border-color: #dfa818; background: #fff8df; }
+
+/* 다크모드: 입력칸 위 흰 inset 그림자 제거, 달력/시계 아이콘도 어둡게 */
+body.dark .schedule-modal input {
+    border-color: #4a4740;
+    box-shadow: none;
+    color-scheme: dark;
+}
+body.dark .schedule-modal .schedule-check:has(input:checked) { border-color: #dfa818; background: #3a3322; }
+
+body.dark .schedule-modal select,
+body.dark .schedule-modal .schedule-check {
+    color: var(--text);
+    border-color: #4a4740;
+    background-color: #292722;
+}
+
+/* 경로 제안 모달: 숙소 검색 결과 */
+.schedule-hotels { align-content: start; }
+.schedule-hotels button {
+    display: grid;
+    gap: 3px;
+    padding: 10px 12px;
+    border: 1px solid #eadfca;
+    border-radius: 12px;
+    background: #fffdfa;
+    text-align: left;
+    cursor: pointer;
+}
+.schedule-hotels button strong { font-size: 12px; }
+.schedule-hotels button small { color: var(--gray-500); font-size: 10px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.schedule-hotels button:hover,
+.schedule-hotels button.active { border-color: #e8a317; background: #fff6dc; }
+body.dark .schedule-hotels button { background: #2b2925; border-color: #4a4740; color: inherit; }
+body.dark .schedule-hotels button.active,
+body.dark .schedule-hotels button:hover { border-color: #e8a317; background: #3a3220; }
+
+/* 경로 제안 모달: 여행 테마 칩 */
+.schedule-themes { display: grid; gap: 6px; }
+.schedule-themes > span { font-size: 12px; font-weight: 700; }
+.schedule-themes > div { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.schedule-themes button {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    padding: 9px 6px; border: 1px solid #eadfca; border-radius: 12px;
+    background: #fffdfa; font-size: 12px; font-weight: 700; color: inherit; cursor: pointer;
+}
+.schedule-themes button.active { border-color: #e8a317; background: #fff6dc; color: #9a6a00; }
+body.dark .schedule-themes button { background: #2b2925; border-color: #4a4740; }
+body.dark .schedule-themes button.active { border-color: #e8a317; background: #3a3220; color: #f2c45a; }
+.schedule-theme-desc { margin: 2px 0 0; padding: 8px 10px; border-radius: 10px; background: #fff8e6; color: #7a5a12; font-size: 12px; line-height: 1.5; }
+body.dark .schedule-theme-desc { background: #332c1d; color: #e9cf8f; }
+/* 테마 설명이 있어도 스크롤 없이 들어가도록 간격을 줄인다 (.modal p의 아래 여백 제거) */
+.schedule-modal form { gap: 12px; }
+.schedule-modal .schedule-theme-desc { margin: 0; }

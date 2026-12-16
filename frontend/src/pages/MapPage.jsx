@@ -16,6 +16,8 @@ import MapArea from "../map/components/MapArea.jsx";
 import LoginModal from "../map/components/LoginModal.jsx";
 import MyPageModal, { setMyPageTab } from "../map/components/MyPageModal.jsx";
 import GroupModals from "../map/components/GroupModals.jsx";
+import SchedulePanel from "../map/components/SchedulePanel.jsx";
+import ScheduleModal from "../map/components/ScheduleModal.jsx";
 import MessageModals from "../map/components/MessageModals.jsx";
 import SettingsModal from "../map/components/SettingsModal.jsx";
 import PlacePanel from "../map/components/PlacePanel.jsx";
@@ -58,6 +60,7 @@ function MapApp() {
     const [loadingGone, setLoadingGone] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [panel, setPanel] = useState("home");
+    const [schedule, setSchedule] = useState(null); // Task 6 패널이 쓴다
     const [category, setCategory] = useState("all");
     const [traffic, setTraffic] = useState(false);
     const [wheelchair, setWheelchair] = useState(false);
@@ -204,9 +207,9 @@ function MapApp() {
                         panel={panel}
                         onPanel={key => {
                             setPanel(key);
-                            if (key === "route") route.openFromSidebar(placeOpen);
-                            else if (key === "home" || key === "explore") route.close();
+                            if (key === "home") route.close();
                             else if (key === "group") openModal("group");
+                            else if (key === "schedule" && requireLogin()) openModal("schedule");
                             else if (key === "favorite" && requireLogin()) {
                                 setMyPageTab("favorites");
                                 openModal("mypage");
@@ -233,16 +236,18 @@ function MapApp() {
                     >
                         <PlacePanel place={place} open={placeOpen} onToggle={togglePlace} onShare={sharePlace} onGroupSave={() => openModal("groupSave")} mapRef={mapRef}
                             routeFocus={route.view === "focus"} onRoute={() => route.startFromPlace(place)}>
-                            <RoutePanel route={route} />
+                            <RoutePanel route={route} onExit={closePlace} />
                         </PlacePanel>
-                        <RecommendPanel mapReady={mapReady} category={category} onOpenPlace={openRecommendation} />
+                        {schedule && <SchedulePanel key={schedule.scheduleId} schedule={schedule} mapRef={mapRef} route={route} onClose={() => setSchedule(null)} />}
+                        {!schedule && <RecommendPanel mapReady={mapReady} category={category} onOpenPlace={openRecommendation} />}
                     </MapArea>
                 </main>
             </div>
             <LoginModal />
-            <MyPageModal onShowPlace={showMyPagePlace} />
+            <MyPageModal onShowPlace={showMyPagePlace} onShowSchedule={setSchedule} onDeleteSchedule={id => setSchedule(s => (s?.scheduleId === id ? null : s))} />
             <SettingsModal />
             <GroupModals place={place} mapRef={mapRef} onShowPlace={showMyPagePlace} />
+            <ScheduleModal onResult={setSchedule} />
             <MessageModals />
             <ShareSheet info={shareInfo} onClose={closeShare} />
         </>

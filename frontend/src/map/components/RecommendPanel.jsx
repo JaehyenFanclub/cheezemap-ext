@@ -113,7 +113,7 @@ export default function RecommendPanel({ mapReady, category, onOpenPlace }) {
     const { user } = useAuth();
     const text = TEXT[language] || TEXT.ko;
     const [audience, setAudience] = useState(() => (AUDIENCES.includes(localStorage.getItem(AUDIENCE_KEY)) ? localStorage.getItem(AUDIENCE_KEY) : "personal"));
-    const [collapsed, setCollapsed] = useState(false);
+    const [collapsed, setCollapsed] = useState(true);
     const [menuOpen, setMenuOpen] = useState(false);
     const [state, setState] = useState({ status: "loading", items: [], centerSource: null, error: "" });
     const [visible, setVisible] = useState(() => readSettings().recommendVisible);
@@ -177,8 +177,8 @@ export default function RecommendPanel({ mapReady, category, onOpenPlace }) {
     }, [source, loggedIn, audience, category, language]);
 
     useEffect(() => {
-        if (mapReady && visible) load(false);
-    }, [mapReady, visible, load]);
+        if (mapReady && visible && !collapsed) load(false);
+    }, [mapReady, visible, collapsed, load]);
 
     const chooseAudience = next => {
         localStorage.setItem(AUDIENCE_KEY, next);

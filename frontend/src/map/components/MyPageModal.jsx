@@ -6,6 +6,7 @@ import { getBackendPlace, placeIdFromKey, placeKey } from "../places.js";
 import Avatar from "./Avatar.jsx";
 import Modal from "./Modal.jsx";
 import ReviewEditModal from "./ReviewEditModal.jsx";
+import { deleteSchedule, getSchedule, listSchedules } from "../schedules.js";
 import { REVIEWS_CHANGED_EVENT, deleteReview, stars } from "../reviews.js";
 
 const TEXT = {
@@ -173,13 +174,39 @@ function SavedPlaces({ kind, onShowPlace }) {
     ));
 }
 
-const TABS = [["reviews", "mypage.reviews"], ["likes", "mypage.likes"], ["favorites", "mypage.favorites"]];
+// 내 일정: 클릭하면 상세를 받아 일정 패널로, 삭제는 확인 후 목록에서 제거.
+function MySchedules({ onShowSchedule, onDeleteSchedule }) {
+    const { t, showToast, closeModal } = useApp();
+    const [rows, setRows] = useState(null);
+    const fail = () => showToast(t("mypage.scheduleFailed"));
+
+    useEffect(() => { listSchedules().then(r => setRows(Array.isArray(r) ? r : [])).catch(() => { setRows([]); fail(); }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+    const open = id => getSchedule(id).then(detail => { closeModal(); onShowSchedule(detail); }).catch(fail);
+    const remove = id => confirm(t("mypage.scheduleDeleteConfirm")) &&
+        deleteSchedule(id).then(() => { setRows(prev => prev.filter(r => r.scheduleId !== id)); onDeleteSchedule(id); }).catch(fail);
+
+    if (!rows) return <EmptyState className="mypage-empty" icon="ti-loader-2" text={t("mypage.scheduleLoading")} />;
+    if (!rows.length) return <EmptyState className="mypage-empty" icon="ti-calendar" text={t("mypage.noSchedules")} />;
+    return rows.map(r => (
+        <article className="mypage-card" key={r.scheduleId}>
+            <strong>{r.title}</strong>
+            <p className="mypage-place-category">{r.startDate} · {r.days}{t("mypage.scheduleDays")}</p>
+            <div className="mypage-card-actions">
+                <button type="button" onClick={() => open(r.scheduleId)}>{t("mypage.scheduleOpen")}</button>
+                <button type="button" onClick={() => remove(r.scheduleId)}>{t("schedule.delete")}</button>
+            </div>
+        </article>
+    ));
+}
+
+const TABS = [["reviews", "mypage.reviews"], ["likes", "mypage.likes"], ["favorites", "mypage.favorites"], ["schedules", "mypage.schedules"]];
 
 // 다음에 열 때 보여 줄 탭 (사이드바 즐겨찾기 → 즐겨찾기 탭). 한 번 쓰면 내 리뷰로 돌아간다.
 let nextTab = "reviews";
 export const setMyPageTab = tab => { nextTab = tab; };
 
-export default function MyPageModal({ onShowPlace }) {
+export default function MyPageModal({ onShowPlace, onShowSchedule, onDeleteSchedule }) {
     const { t, modal, closeModal } = useApp();
     const { user, logout } = useAuth();
     const [tab, setTab] = useState("reviews");
@@ -224,6 +251,7 @@ export default function MyPageModal({ onShowPlace }) {
             <div className="mypage-content">
                 {open && user && (tab === "reviews"
                     ? <MyReviews onShowPlace={showPlace} />
+                    : tab === "schedules" ? <MySchedules onShowSchedule={onShowSchedule} onDeleteSchedule={onDeleteSchedule} />
                     : <SavedPlaces key={tab} kind={tab} onShowPlace={showPlace} />)}
             </div>
 

@@ -54,6 +54,14 @@ public class Place {
     @Column(nullable = false, columnDefinition = "int not null default 0")
     private int reviewCount = 0;
 
+    // 요일별 영업시간 "1=10:00-18:00|2=..." (1=월). null이면 아직 못 받아옴. Places 일일 한도가 작아 한 번 받으면 재사용
+    @Column(length = 1000)
+    private String openingHours;
+
+    public void updateOpeningHours(String openingHours) {
+        this.openingHours = openingHours;
+    }
+
     public void updatePlaceInfo(PlaceUpdateRequest dto){
         this.placeName = dto.getPlaceName();
         this.placeCategory = dto.getPlaceCategory();

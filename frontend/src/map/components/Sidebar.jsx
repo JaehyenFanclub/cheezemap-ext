@@ -3,10 +3,9 @@ import { useApp } from "../AppContext.jsx";
 
 const MENU = [
     ["home", "ti-home", "menu.home"],
-    ["explore", "ti-map-search", "menu.explore"],
-    ["route", "ti-route", "menu.route"],
     ["favorite", "ti-cheese", "menu.favorite"],
-    ["group", "ti-users-group", "menu.group"]
+    ["group", "ti-users-group", "menu.group"],
+    ["schedule", "ti-sparkles", "menu.schedule"]
 ];
 
 const CATEGORIES = [

@@ -171,11 +171,20 @@ body.place-side-panel-open .top-filter-bar {
     left: 408px;
 }
 
-body.place-side-panel-open .map-status-card {
-    left: 408px;
+/* 장소 패널이 열리면 현재 지역 카드와 주변 추천은 숨긴다 (AI 일정 패널만 옆으로 민다) */
+body.place-side-panel-open .map-status-card,
+body.place-side-panel-open .recommend-panel:not(.schedule-panel),
+.map-area:has(.route-focus) .map-status-card,
+.map-area:has(.route-focus) .recommend-panel:not(.schedule-panel) {
+    display: none;
 }
 
-body.place-side-panel-open .recommend-panel {
+/* 길찾기 중엔 접어도 > 버튼을 남겨 다시 열 수 있게 한다 */
+.place-side-panel.route-focus {
+    display: block;
+}
+
+body.place-side-panel-open .schedule-panel {
     left: 408px;
 }
 
@@ -913,11 +922,11 @@ body.dark .place-side-panel .place-route-panel .route-back-button {
 }
 
 .place-side-panel.route-focus .place-image {
-    border-bottom: 1px solid var(--gray-200);
+    display: none;
 }
 
-body.dark .place-side-panel.route-focus .place-image {
-    border-bottom-color: #4a4740;
+.place-side-panel.route-focus .place-content {
+    height: 100%;
 }
 
 
@@ -3442,7 +3451,7 @@ body.dark .place-review-translated-text {
     font-weight: 800;
 }
 
-.place-side-panel .cheese-transit-detail {
+:is(.place-side-panel, .schedule-panel) .cheese-transit-detail {
     margin-top: 2px;
 }
 
@@ -3786,7 +3795,7 @@ body.dark .place-review-translated-text {
     font-weight: 900;
 }
 
-.place-side-panel .transit-fare {
+:is(.place-side-panel, .schedule-panel) .transit-fare {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -3800,13 +3809,13 @@ body.dark .place-review-translated-text {
     background: #fff8dd;
 }
 
-.place-side-panel .transit-fare-label {
+:is(.place-side-panel, .schedule-panel) .transit-fare-label {
     color: #806c43;
     font-size: 9px;
     font-weight: 800;
 }
 
-.place-side-panel .transit-fare-price {
+:is(.place-side-panel, .schedule-panel) .transit-fare-price {
     color: #9b6b00;
     font-size: 13px;
     font-weight: 900;
@@ -3844,7 +3853,7 @@ body.dark .place-side-panel .cheese-transit-overview strong {
 
 body.dark .place-side-panel .cheese-transit-overview,
 body.dark .place-side-panel .cheese-transit-move-card,
-body.dark .place-side-panel .transit-fare {
+body.dark :is(.place-side-panel, .schedule-panel) .transit-fare {
     border-color: #504a40;
     background: #302d27;
 }
@@ -3879,7 +3888,7 @@ body.dark .place-side-panel .cheese-transit-move-meta span {
    기존 CHEESE MAP 톤은 유지하되 정보 밀도를 낮춥니다.
 ===================================================== */
 
-.place-side-panel .cheese-transit-detail.googlelike {
+:is(.place-side-panel, .schedule-panel) .cheese-transit-detail.googlelike {
     margin-top: 4px;
 }
 
@@ -4104,7 +4113,7 @@ body.dark .place-side-panel .cheese-transit-move-meta span {
     font-size: 7px;
 }
 
-.place-side-panel .transit-fare.total-only {
+:is(.place-side-panel, .schedule-panel) .transit-fare.total-only {
     margin-top: 10px;
     padding: 9px 10px;
 
@@ -4115,18 +4124,18 @@ body.dark .place-side-panel .cheese-transit-move-meta span {
     background: transparent;
 }
 
-.place-side-panel .transit-fare.total-only .transit-fare-label {
+:is(.place-side-panel, .schedule-panel) .transit-fare.total-only .transit-fare-label {
     font-size: 9px;
 }
 
-.place-side-panel .transit-fare.total-only .transit-fare-price {
+:is(.place-side-panel, .schedule-panel) .transit-fare.total-only .transit-fare-price {
     font-size: 13px;
 }
 
 /* 기존 과한 카드형 레이아웃 숨김/무력화 */
-.place-side-panel .cheese-transit-detail.googlelike .cheese-transit-move-card,
-.place-side-panel .cheese-transit-detail.googlelike .cheese-transit-overview-fare,
-.place-side-panel .cheese-transit-detail.googlelike .cheese-transit-walk-total {
+:is(.place-side-panel, .schedule-panel) .cheese-transit-detail.googlelike .cheese-transit-move-card,
+:is(.place-side-panel, .schedule-panel) .cheese-transit-detail.googlelike .cheese-transit-overview-fare,
+:is(.place-side-panel, .schedule-panel) .cheese-transit-detail.googlelike .cheese-transit-walk-total {
     display: none;
 }
 
@@ -4222,7 +4231,7 @@ body.dark .place-side-panel .route-line-secondary {
    NAVITIME 노선색 / 환승 가독성 개선
 ===================================================== */
 
-.place-side-panel .navitime-route-head {
+:is(.place-side-panel, .schedule-panel) .navitime-route-head {
     display: flex;
     align-items: center;
     gap: 7px;
@@ -4233,19 +4242,19 @@ body.dark .place-side-panel .route-line-secondary {
     border-bottom: 1px solid #eee7da;
 }
 
-.place-side-panel .navitime-route-head strong {
+:is(.place-side-panel, .schedule-panel) .navitime-route-head strong {
     color: #302a20;
     font-size: 12px;
     font-weight: 900;
 }
 
-.place-side-panel .navitime-route-head > span {
+:is(.place-side-panel, .schedule-panel) .navitime-route-head > span {
     color: #a98835;
     font-size: 11px;
     font-weight: 900;
 }
 
-.place-side-panel .navitime-route-head small {
+:is(.place-side-panel, .schedule-panel) .navitime-route-head small {
     margin-left: auto;
 
     color: #807564;
@@ -4253,11 +4262,11 @@ body.dark .place-side-panel .route-line-secondary {
     font-weight: 800;
 }
 
-.place-side-panel .navitime-route-steps {
+:is(.place-side-panel, .schedule-panel) .navitime-route-steps {
     padding-top: 4px;
 }
 
-.place-side-panel .navitime-step {
+:is(.place-side-panel, .schedule-panel) .navitime-step {
     display: grid;
     grid-template-columns:
         34px
@@ -4268,11 +4277,11 @@ body.dark .place-side-panel .route-line-secondary {
     position: relative;
 }
 
-.place-side-panel .navitime-step + .navitime-step {
+:is(.place-side-panel, .schedule-panel) .navitime-step + .navitime-step {
     margin-top: 1px;
 }
 
-.place-side-panel .navitime-step-time {
+:is(.place-side-panel, .schedule-panel) .navitime-step-time {
     padding-top: 2px;
 
     color: #877b69;
@@ -4281,12 +4290,12 @@ body.dark .place-side-panel .route-line-secondary {
     text-align: right;
 }
 
-.place-side-panel .navitime-step-line {
+:is(.place-side-panel, .schedule-panel) .navitime-step-line {
     position: relative;
     min-height: 100%;
 }
 
-.place-side-panel .navitime-step-dot {
+:is(.place-side-panel, .schedule-panel) .navitime-step-dot {
     position: relative;
     z-index: 2;
 
@@ -4302,17 +4311,17 @@ body.dark .place-side-panel .route-line-secondary {
     font-size: 9px;
 }
 
-.place-side-panel .navitime-step-dot.transit {
+:is(.place-side-panel, .schedule-panel) .navitime-step-dot.transit {
     border: 2px solid var(--navitime-line-color, #5B8DEF);
     color: var(--navitime-line-color, #5B8DEF);
 }
 
-.place-side-panel .navitime-step-dot.walk {
+:is(.place-side-panel, .schedule-panel) .navitime-step-dot.walk {
     border: 1.5px solid #aaa194;
     color: #81776a;
 }
 
-.place-side-panel .navitime-step-connector {
+:is(.place-side-panel, .schedule-panel) .navitime-step-connector {
     position: absolute;
 
     top: 20px;
@@ -4320,7 +4329,7 @@ body.dark .place-side-panel .route-line-secondary {
     left: 9px;
 }
 
-.place-side-panel .navitime-step-connector.transit {
+:is(.place-side-panel, .schedule-panel) .navitime-step-connector.transit {
     width: 3px;
 
     border-radius: 999px;
@@ -4328,26 +4337,26 @@ body.dark .place-side-panel .route-line-secondary {
         var(--navitime-line-color, #5B8DEF);
 }
 
-.place-side-panel .navitime-step-connector.walk {
+:is(.place-side-panel, .schedule-panel) .navitime-step-connector.walk {
     width: 0;
 
     border-left: 2px dotted #aaa194;
 }
 
-.place-side-panel .navitime-step-content {
+:is(.place-side-panel, .schedule-panel) .navitime-step-content {
     min-width: 0;
     padding-bottom: 12px;
 }
 
-.place-side-panel .navitime-step-place,
-.place-side-panel .navitime-station-row strong,
-.place-side-panel .navitime-arrival strong {
+:is(.place-side-panel, .schedule-panel) .navitime-step-place,
+:is(.place-side-panel, .schedule-panel) .navitime-station-row strong,
+:is(.place-side-panel, .schedule-panel) .navitime-arrival strong {
     color: #312b21;
     font-size: 10px;
     font-weight: 900;
 }
 
-.place-side-panel .navitime-station-row {
+:is(.place-side-panel, .schedule-panel) .navitime-station-row {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -4355,8 +4364,8 @@ body.dark .place-side-panel .route-line-secondary {
     min-height: 20px;
 }
 
-.place-side-panel .navitime-station-row em,
-.place-side-panel .navitime-arrival em {
+:is(.place-side-panel, .schedule-panel) .navitime-station-row em,
+:is(.place-side-panel, .schedule-panel) .navitime-arrival em {
     display: inline-grid;
     place-items: center;
 
@@ -4375,7 +4384,7 @@ body.dark .place-side-panel .route-line-secondary {
     font-weight: 900;
 }
 
-.place-side-panel .navitime-line-card {
+:is(.place-side-panel, .schedule-panel) .navitime-line-card {
     display: grid;
     grid-template-columns:
         5px
@@ -4394,7 +4403,7 @@ body.dark .place-side-panel .route-line-secondary {
     background: #fff;
 }
 
-.place-side-panel .navitime-line-swatch {
+:is(.place-side-panel, .schedule-panel) .navitime-line-swatch {
     width: 5px;
     min-height: 100%;
 
@@ -4404,11 +4413,11 @@ body.dark .place-side-panel .route-line-secondary {
         var(--navitime-line-color, #5B8DEF);
 }
 
-.place-side-panel .navitime-line-main {
+:is(.place-side-panel, .schedule-panel) .navitime-line-main {
     min-width: 0;
 }
 
-.place-side-panel .navitime-line-main strong {
+:is(.place-side-panel, .schedule-panel) .navitime-line-main strong {
     display: block;
 
     color: #322c22;
@@ -4419,8 +4428,8 @@ body.dark .place-side-panel .route-line-secondary {
     overflow-wrap: anywhere;
 }
 
-.place-side-panel .navitime-line-main span,
-.place-side-panel .navitime-line-main small {
+:is(.place-side-panel, .schedule-panel) .navitime-line-main span,
+:is(.place-side-panel, .schedule-panel) .navitime-line-main small {
     display: block;
 
     margin-top: 2px;
@@ -4431,7 +4440,7 @@ body.dark .place-side-panel .route-line-secondary {
     line-height: 1.3;
 }
 
-.place-side-panel .navitime-line-meta {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta {
     display: flex;
     align-items: center;
     gap: 4px;
@@ -4439,8 +4448,8 @@ body.dark .place-side-panel .route-line-secondary {
     align-self: center;
 }
 
-.place-side-panel .navitime-line-meta span,
-.place-side-panel .navitime-line-meta b {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta span,
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta b {
     display: inline-flex;
     align-items: center;
 
@@ -4454,17 +4463,17 @@ body.dark .place-side-panel .route-line-secondary {
     white-space: nowrap;
 }
 
-.place-side-panel .navitime-line-meta span {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta span {
     background: #f2eee7;
     color: #6f665a;
 }
 
-.place-side-panel .navitime-line-meta b {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta b {
     background: #fff0ab;
     color: #8a6200;
 }
 
-.place-side-panel .navitime-arrival {
+:is(.place-side-panel, .schedule-panel) .navitime-arrival {
     display: flex;
     align-items: center;
     gap: 5px;
@@ -4476,11 +4485,11 @@ body.dark .place-side-panel .route-line-secondary {
     font-weight: 800;
 }
 
-.place-side-panel .navitime-arrival > span:first-child {
+:is(.place-side-panel, .schedule-panel) .navitime-arrival > span:first-child {
     flex: 0 0 auto;
 }
 
-.place-side-panel .navitime-transfer-row {
+:is(.place-side-panel, .schedule-panel) .navitime-transfer-row {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -4498,7 +4507,7 @@ body.dark .place-side-panel .route-line-secondary {
     font-weight: 900;
 }
 
-.place-side-panel .navitime-walk-summary {
+:is(.place-side-panel, .schedule-panel) .navitime-walk-summary {
     display: inline-flex;
     align-items: center;
     gap: 5px;
@@ -4515,48 +4524,48 @@ body.dark .place-side-panel .route-line-secondary {
     font-weight: 800;
 }
 
-.place-side-panel .navitime-walk-summary i {
+:is(.place-side-panel, .schedule-panel) .navitime-walk-summary i {
     font-size: 10px;
 }
 
-.place-side-panel .navitime-walk-summary span + span {
+:is(.place-side-panel, .schedule-panel) .navitime-walk-summary span + span {
     color: #948979;
 }
 
 /* Dark mode */
-body.dark .place-side-panel .navitime-route-head {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-route-head {
     border-bottom-color: #48433b;
 }
 
-body.dark .place-side-panel .navitime-route-head strong,
-body.dark .place-side-panel .navitime-step-place,
-body.dark .place-side-panel .navitime-station-row strong,
-body.dark .place-side-panel .navitime-arrival strong,
-body.dark .place-side-panel .navitime-line-main strong {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-route-head strong,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-step-place,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-row strong,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-arrival strong,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-main strong {
     color: #f2ebdf;
 }
 
-body.dark .place-side-panel .navitime-line-card {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-card {
     border-color: #4c463d;
     background: #2e2b26;
 }
 
-body.dark .place-side-panel .navitime-line-main span,
-body.dark .place-side-panel .navitime-line-main small,
-body.dark .place-side-panel .navitime-step-time,
-body.dark .place-side-panel .navitime-arrival {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-main span,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-main small,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-step-time,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-arrival {
     color: #bdb3a3;
 }
 
-body.dark .place-side-panel .navitime-station-row em,
-body.dark .place-side-panel .navitime-arrival em {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-row em,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-arrival em {
     border-color: #565047;
     background: #292722;
     color: #ddd4c5;
 }
 
-body.dark .place-side-panel .navitime-transfer-row,
-body.dark .place-side-panel .navitime-walk-summary {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-transfer-row,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-walk-summary {
     border-color: #4d473f;
     background: #38342e;
     color: #c5bbab;
@@ -4570,19 +4579,19 @@ body.dark .place-side-panel .navitime-walk-summary {
    - 글자 크기 확대
 ===================================================== */
 
-.place-side-panel .navitime-route-head {
+:is(.place-side-panel, .schedule-panel) .navitime-route-head {
     padding: 9px 0 11px;
 }
 
-.place-side-panel .navitime-route-head strong {
+:is(.place-side-panel, .schedule-panel) .navitime-route-head strong {
     font-size: 14px;
 }
 
-.place-side-panel .navitime-route-head small {
+:is(.place-side-panel, .schedule-panel) .navitime-route-head small {
     font-size: 10px;
 }
 
-.place-side-panel .navitime-step {
+:is(.place-side-panel, .schedule-panel) .navitime-step {
     grid-template-columns:
         40px
         25px
@@ -4590,53 +4599,53 @@ body.dark .place-side-panel .navitime-walk-summary {
     gap: 7px;
 }
 
-.place-side-panel .navitime-step-time {
+:is(.place-side-panel, .schedule-panel) .navitime-step-time {
     padding-top: 3px;
     font-size: 10px;
 }
 
-.place-side-panel .navitime-step-dot {
+:is(.place-side-panel, .schedule-panel) .navitime-step-dot {
     width: 22px;
     height: 22px;
     font-size: 10px;
 }
 
-.place-side-panel .navitime-step-connector {
+:is(.place-side-panel, .schedule-panel) .navitime-step-connector {
     top: 22px;
     left: 10px;
 }
 
-.place-side-panel .navitime-step-connector.transit {
+:is(.place-side-panel, .schedule-panel) .navitime-step-connector.transit {
     width: 4px;
 }
 
-.place-side-panel .navitime-step-connector.walk {
+:is(.place-side-panel, .schedule-panel) .navitime-step-connector.walk {
     border-left-width: 2px;
 }
 
-.place-side-panel .navitime-step-content {
+:is(.place-side-panel, .schedule-panel) .navitime-step-content {
     padding-bottom: 14px;
 }
 
-.place-side-panel .navitime-step-place,
-.place-side-panel .navitime-station-row strong,
-.place-side-panel .navitime-arrival strong {
+:is(.place-side-panel, .schedule-panel) .navitime-step-place,
+:is(.place-side-panel, .schedule-panel) .navitime-station-row strong,
+:is(.place-side-panel, .schedule-panel) .navitime-arrival strong {
     font-size: 12px;
 }
 
-.place-side-panel .navitime-station-row {
+:is(.place-side-panel, .schedule-panel) .navitime-station-row {
     min-height: 22px;
 }
 
-.place-side-panel .navitime-station-row em,
-.place-side-panel .navitime-arrival em {
+:is(.place-side-panel, .schedule-panel) .navitime-station-row em,
+:is(.place-side-panel, .schedule-panel) .navitime-arrival em {
     min-width: 25px;
     height: 20px;
     font-size: 8px;
 }
 
 /* 노선 카드: 박스 장식 줄이고 왼쪽 노선색만 강조 */
-.place-side-panel .navitime-line-card {
+:is(.place-side-panel, .schedule-panel) .navitime-line-card {
     grid-template-columns:
         5px
         minmax(0, 1fr)
@@ -4653,50 +4662,50 @@ body.dark .place-side-panel .navitime-walk-summary {
     box-shadow: none;
 }
 
-.place-side-panel .navitime-line-swatch {
+:is(.place-side-panel, .schedule-panel) .navitime-line-swatch {
     width: 5px;
     border-radius: 999px;
 }
 
-.place-side-panel .navitime-line-main strong {
+:is(.place-side-panel, .schedule-panel) .navitime-line-main strong {
     font-size: 12px;
     line-height: 1.4;
 }
 
-.place-side-panel .navitime-line-main span,
-.place-side-panel .navitime-line-main small {
+:is(.place-side-panel, .schedule-panel) .navitime-line-main span,
+:is(.place-side-panel, .schedule-panel) .navitime-line-main small {
     margin-top: 3px;
     font-size: 10px;
 }
 
-.place-side-panel .navitime-line-meta {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta {
     gap: 5px;
 }
 
-.place-side-panel .navitime-line-meta span,
-.place-side-panel .navitime-line-meta b {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta span,
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta b {
     min-height: 22px;
     padding: 0 7px;
     font-size: 9px;
 }
 
-.place-side-panel .navitime-line-meta span {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta span {
     background: #f3f1ec;
 }
 
 /* 실제 운임만 노란 pill */
-.place-side-panel .navitime-line-meta b {
+:is(.place-side-panel, .schedule-panel) .navitime-line-meta b {
     background: #fff0aa;
     color: #805900;
 }
 
-.place-side-panel .navitime-arrival {
+:is(.place-side-panel, .schedule-panel) .navitime-arrival {
     min-height: 22px;
     font-size: 10px;
 }
 
 /* 환승은 카드보다 작은 텍스트 행 */
-.place-side-panel .navitime-transfer-row {
+:is(.place-side-panel, .schedule-panel) .navitime-transfer-row {
     margin: 4px 0 2px;
     padding: 0;
 
@@ -4709,12 +4718,12 @@ body.dark .place-side-panel .navitime-walk-summary {
     font-size: 9px;
 }
 
-.place-side-panel .navitime-transfer-row i {
+:is(.place-side-panel, .schedule-panel) .navitime-transfer-row i {
     font-size: 11px;
 }
 
 /* 도보도 단순 텍스트형 */
-.place-side-panel .navitime-walk-summary {
+:is(.place-side-panel, .schedule-panel) .navitime-walk-summary {
     gap: 6px;
 
     margin: 6px 0;
@@ -4727,20 +4736,20 @@ body.dark .place-side-panel .navitime-walk-summary {
     font-size: 10px;
 }
 
-.place-side-panel .navitime-walk-summary i {
+:is(.place-side-panel, .schedule-panel) .navitime-walk-summary i {
     font-size: 12px;
 }
 
-.place-side-panel .transit-fare.total-only {
+:is(.place-side-panel, .schedule-panel) .transit-fare.total-only {
     margin-top: 12px;
     padding-top: 11px;
 }
 
-.place-side-panel .transit-fare.total-only .transit-fare-label {
+:is(.place-side-panel, .schedule-panel) .transit-fare.total-only .transit-fare-label {
     font-size: 10px;
 }
 
-.place-side-panel .transit-fare.total-only .transit-fare-price {
+:is(.place-side-panel, .schedule-panel) .transit-fare.total-only .transit-fare-price {
     font-size: 15px;
 }
 
@@ -4754,13 +4763,13 @@ body.dark .place-side-panel .navitime-walk-summary {
 }
 
 /* Dark */
-body.dark .place-side-panel .navitime-line-card {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-card {
     background: transparent;
     border: 0;
 }
 
-body.dark .place-side-panel .navitime-transfer-row,
-body.dark .place-side-panel .navitime-walk-summary {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-transfer-row,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-walk-summary {
     background: transparent;
     border: 0;
 }
@@ -4771,7 +4780,7 @@ body.dark .place-side-panel .navitime-walk-summary {
    우선순위: 승강장 > 출구 > 역 번호
 ===================================================== */
 
-.place-side-panel .navitime-station-assist {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist {
     display: inline-flex;
     align-items: center;
     gap: 4px;
@@ -4785,65 +4794,65 @@ body.dark .place-side-panel .navitime-walk-summary {
     background: #fff;
 }
 
-.place-side-panel .navitime-station-assist small {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist small {
     color: #8a8072;
     font-size: 8px;
     font-weight: 800;
 }
 
-.place-side-panel .navitime-station-assist b {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist b {
     color: #41392f;
     font-size: 10px;
     font-weight: 900;
 }
 
-.place-side-panel .navitime-station-assist.platform {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.platform {
     border-color: rgba(91, 141, 239, 0.28);
     background: rgba(91, 141, 239, 0.07);
 }
 
-.place-side-panel .navitime-station-assist.platform b {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.platform b {
     color: #3f6fce;
 }
 
-.place-side-panel .navitime-station-assist.gateway {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.gateway {
     border-color: rgba(214, 170, 49, 0.3);
     background: rgba(255, 239, 178, 0.38);
 }
 
-.place-side-panel .navitime-station-assist.gateway b {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.gateway b {
     color: #8b6500;
 }
 
-.place-side-panel .navitime-station-assist.numbering {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.numbering {
     padding: 0 6px;
     background: transparent;
 }
 
-.place-side-panel .navitime-station-assist.numbering small {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.numbering small {
     display: none;
 }
 
-body.dark .place-side-panel .navitime-station-assist {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist {
     border-color: #504a42;
     background: #2e2b26;
 }
 
-body.dark .place-side-panel .navitime-station-assist.platform {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.platform {
     border-color: rgba(111, 157, 245, 0.38);
     background: rgba(75, 118, 201, 0.12);
 }
 
-body.dark .place-side-panel .navitime-station-assist.platform b {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.platform b {
     color: #8eb2f7;
 }
 
-body.dark .place-side-panel .navitime-station-assist.gateway {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.gateway {
     border-color: rgba(214, 170, 49, 0.35);
     background: rgba(166, 125, 22, 0.12);
 }
 
-body.dark .place-side-panel .navitime-station-assist.gateway b {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.gateway b {
     color: #e1c36f;
 }
 
@@ -4853,44 +4862,44 @@ body.dark .place-side-panel .navitime-station-assist.gateway b {
    도보→대중교통 = 입구 / 대중교통→도보 = 출구
 ===================================================== */
 
-.place-side-panel .navitime-station-assist.entrance,
-.place-side-panel .navitime-station-assist.exit {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.entrance,
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit {
     background: transparent;
 }
 
-.place-side-panel .navitime-station-assist.entrance {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.entrance {
     border-color: rgba(34, 154, 94, 0.30);
 }
 
-.place-side-panel .navitime-station-assist.entrance small,
-.place-side-panel .navitime-station-assist.entrance b {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.entrance small,
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.entrance b {
     color: #268455;
 }
 
-.place-side-panel .navitime-station-assist.exit {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit {
     border-color: rgba(208, 155, 34, 0.34);
 }
 
-.place-side-panel .navitime-station-assist.exit small,
-.place-side-panel .navitime-station-assist.exit b {
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit small,
+:is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit b {
     color: #916a10;
 }
 
-body.dark .place-side-panel .navitime-station-assist.entrance {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.entrance {
     border-color: rgba(76, 190, 124, 0.38);
 }
 
-body.dark .place-side-panel .navitime-station-assist.entrance small,
-body.dark .place-side-panel .navitime-station-assist.entrance b {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.entrance small,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.entrance b {
     color: #78d5a0;
 }
 
-body.dark .place-side-panel .navitime-station-assist.exit {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit {
     border-color: rgba(219, 178, 72, 0.38);
 }
 
-body.dark .place-side-panel .navitime-station-assist.exit small,
-body.dark .place-side-panel .navitime-station-assist.exit b {
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit small,
+body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit b {
     color: #e0c36f;
 }
 

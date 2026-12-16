@@ -11,7 +11,7 @@ async function startMarker(map, position, title, zIndex) {
     return new AdvancedMarkerElement({ map, position, title, content: new PinElement({ scale: 1 }), zIndex });
 }
 
-// 길찾기 상태. view: null(닫힘) | "plain"(사이드바에서 연 경우, 장소 정보 아래에 표시) | "focus"(장소의 길찾기 버튼, 길찾기만 표시)
+// 길찾기 상태. view: null(닫힘) | "focus"(장소의 길찾기 버튼, 길찾기만 표시)
 // focus에서는 지도를 눌러 출발지 → 도착지를 고를 수 있고, 장소의 길찾기로 시작하면 다음에 누른 장소가 도착지가 된다(picking).
 export default function useRoutePlanner(mapRef) {
     const { language, t, showToast } = useApp();
@@ -140,6 +140,23 @@ export default function useRoutePlanner(mapRef) {
         }
     };
 
+    // 일정 구간용: 입력/뷰 상태는 건드리지 않고 NAVITIME 경로만 지도에 그린다.
+    const showTransit = async (origin, destination, labels, startTime) => {
+        try {
+            const [first] = await fetchTransitRoutes(origin, destination, language, labels, startTime);
+            if (!first) {
+                showToast(text("경로를 찾지 못했습니다.", "ルートが見つかりませんでした。", "Route not found."));
+                return null;
+            }
+            await drawRoute(first, "TRANSIT");
+            return first;
+        } catch (error) {
+            console.error("구간 경로 검색 실패:", error);
+            showToast(error?.message || text("대중교통 경로를 불러오지 못했습니다.", "公共交通ルートを取得できませんでした。", "Could not load transit routes."));
+            return null;
+        }
+    };
+
     // 장소 상세의 "길찾기": 이 장소를 출발지로 두고 다음에 누르는 장소를 도착지로 받는다.
     const startFromPlace = async place => {
         const origin = toLatLng(place?.position);
@@ -158,18 +175,6 @@ export default function useRoutePlanner(mapRef) {
         await addStartMarker(origin);
         showToast(text(`${name}을(를) 출발지로 설정했습니다. 도착할 POI를 눌러주세요.`, `${name}を出発地に設定しました。目的地のPOIを選択してください。`,
             `${name} set as the origin. Choose a destination on the map.`));
-    };
-
-    // 사이드바의 "길찾기": 열린 장소 정보 아래에 길찾기 입력을 펼친다.
-    const openFromSidebar = placeOpen => {
-        close();
-        if (placeOpen) {
-            setView("plain");
-            requestAnimationFrame(() => document.getElementById("routePanel")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-        } else {
-            showToast(text("지도에서 목적지를 먼저 선택한 뒤 장소 정보의 길찾기를 눌러주세요.", "地図で目的地を選択してから、スポット情報のルート検索を押してください。",
-                "Choose a place on the map first, then press Directions in the place panel."));
-        }
     };
 
     // 지도 클릭을 길찾기가 쓰면 true. 아니면 평소처럼 장소를 연다.
@@ -239,6 +244,6 @@ export default function useRoutePlanner(mapRef) {
 
     return {
         view, start, end, mode, picking, busy, result, active,
-        setStart: editStart, setEnd: editEnd, setMode, search, selectRoute, close, startFromPlace, openFromSidebar, handleMapClick
+        setStart: editStart, setEnd: editEnd, setMode, search, showTransit, selectRoute, close, startFromPlace, handleMapClick
     };
 }

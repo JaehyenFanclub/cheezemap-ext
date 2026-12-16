@@ -553,7 +553,7 @@ body.dark .auth-modal .text-button {
 ===================================================== */
 
 .mypage-modal {
-    width: min(520px, calc(100vw - 32px));
+    width: min(600px, calc(100vw - 32px));
 }
 
 .mypage-profile {
@@ -1479,7 +1479,7 @@ body.dark .modal-close:hover {
 }
 
 .mypage-tabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 body.dark .mypage-edit-button {

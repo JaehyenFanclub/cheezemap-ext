@@ -229,14 +229,14 @@ async function localizeSections(routes, language, labels) {
     })));
 }
 
-export async function fetchTransitRoutes(origin, destination, language, labels) {
+export async function fetchTransitRoutes(origin, destination, language, labels, startTime) {
     const start = navitimePoint(origin);
     const goal = navitimePoint(destination);
     if (!start || !goal) {
         throw new Error(rt(language, "대중교통 출발지/도착지 좌표가 올바르지 않습니다.", "公共交通の出発地/目的地の座標が正しくありません。",
             "Transit origin/destination coordinates are invalid."));
     }
-    const query = new URLSearchParams({ start, goal, startTime: localTime() });
+    const query = new URLSearchParams({ start, goal, startTime: startTime || localTime() });
     const response = await fetch(`/api/route/transit?${query}`, { headers: { Accept: "application/json" } });
     const text = await response.text();
     let data = null;
