@@ -6,8 +6,8 @@
 
 ### 개발 기간 및 인원
 
-- 26.07.08 - 26.09.08(2달)
-- 5인 개발(프론트 2, 백엔드 3)
+- 26.12.02 - 26.12.29
+- 3인 개발(프론트 1, 백엔드 2)
 
 ### 프로젝트 소개
 **치즈맵(Cheezemap)** 은 지도 위에서 원하는 장소를 탐색하고, 관심 장소를 그룹으로 모아 공유할 수 있는 위치 기반 웹 서비스입니다.  
@@ -24,10 +24,10 @@
 
 ## 👨‍👩‍👧‍👦 팀원 소개
 
-| <div align="center">김태일<br>[GitHub](https://github.com/)</div><div align="center"> | <div align="center">엄용민<br>[GitHub](https://github.com/)</div> | <div align="center">전태성<br>[GitHub](https://github.com/)</div> | <div align="center">한규원<br>[akaneblue](https://github.com/akaneblue)</div> | <div align="center">한재헌<br>[GitHub](https://github.com/)</div> |
-| :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
-| <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> | <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> | <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> | <div align="center"><img src="docimg/hangw.png" width=150 /></div> | <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> |
-| <div align="center">`공통`<br>DB 설계<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`장소 수집`<br>Google Places API(New) 연동·다단계 Fallback·AutoPlace<br>`장소 관리`<br>외부 Google ID·내부 placeId 분리·Stripe Lock 동시성 제어<br>`메뉴`<br>Place 종속 메뉴 CRUD·이미지 Multipart 업로드<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD</div> | <div align="center"></div> | <div align="center"></div> | <div align="center">`공통`<br>저장소 운영<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`인증/인가`<br>JWT·회원관리·Blacklist 로그아웃<br>Google/Naver/LINE OAuth2 통합<br>`리뷰`<br>CRUD·이미지·좋아요 / 추천 데이터 연동<br>`추천`<br>행동·세그먼트·통계 기반 개인화 랭킹<br>`경로`<br>NAVITIME 대중교통 API Backend Proxy<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD</div> | <div align="center">`프론트엔드`<br>지도 UI 구현<br>Google Maps API 연동<br>카테고리별 지도 필터링<br>장소 검색 및 상세 정보 UI<br>Google Directions 경로 안내<br>Wikimedia 이미지 Fallback<br>`사용자 UI`<br>회원가입·로그인<br>마이페이지<br>리뷰·좋아요·즐겨찾기<br>그룹 관리 화면<br>`UI/UX`<br>다크모드·날씨 카드<br>한국어·일본어 전환</div> |
+| <div align="center">김태일<br>[kimkkorry](https://github.com/kimkkorry)</div><div align="center"> | <div align="center">한규원<br>[akaneblue](https://github.com/akaneblue)</div> | <div align="center">한재헌<br>[woolee1209-png](https://github.com/woolee1209-png)</div> |
+| :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
+| <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> | <div align="center"><img src="docimg/hangw.png" width=150 /></div> | <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> |
+| <div align="center">`공통`<br>DB 설계<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`장소 수집`<br>Google Places API(New) 연동·다단계 Fallback·AutoPlace<br>`장소 관리`<br>외부 Google ID·내부 placeId 분리·Stripe Lock 동시성 제어<br>`메뉴`<br>Place 종속 메뉴 CRUD·이미지 Multipart 업로드<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD</div> | <div align="center">`공통`<br>저장소 운영<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`인증/인가`<br>JWT·회원관리·Blacklist 로그아웃<br>Google/Naver/LINE OAuth2 통합<br>`리뷰`<br>CRUD·이미지·좋아요 / 추천 데이터 연동<br>`추천`<br>행동·세그먼트·통계 기반 개인화 랭킹<br>`경로`<br>NAVITIME 대중교통 API Backend Proxy<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD</div> | <div align="center">`프론트엔드`<br>지도 UI 구현<br>Google Maps API 연동<br>카테고리별 지도 필터링<br>장소 검색 및 상세 정보 UI<br>Google Directions 경로 안내<br>Wikimedia 이미지 Fallback<br>`사용자 UI`<br>회원가입·로그인<br>마이페이지<br>리뷰·좋아요·즐겨찾기<br>그룹 관리 화면<br>`UI/UX`<br>다크모드·날씨 카드<br>한국어·일본어 전환</div> |
 
 ## 🚀 기술 스택
 
