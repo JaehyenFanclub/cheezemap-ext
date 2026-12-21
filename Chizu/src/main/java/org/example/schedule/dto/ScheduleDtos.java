@@ -3,6 +3,7 @@ package org.example.schedule.dto;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -11,7 +12,7 @@ import java.util.List;
 public class ScheduleDtos {
     public record SuggestRequest(@NotNull Long groupId, @NotNull LocalDate startDate, @Min(1) @Max(7) int days,
                                  LocalTime departTime, boolean includeExtra, String language,
-                                 String lodgingName, Double lodgingLat, Double lodgingLng, @jakarta.validation.constraints.Size(max = 100) String title, TripTheme theme) {}
+                                 @Size(max = 200) String lodgingName, Double lodgingLat, Double lodgingLng, @Size(max = 100) String title, TripTheme theme) {}
 
     public record ScheduleSummary(Long scheduleId, String title, LocalDate startDate, int days, LocalDateTime createdAt) {}
 

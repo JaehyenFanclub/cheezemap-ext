@@ -36,12 +36,13 @@ public class GroupController {
 
     @Operation(
             summary = "그룹 조회",
-            description = "경로에서 groupId를 받아서 그룹의 정보를 반환합니다."
+            description = "본인 그룹이거나 공유된 그룹의 정보를 반환합니다."
     )
     @GetMapping("/{groupId}")
     @ResponseStatus(HttpStatus.OK)
-    public GetResponseDto getGroupDetail(@PathVariable("groupId") Long groupId){
-        return groupService.getGroupDetail(groupId);
+    public GetResponseDto getGroupDetail(@PathVariable("groupId") Long groupId,
+                                          @RequestHeader(JwtAuthenticationFilter.TOKEN_HEADER) String token){
+        return groupService.getGroupDetail(groupId, token);
     }
 
     @Operation(
@@ -60,8 +61,9 @@ public class GroupController {
     )
     @GetMapping("/{groupId}/share")
     @ResponseStatus(HttpStatus.OK)
-    public ShareResponseDto shareGroup(@PathVariable("groupId") Long groupId){
-        return groupService.shareGroup(groupId);
+    public ShareResponseDto shareGroup(@PathVariable("groupId") Long groupId,
+                                          @RequestHeader(JwtAuthenticationFilter.TOKEN_HEADER) String token){
+        return groupService.shareGroup(groupId, token);
     }
 
     @Operation(

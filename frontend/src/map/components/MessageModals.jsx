@@ -229,7 +229,7 @@ function ComposeModal({ onSent }) {
         if (!name || !content) return showToast("받는 사람과 내용을 모두 입력해 주세요.");
         setBusy(true);
         try {
-            const recipientId = await apiRequest(`/message/${encodeURIComponent(name)}/find`);
+            const recipientId = await apiRequest(`/message/${encodeURIComponent(name)}/find`, { auth: true });
             await apiRequest(`/message/${recipientId}/send`, { method: "POST", auth: true, body: { content } });
             onSent();
             back();

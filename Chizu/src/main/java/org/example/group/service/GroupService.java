@@ -47,9 +47,8 @@ public class GroupService {
     }
 
     @Transactional(readOnly = true)
-    public GetResponseDto getGroupDetail(Long groupId){
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
+    public GetResponseDto getGroupDetail(Long groupId, String token){
+        Group group = findReadableGroup(groupId, token);
         List<PlaceGroup> places = placeGroupRepository.findByGroupId(groupId);
         List<Long> placeIds = new ArrayList<>();
         for (PlaceGroup placeGroup : places) {
@@ -74,9 +73,13 @@ public class GroupService {
         return new GetGroupsResponseDto(groupIds);
     }
 
-    public ShareResponseDto shareGroup(Long groupId){
+    @Transactional
+    public ShareResponseDto shareGroup(Long groupId, String token){
+        User user = findUserByToken(token);
         Group group = groupRepository.findById(groupId)
+                .filter(g -> g.getUser().getId().equals(user.getId()))
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
+        group.share();
 
         String message = group.getGroupName()+"의 공유를 성공했습니다!";
         String url = ServletUriComponentsBuilder.fromCurrentContextPath()
@@ -91,8 +94,7 @@ public class GroupService {
 //    그룹이 존재하는지 살피고 존재한다면 사용자로부터 값을 입력받아 복제
     @Transactional
     public MsgResponse cloneGroup(Long groupId, String token, CloneGroupDto request){
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
+        Group group = findReadableGroup(groupId, token);
         LocalDateTime now = LocalDateTime.now();
         String groupMemo= request.groupMemo();
         if(groupMemo != null && groupMemo.isBlank()){
@@ -154,6 +156,14 @@ public class GroupService {
         String message = group.getGroupName()+"의 삭제가 완료되었습니다!";
         groupRepository.delete(group);
         return new MsgResponse(message, "200");
+    }
+
+//    본인 그룹이거나 공유된 그룹만. 아니면 존재 여부도 알려주지 않는다
+    private Group findReadableGroup(Long groupId, String token) {
+        User user = findUserByToken(token);
+        return groupRepository.findById(groupId)
+                .filter(g -> g.isShared() || g.getUser().getId().equals(user.getId()))
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
     }
 
 //    토큰검증 기능은 복붙

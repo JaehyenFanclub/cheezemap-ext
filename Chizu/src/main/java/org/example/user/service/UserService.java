@@ -77,7 +77,7 @@ public class UserService {
         }
         loginAttemptLimiter.reset(request.userEmail());
 
-        String token = jwtTokenProvider.createToken(user.getId(), user.getEmail());
+        String token = jwtTokenProvider.createToken(user);
         return new LoginResponse("로그인에 성공했습니다.", "200", token);
     }
 
@@ -172,6 +172,10 @@ public class UserService {
 
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new IllegalArgumentException("현재 비밀번호가 올바르지 않습니다.");
+        }
+
+        if (newPassword.length() < 8 || newPassword.length() > 64) {
+            throw new IllegalArgumentException("비밀번호는 8자 이상 64자 이하여야 합니다.");
         }
 
         if (!newPassword.equals(newPasswordConfirm)) {

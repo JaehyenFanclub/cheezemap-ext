@@ -197,7 +197,7 @@ export const translations = {
 
         "error.login": "이메일과 비밀번호를 입력해주세요.",
         "error.signup": "모든 항목을 입력해주세요.",
-        "error.passwordLength": "비밀번호는 6자 이상이어야 합니다.",
+        "error.passwordLength": "비밀번호는 8자 이상이어야 합니다.",
         "error.passwordMismatch": "비밀번호가 서로 다릅니다.",
 
         "empty.reviews": "작성한 리뷰가 없습니다.",
@@ -378,7 +378,7 @@ export const translations = {
         "toast.weatherFailed": "Could not load weather.",
         "error.login": "Enter your email and password.",
         "error.signup": "Please fill in all fields.",
-        "error.passwordLength": "Password must be at least 6 characters.",
+        "error.passwordLength": "Password must be at least 8 characters.",
         "error.passwordMismatch": "Passwords do not match.",
         "empty.reviews": "You have not written any reviews.",
         "empty.likes": "You have not liked any places.",
@@ -587,7 +587,7 @@ export const translations = {
             "すべての項目を入力してください。",
 
         "error.passwordLength":
-            "パスワードは6文字以上で入力してください。",
+            "パスワードは8文字以上で入力してください。",
 
         "error.passwordMismatch":
             "パスワードが一致しません。",

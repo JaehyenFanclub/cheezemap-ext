@@ -5,6 +5,7 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -16,6 +17,7 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+@Slf4j
 @Service
 public class NavitimeRouteService {
 
@@ -87,15 +89,8 @@ public class NavitimeRouteService {
             }
             return body;
         } catch (HttpStatusCodeException ex) {
-            // getResponseBodyAsString()은 null이 아니라 빈 문자열을 반환할 수 있다.
-            String detail = ex.getResponseBodyAsString();
-            if (detail.length() > 300) {
-                detail = detail.substring(0, 297) + "...";
-            }
-            throw new IllegalArgumentException(
-                    "NAVITIME 경로 검색 실패 (" + ex.getStatusCode().value() + ")"
-                            + (detail.isBlank() ? "" : ": " + detail)
-            );
+            log.warn("NAVITIME 경로 검색 실패: {} {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw new IllegalArgumentException("NAVITIME 경로 검색 실패 (HTTP " + ex.getStatusCode().value() + ")");
         }
     }
 

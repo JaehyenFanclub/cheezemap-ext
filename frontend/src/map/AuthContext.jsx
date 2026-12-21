@@ -111,14 +111,16 @@ export function AuthProvider({ children }) {
         return false;
     }, [user, showToast, openModal]);
 
-    // 처음 열릴 때: 소셜 로그인 콜백(?token / ?oauth_error) → 회원가입 후 로그인 요청(?login=1) → 저장된 로그인 복원
+    // 처음 열릴 때: 소셜 로그인 콜백(oauth_token 쿠키 / ?oauth_error) → 회원가입 후 로그인 요청(?login=1) → 저장된 로그인 복원
     const started = useRef(false);
     useEffect(() => {
         if (started.current) return;
         started.current = true;
 
         const params = new URLSearchParams(location.search);
-        const token = params.get("token");
+        // 서버가 준 쿠키만 믿는다. URL의 토큰을 받으면 남이 만든 링크로 다른 계정에 로그인될 수 있다.
+        const token = document.cookie.match(/(?:^|; )oauth_token=([^;]+)/)?.[1];
+        document.cookie = "oauth_token=; Max-Age=0; path=/";
         const oauthError = params.get("oauth_error");
         const loginRequested = params.get("login") === "1" || sessionStorage.getItem("cheeseMapOpenLogin") === "1";
         ["token", "oauth_error", "login"].forEach(key => params.delete(key));
