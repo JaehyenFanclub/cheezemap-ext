@@ -43,7 +43,7 @@ public class SocialLoginService {
                 .map(existing -> syncSocialProfile(existing, attributes))
                 .orElseGet(() -> createOrLinkUser(attributes));
 
-        String token = jwtTokenProvider.createToken(user.getId(), user.getEmail());
+        String token = jwtTokenProvider.createToken(user);
         return new LoginResponse("소셜 로그인에 성공했습니다.", "200", token);
     }
 

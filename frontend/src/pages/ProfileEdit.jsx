@@ -15,7 +15,7 @@ const messages = {
         phoneRequired: "전화번호를 입력해주세요.", birthRequired: "생년월일을 선택해주세요.",
         genderRequired: "성별을 선택해주세요.",
         passwordAllRequired: "비밀번호 변경 시 세 항목을 모두 입력해주세요.",
-        passwordLength: "새 비밀번호는 6자 이상이어야 합니다.",
+        passwordLength: "새 비밀번호는 8자 이상이어야 합니다.",
         passwordMismatch: "새 비밀번호가 서로 다릅니다.",
         passwordSame: "현재 비밀번호와 다른 비밀번호를 입력해주세요.",
         socialLogin: "계정으로 로그인 중", success: "프로필이 수정되었습니다."
@@ -31,7 +31,7 @@ const messages = {
         phoneRequired: "電話番号を入力してください。", birthRequired: "生年月日を選択してください。",
         genderRequired: "性別を選択してください。",
         passwordAllRequired: "パスワード変更時は3項目すべて入力してください。",
-        passwordLength: "新しいパスワードは6文字以上で入力してください。",
+        passwordLength: "新しいパスワードは8文字以上で入力してください。",
         passwordMismatch: "新しいパスワードが一致しません。",
         passwordSame: "現在のパスワードとは異なるパスワードを入力してください。",
         socialLogin: "アカウントでログイン中", success: "プロフィールを更新しました。"
@@ -47,7 +47,7 @@ const messages = {
         phoneRequired: "Please enter your phone number.", birthRequired: "Please select your date of birth.",
         genderRequired: "Please select your gender.",
         passwordAllRequired: "Fill in all three password fields to change your password.",
-        passwordLength: "Your new password must be at least 6 characters.",
+        passwordLength: "Your new password must be at least 8 characters.",
         passwordMismatch: "The new passwords do not match.",
         passwordSame: "Please enter a password different from your current password.",
         socialLogin: "account signed in", success: "Your profile has been updated."
@@ -124,7 +124,7 @@ export default function ProfileEdit() {
         const wantsPasswordChange = !isSocial && Boolean(currentPassword || newPassword || newPasswordConfirm);
         if (wantsPasswordChange) {
             if (!currentPassword || !newPassword || !newPasswordConfirm) return fail("passwordAllRequired");
-            if (newPassword.length < 6) return fail("passwordLength");
+            if (newPassword.length < 8) return fail("passwordLength");
             if (newPassword !== newPasswordConfirm) return fail("passwordMismatch");
             if (currentPassword === newPassword) return fail("passwordSame");
         }
@@ -145,11 +145,14 @@ export default function ProfileEdit() {
         setSaving(true);
         try {
             await apiRequest("/user/mypage/edit", { method: "PUT", auth: true, body: formData });
-            const latestUser = await fetchMyPage();
-            setProvider(latestUser?.provider || "LOCAL");
-            saveUser(latestUser);
+            if (wantsPasswordChange) clearSession(); // 비밀번호를 바꾸면 기존 토큰이 무효라 다시 로그인한다
+            else {
+                const latestUser = await fetchMyPage();
+                setProvider(latestUser?.provider || "LOCAL");
+                saveUser(latestUser);
+            }
             setMessage({ text: t("success"), success: true });
-            setTimeout(() => { window.location.href = "/"; }, 700);
+            setTimeout(() => { window.location.href = wantsPasswordChange ? "/?login=1" : "/"; }, 700);
         } catch (error) {
             console.error("프로필 수정 실패:", error);
             setMessage({ text: error.message || "Profile update failed.", success: false });
@@ -163,7 +166,7 @@ export default function ProfileEdit() {
             <span>{t(name)}</span>
             <input
                 type="password" id={name} name={name} autoComplete={autoComplete}
-                minLength={name === "currentPassword" ? undefined : 6}
+                minLength={name === "currentPassword" ? undefined : 8}
                 value={form[name]} onChange={update}
             />
         </label>

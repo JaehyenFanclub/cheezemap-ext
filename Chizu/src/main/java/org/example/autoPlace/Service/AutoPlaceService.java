@@ -52,6 +52,9 @@ public class AutoPlaceService {
     @Value("${google.api.key}")
     private String googleApikey;
 
+    @Value("${google.browser.api.key}")
+    private String browserApiKey;
+
     @Transactional
     public AutoPlaceResponseDto getOrFetchPlace(String placeId) {
         if (placeId == null || placeId.isBlank()) {
@@ -61,6 +64,10 @@ public class AutoPlaceService {
         String normalizedPlaceId = placeId.trim();
         if (normalizedPlaceId.startsWith("places/")) {
             normalizedPlaceId = normalizedPlaceId.substring("places/".length());
+        }
+        // 어차피 저장할 수 없는 값으로 유료 API를 부르지 않는다
+        if (!normalizedPlaceId.matches("ChIJ[\\w-]{6,}")) {
+            throw new IllegalArgumentException("유효하지 않은 Google Place ID 형식입니다.");
         }
 
         synchronized (lockFor(normalizedPlaceId)) {
@@ -112,7 +119,7 @@ public class AutoPlaceService {
         var hours = googleData == null ? null : org.example.schedule.service.PlaceHoursClient.hoursOf(
                 new com.fasterxml.jackson.databind.ObjectMapper().valueToTree(googleData.getRegularOpeningHours()));
         if (hours != null && place.getOpeningHours() == null) place.updateOpeningHours(org.example.schedule.service.PlaceHoursClient.format(hours));
-        return AutoPlaceResponseDto.fromEntity(autoPlace, place);
+        return AutoPlaceResponseDto.fromEntity(autoPlace, place, browserApiKey);
     }
 
     private boolean needsGoogleEnrichment(AutoPlace place) {
@@ -431,7 +438,7 @@ public class AutoPlaceService {
         for (GooglePlaceResponseDTO.AutoPhotoDto autoPhotoDto : googleData.getPhotos()) {
             if (autoPhotoDto != null && autoPhotoDto.getName() != null) {
                 String photoMediaUrl = "https://places.googleapis.com/v1/" + autoPhotoDto.getName()
-                        + "/media?key=" + googleApikey + "&maxHeightPx=400";
+                        + "/media?key=&maxHeightPx=400"; // 키는 응답할 때 넣는다
 
                 AutoPlacePhoto photo = AutoPlacePhoto.builder()
                         .photoUrl(photoMediaUrl)
@@ -451,11 +458,6 @@ public class AutoPlaceService {
         }
 
         String rawId = placeId.trim().replace("\"", "").replace("'", "");
-
-        if (!rawId.startsWith("ChIJ") && !rawId.startsWith("places/")) {
-            System.out.println(">>> [장소명 검색어 감지] Text Search를 바로 실행합니다: " + rawId);
-            return fetchByTextSearchFallback(rawId);
-        }
 
         if (rawId.startsWith("places/")) {
             rawId = rawId.substring(7);
@@ -501,7 +503,7 @@ public class AutoPlaceService {
                 return fetchByTextSearchFallback(fallbackSearchQuery);
             }
 
-            throw new IllegalArgumentException("Google API 호출 오류: " + e.getResponseBodyAsString(), e);
+            throw new IllegalArgumentException("장소 조회 실패 (HTTP " + e.getStatusCode().value() + ")", e);
         }
     }
 

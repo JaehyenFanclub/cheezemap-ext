@@ -14,11 +14,11 @@ const messages = {
         termsAgreement: "이용약관과 개인정보 처리방침에 동의합니다.",
         signupButton: "회원가입", alreadyAccount: "이미 계정이 있나요?", login: "로그인",
         backHome: "치즈맵으로 돌아가기", namePlaceholder: "이름을 입력하세요",
-        nicknamePlaceholder: "닉네임을 입력하세요", passwordPlaceholder: "6자 이상 입력하세요",
+        nicknamePlaceholder: "닉네임을 입력하세요", passwordPlaceholder: "8자 이상 입력하세요",
         passwordConfirmPlaceholder: "비밀번호를 다시 입력하세요", passwordToggleAria: "비밀번호 표시 전환",
         mainAria: "메인으로 돌아가기",
         errorName: "이름을 입력해주세요.", errorNickname: "닉네임을 입력해주세요.",
-        errorEmail: "올바른 이메일 형식으로 입력해주세요.", errorPassword: "비밀번호는 6자 이상 입력해주세요.",
+        errorEmail: "올바른 이메일 형식으로 입력해주세요.", errorPassword: "비밀번호는 8자 이상 입력해주세요.",
         errorPasswordConfirm: "비밀번호가 서로 일치하지 않습니다.", errorPhone: "전화번호를 정확하게 입력해주세요.",
         errorBirth: "생년월일을 선택해주세요.", errorGender: "성별을 선택해주세요.",
         errorTerms: "필수 약관에 동의해주세요.", errorForm: "입력한 정보를 다시 확인해주세요.",
@@ -45,11 +45,11 @@ const messages = {
         termsAgreement: "利用規約とプライバシーポリシーに同意します。",
         signupButton: "会員登録", alreadyAccount: "すでにアカウントをお持ちですか？", login: "ログイン",
         backHome: "CHEESE MAPに戻る", namePlaceholder: "名前を入力してください",
-        nicknamePlaceholder: "ニックネームを入力してください", passwordPlaceholder: "6文字以上入力してください",
+        nicknamePlaceholder: "ニックネームを入力してください", passwordPlaceholder: "8文字以上入力してください",
         passwordConfirmPlaceholder: "パスワードをもう一度入力してください", passwordToggleAria: "パスワード表示切替",
         mainAria: "メインに戻る",
         errorName: "名前を入力してください。", errorNickname: "ニックネームを入力してください。",
-        errorEmail: "正しいメールアドレスを入力してください。", errorPassword: "パスワードは6文字以上で入力してください。",
+        errorEmail: "正しいメールアドレスを入力してください。", errorPassword: "パスワードは8文字以上で入力してください。",
         errorPasswordConfirm: "パスワードが一致しません。", errorPhone: "電話番号を正しく入力してください。",
         errorBirth: "生年月日を選択してください。", errorGender: "性別を選択してください。",
         errorTerms: "必須項目に同意してください。", errorForm: "入力内容をもう一度確認してください。",
@@ -75,11 +75,11 @@ const messages = {
         termsAgreement: "I agree to the Terms of Use and Privacy Policy.",
         signupButton: "Create account", alreadyAccount: "Already have an account?", login: "Log in",
         backHome: "Back to CHEESE MAP", namePlaceholder: "Enter your name",
-        nicknamePlaceholder: "Enter your nickname", passwordPlaceholder: "Enter at least 6 characters",
+        nicknamePlaceholder: "Enter your nickname", passwordPlaceholder: "Enter at least 8 characters",
         passwordConfirmPlaceholder: "Enter your password again", passwordToggleAria: "Toggle password visibility",
         mainAria: "Back to home",
         errorName: "Please enter your name.", errorNickname: "Please enter your nickname.",
-        errorEmail: "Please enter a valid email address.", errorPassword: "Password must be at least 6 characters.",
+        errorEmail: "Please enter a valid email address.", errorPassword: "Password must be at least 8 characters.",
         errorPasswordConfirm: "Passwords do not match.", errorPhone: "Please enter a valid phone number.",
         errorBirth: "Please select your date of birth.", errorGender: "Please select your gender.",
         errorTerms: "Please agree to the required terms.", errorForm: "Please check the information you entered.",
@@ -205,7 +205,7 @@ export default function Signup() {
         if (!userNickname) next.userNickname = t("errorNickname");
         if (!/^\S+@\S+\.\S+$/.test(email)) next.email = t("errorEmail");
         else if (emailState.verified !== email) next.email = t("errorEmailVerify");
-        if (form.password.length < 6) next.password = t("errorPassword");
+        if (form.password.length < 8) next.password = t("errorPassword");
         if (form.password !== form.passwordConfirm) next.passwordConfirm = t("errorPasswordConfirm");
         if (phone.length < 10) next.phone = t("errorPhone");
         if (!form.birth) next.birth = t("errorBirth");
@@ -254,7 +254,7 @@ export default function Signup() {
                 <i className={`ti ${icon}`}></i>
                 <input
                     type={shown[name] ? "text" : "password"} id={name} name={name}
-                    value={form[name]} onChange={update} minLength={6}
+                    value={form[name]} onChange={update} minLength={8}
                     placeholder={t(placeholderKey)} autoComplete="new-password" required
                 />
                 <button

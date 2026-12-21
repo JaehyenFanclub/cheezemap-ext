@@ -2,7 +2,6 @@ package org.example.config;
 
 import jakarta.servlet.http.HttpServletResponse;
 import java.nio.charset.StandardCharsets;
-import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.example.auth.OAuth2AuthenticationFailureHandler;
 import org.example.auth.OAuth2AuthenticationSuccessHandler;
@@ -16,10 +15,6 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.web.cors.CorsConfiguration;
-import org.springframework.web.cors.CorsConfigurationSource;
-import org.springframework.web.cors.CorsUtils;
-import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 @Configuration
 @EnableWebSecurity
@@ -40,7 +35,8 @@ public class SecurityConfig {
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
 
-                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+                // 프론트는 같은 출처(nginx/Vite 프록시)로만 호출하므로 CORS를 열지 않는다
+                .cors(AbstractHttpConfigurer::disable)
 
                 .sessionManagement(session ->
                         session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
@@ -52,9 +48,6 @@ public class SecurityConfig {
                 )
 
                 .authorizeHttpRequests(auth -> auth
-
-                        // CORS Preflight
-                        .requestMatchers(CorsUtils::isPreFlightRequest).permitAll()
 
                         // API 문서 / 업로드 이미지 / 에러
                         .requestMatchers(
@@ -88,13 +81,19 @@ public class SecurityConfig {
                                 "/user/auth/oauth2/providers"
                         ).permitAll()
 
-                        // 장소 관련 기존 API
+                        // 장소·메뉴: 조회는 공개, 등록·수정·삭제는 관리자만 (리뷰·선호도 쓰기는 로그인)
                         .requestMatchers(
-                                "/place",
+                                HttpMethod.GET,
                                 "/place/**"
                         ).permitAll()
+                        .requestMatchers(
+                                "/place",
+                                "/place/{placeId}",
+                                "/place/{placeId}/photo/**",
+                                "/place/{placeId}/menu/**"
+                        ).hasRole("ADMIN")
 
-                        // AutoPlace 조회 / Google 사진 리다이렉트
+                        // AutoPlace 조회
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/places/**"
@@ -115,19 +114,6 @@ public class SecurityConfig {
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/public/**"
-                        ).permitAll()
-
-                        // 그룹 공유 조회
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/group/{groupId}",
-                                "/group/{groupId}/share"
-                        ).permitAll()
-
-                        // 닉네임 사용자 조회
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/message/{nickName}/find"
                         ).permitAll()
 
                         // 나머지는 로그인 필요
@@ -164,35 +150,4 @@ public class SecurityConfig {
         }
     }
 
-
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-
-        CorsConfiguration configuration = new CorsConfiguration();
-
-        configuration.setAllowedOriginPatterns(List.of("*"));
-
-        configuration.setAllowedMethods(List.of(
-                "GET",
-                "POST",
-                "PUT",
-                "DELETE",
-                "OPTIONS",
-                "PATCH"
-        ));
-
-        configuration.setAllowedHeaders(List.of("*"));
-
-        configuration.setAllowCredentials(true);
-
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
-
-        source.registerCorsConfiguration(
-                "/**",
-                configuration
-        );
-
-        return source;
-    }
 }

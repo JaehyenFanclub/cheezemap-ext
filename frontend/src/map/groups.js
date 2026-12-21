@@ -25,7 +25,7 @@ export async function loadGroups() {
     const response = await apiRequest("/group/my", { auth: true });
     const ids = Array.isArray(response) ? response : (Array.isArray(response?.groups) ? response.groups : []);
     return Promise.all(ids.map(async id => {
-        const detail = await apiRequest(`/group/${id}`);
+        const detail = await apiRequest(`/group/${id}`, { auth: true });
         const placeIds = [].concat(detail?.placeIds ?? detail?.placeId ?? []).map(Number).filter(n => n > 0);
         const places = (await Promise.all(placeIds.map(placeId => getBackendPlace(placeId)
             .then(row => ({ placeId, row }))
