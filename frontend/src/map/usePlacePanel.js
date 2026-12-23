@@ -97,6 +97,7 @@ export default function usePlacePanel(mapRef, onOpen) {
     }, [openGooglePlace, mapRef, onOpen, language]);
 
     const closePlace = useCallback(() => setOpen(false), []);
+    const togglePlace = useCallback(() => setOpen(value => (place ? !value : false)), [place]);
 
-    return { place, open, openGooglePlace, openBackendPlace, closePlace };
+    return { place, open, openGooglePlace, openBackendPlace, closePlace, togglePlace };
 }

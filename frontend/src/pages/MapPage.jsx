@@ -58,7 +58,7 @@ function MapApp() {
     const [mapReady, setMapReady] = useState(false);
     const [shareInfo, setShareInfo] = useState(null);
     const route = useRoutePlanner(mapRef, map);
-    const { place, open: placeOpen, openGooglePlace, openBackendPlace, closePlace } = usePlacePanel(mapRef, route.close);
+    const { place, open: placeOpen, openGooglePlace, openBackendPlace, closePlace, togglePlace } = usePlacePanel(mapRef, route.close);
     const [loadingGone, setLoadingGone] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
     const [panel, setPanel] = useState("home");
@@ -256,7 +256,7 @@ function MapApp() {
                         onMapClick={handleMapClick}
                         onMapIdle={onMapIdle}
                     >
-                        <PlacePanel place={place} open={placeOpen} onToggle={() => { route.close(); closePlace(); }} onShare={sharePlace} onGroupSave={() => openModal("groupSave")} mapRef={mapRef}
+                        <PlacePanel place={place} open={placeOpen} onToggle={togglePlace} onShare={sharePlace} onGroupSave={() => openModal("groupSave")} mapRef={mapRef}
                             routeFocus={route.view === "focus"} onRoute={() => route.routeToPlace(place)}>
                             <RoutePanel route={route} onExit={closePlace} />
                         </PlacePanel>
