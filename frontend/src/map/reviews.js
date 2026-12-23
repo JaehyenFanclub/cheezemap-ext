@@ -21,8 +21,8 @@ export function formatReviewDate(value, language) {
 // 서버 제한에 맞춘다: 장당 10MB, 한 번에 30MB, 새 리뷰는 최대 5장.
 const MAX_FILE = 10 * 1024 * 1024;
 const MAX_REQUEST = 30 * 1024 * 1024;
-export const PHOTO_TOO_BIG = "사진이 너무 커서 추가할 수 없습니다. (장당 최대 10MB)";
-export const PHOTOS_TOO_BIG = "선택한 사진 용량이 너무 큽니다. (한 번에 최대 30MB)";
+const PHOTO_TOO_BIG = "사진이 너무 커서 추가할 수 없습니다. (장당 최대 10MB)";
+const PHOTOS_TOO_BIG = "toast.photosTooBig";
 
 // 새로 고른 사진을 기존 목록에 더한다. 너무 큰 사진은 빼고, 합계가 넘치면 아무것도 더하지 않는다.
 export function addPhotos(current, picked, limit = Infinity) {
@@ -78,17 +78,17 @@ export function useReviewDraft(review, showToast, limit = Infinity) {
     // 수정 저장. 성공하면 true.
     const saveEdit = async (placeId, reviewId) => {
         if (!content.trim()) {
-            showToast("리뷰 내용을 입력해주세요.");
+            showToast("toast.reviewContentRequired");
             return false;
         }
         try {
             await apiRequest(`/place/${placeId}/review/${reviewId}/edit`, { method: "PUT", auth: true, body: form() });
             notifyReviewsChanged(placeId);
-            showToast("리뷰가 수정되었습니다.");
+            showToast("toast.reviewUpdated");
             return true;
         } catch (error) {
             console.error("리뷰 수정 실패:", error);
-            showToast(error.message || "리뷰 수정에 실패했습니다.");
+            showToast(error.message);
             return false;
         }
     };

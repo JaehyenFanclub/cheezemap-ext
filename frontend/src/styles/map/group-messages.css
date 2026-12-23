@@ -100,8 +100,6 @@
 .group-list {
     display: grid;
     gap: 8px;
-    padding: 3px;
-    overflow-y: auto;
 }
 
 .group-list-item {
@@ -216,63 +214,12 @@
     font-size: 13px;
 }
 
-.group-members-section {
-    margin: 0 0 20px;
-    padding: 13px 14px;
-    border: 1px solid var(--line);
-    border-radius: 14px;
-    background: #fbfaf7;
-}
 
-.group-members-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 10px;
-}
 
-.group-members-heading strong {
-    color: var(--text);
-    font-size: 12px;
-}
 
-.group-members-heading span {
-    color: var(--gray-500);
-    font-size: 10px;
-    font-weight: 800;
-}
 
-.group-members-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-}
 
-.group-member-chip {
-    min-width: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 6px 9px 6px 6px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    color: var(--gray-700);
-    background: #ffffff;
-    font-size: 10px;
-    font-weight: 700;
-}
 
-.group-member-avatar {
-    width: 24px;
-    height: 24px;
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    border-radius: 50%;
-    color: var(--cheese-brown);
-    background: var(--cheese-soft);
-}
 
 .group-share-save-open {
     width: 100%;
@@ -542,16 +489,12 @@
 .group-form-modal form,
 .shared-group-modal form {
     display: grid;
-    gap: 15px;
 }
 
 .group-form-modal label,
 .shared-group-modal label {
     display: grid;
     gap: 7px;
-    color: var(--gray-700);
-    font-size: 12px;
-    font-weight: 800;
 }
 
 .group-form-modal em,
@@ -591,18 +534,11 @@
 
 .group-place-fieldset legend {
     margin-bottom: 9px;
-    color: var(--gray-700);
-    font-size: 12px;
-    font-weight: 800;
 }
 
 .group-place-options {
-    max-height: 220px;
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
-    overflow-y: auto;
-    padding: 2px;
 }
 
 .group-place-option {
@@ -614,7 +550,6 @@
     padding: 10px;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fffdfa;
     cursor: pointer;
 }
 
@@ -662,9 +597,6 @@
 
 .group-form-actions {
     display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    margin-top: 4px;
 }
 
 .group-form-actions button {
@@ -685,9 +617,6 @@
     margin-bottom: 20px;
 }
 
-.shared-group-submit {
-    margin-top: 4px;
-}
 
 body.dark .group-modal-header {
     background:
@@ -726,26 +655,14 @@ body.dark .group-list-item.active .group-list-count {
     background: #5a4d2d;
 }
 
-body.dark .group-detail-meta-chip,
-body.dark .group-members-section {
+body.dark .group-detail-meta-chip {
     border-color: #4a463d;
     color: #e8e2d4;
     background: #292722;
 }
 
-body.dark .group-member-chip {
-    border-color: #4a463d;
-    color: #e8e2d4;
-    background: #34312b;
-}
 
-body.dark .group-members-heading strong {
-    color: #f3efe6;
-}
 
-body.dark .group-members-heading span {
-    color: #b8b0a2;
-}
 
 body.dark .group-list-icon,
 body.dark .group-detail-actions button,
@@ -909,218 +826,64 @@ body.dark .group-place-card button[data-group-place]:hover {
     padding-right: 4px;
 }
 
-.group-message-open {
-    position: relative;
-    min-height: 42px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 0 15px;
-    border: 1px solid #e2bf63;
-    border-radius: 12px;
-    color: #664b22;
-    background: #fff8dc;
-    font-size: 12px;
-    font-weight: 800;
-}
 
-.group-message-open:hover {
-    border-color: #dfa818;
-    background: #ffefad;
-}
 
-.group-message-badge {
-    min-width: 18px;
-    height: 18px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 5px;
-    border-radius: 999px;
-    color: #fff;
-    background: #d95c3f;
-    font-size: 10px;
-    line-height: 1;
-}
 
-.group-message-badge[hidden] {
-    display: none;
-}
 
-.group-message-modal {
-    width: min(900px, calc(100vw - 32px));
-    max-height: min(720px, calc(100vh - 32px));
-    overflow: hidden;
-}
 
-.group-message-header {
-    min-height: 138px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 20px;
-    padding: 30px 42px 24px;
-    background: linear-gradient(135deg, #fffaf0 0%, #fff4cf 100%);
-    border-bottom: 1px solid var(--gray-200);
-}
 
 .group-message-header h2,
 .message-compose-modal h2 {
     margin: 8px 0 5px;
-    color: var(--text);
     font-size: 24px;
 }
 
-.group-message-header p {
-    margin: 0;
-    color: var(--gray-600);
-    font-size: 12px;
-}
 
-.message-tabs {
-    display: flex;
-    gap: 8px;
-    padding: 14px 24px 0;
-    background: var(--white);
-}
 
-.message-tabs button {
-    min-height: 38px;
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    padding: 0 15px;
-    border: 1px solid transparent;
-    border-radius: 11px;
-    color: var(--gray-600);
-    background: transparent;
-    font-size: 12px;
-    font-weight: 800;
-}
 
-.message-tabs button span {
-    min-width: 20px;
-    padding: 2px 6px;
-    border-radius: 999px;
-    background: var(--gray-100);
-    font-size: 10px;
-}
 
-.message-tabs button.active {
-    border-color: #e2bf63;
-    color: #5b4026;
-    background: #fff3bf;
-}
 
 .message-layout {
     height: 500px;
-    display: grid;
-    grid-template-columns: 310px 1fr;
-    background: var(--white);
+}
+
+/* 대화 목록으로 돌아가는 버튼은 모바일에서만 */
+.message-back {
+    display: none;
 }
 
 .message-list-panel {
     overflow-y: auto;
-    padding: 14px;
-    border-right: 1px solid var(--gray-200);
-    background: var(--gray-50);
 }
 
-.message-list {
-    display: grid;
-    gap: 8px;
-}
 
 .message-list-item {
     position: relative;
-    width: 100%;
-    display: grid;
-    grid-template-columns: 38px 1fr auto;
-    align-items: center;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid transparent;
-    border-radius: 13px;
-    color: var(--text);
-    background: var(--white);
-    text-align: left;
 }
 
-.message-list-item:hover,
-.message-list-item.active {
-    border-color: #e2bf63;
-    background: #fff8dc;
-}
 
 .message-list-item.unread {
     font-weight: 800;
 }
 
 .message-avatar {
-    width: 38px;
-    height: 38px;
-    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
-    color: #5b4026;
-    background: #ffe7a0;
-    font-weight: 800;
 }
 
-.message-list-copy {
-    min-width: 0;
-    display: grid;
-    gap: 2px;
-}
 
-.message-list-copy strong,
-.message-list-copy b,
-.message-list-copy small {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
 
-.message-list-copy strong {
-    font-size: 12px;
-}
 
-.message-list-copy b {
-    color: var(--gray-600);
-    font-size: 11px;
-    font-weight: 600;
-}
 
-.message-list-copy small {
-    color: var(--gray-400);
-    font-size: 9px;
-}
 
-.message-unread-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #e09d19;
-}
 
-.message-detail-panel {
-    min-width: 0;
-    overflow-y: auto;
-    padding: 32px 36px;
-}
 
 .message-empty-state,
 .message-list-empty {
     height: 100%;
-    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    color: var(--gray-400);
-    text-align: center;
 }
 
 .message-empty-state i,
@@ -1128,15 +891,7 @@ body.dark .group-place-card button[data-group-place]:hover {
     font-size: 32px;
 }
 
-.message-empty-state strong {
-    color: var(--text);
-}
 
-.message-empty-state p,
-.message-list-empty p {
-    margin: 0;
-    font-size: 12px;
-}
 
 .message-detail header {
     display: flex;
@@ -1144,7 +899,6 @@ body.dark .group-place-card button[data-group-place]:hover {
     justify-content: space-between;
     gap: 16px;
     padding-bottom: 18px;
-    border-bottom: 1px solid var(--gray-200);
 }
 
 .message-detail header div {
@@ -1154,34 +908,21 @@ body.dark .group-place-card button[data-group-place]:hover {
 
 .message-detail header span,
 .message-detail time {
-    color: var(--gray-400);
     font-size: 10px;
 }
 
 .message-detail h3 {
     margin: 24px 0 18px;
-    font-size: 20px;
 }
 
 .message-detail > p {
     min-height: 180px;
     margin: 0;
-    color: var(--gray-600);
     font-size: 13px;
     line-height: 1.9;
 }
 
-.message-detail-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding-top: 24px;
-}
 
-.message-detail-actions button {
-    min-width: 90px;
-    min-height: 40px;
-}
 
 .message-compose-modal {
     width: min(520px, calc(100vw - 28px));
@@ -1207,6 +948,16 @@ body.dark .group-place-card button[data-group-place]:hover {
     font-style: normal;
 }
 
+/* 필수 표시(*)가 제목 옆에 붙도록 첫 줄은 두 칸, 입력칸은 한 줄 전체 */
+.modal label:has(> em) {
+    grid-template-columns: auto 1fr;
+    column-gap: 3px;
+}
+
+.modal label:has(> em) > :is(input, select, textarea) {
+    grid-column: 1 / -1;
+}
+
 .message-compose-modal input,
 .message-compose-modal select,
 .message-compose-modal textarea {
@@ -1216,26 +967,10 @@ body.dark .group-place-card button[data-group-place]:hover {
     border-radius: 12px;
     outline: none;
     color: var(--text);
-    background: var(--white);
 }
 
-.message-compose-modal input:focus,
-.message-compose-modal select:focus,
-.message-compose-modal textarea:focus {
-    border-color: var(--yellow-dark);
-    box-shadow: 0 0 0 3px rgba(246, 201, 69, 0.18);
-}
 
-body.dark .group-message-header {
-    background: linear-gradient(135deg, #2d2a24 0%, #383022 100%);
-}
 
-body.dark .group-message-open,
-body.dark .message-list-item.active,
-body.dark .message-tabs button.active {
-    color: #f4dca4;
-    background: #4a4029;
-}
 
 @media (max-width: 760px) {
     .group-header-actions {
@@ -1243,188 +978,45 @@ body.dark .message-tabs button.active {
         justify-content: flex-start;
     }
 
-    .group-message-header {
-        align-items: flex-start;
-        padding: 24px 20px 18px;
-    }
 
     .message-layout {
         height: auto;
-        max-height: calc(100vh - 220px);
-        grid-template-columns: 1fr;
     }
 
     .message-list-panel {
         max-height: 220px;
-        border-right: 0;
         border-bottom: 1px solid var(--gray-200);
     }
 
-    .message-detail-panel {
-        min-height: 300px;
-        padding: 24px 20px;
-    }
 }
 
-/* =====================================================
-   쪽지함 치즈맵 디자인 보정
-===================================================== */
-.group-message-modal {
-    border: 1px solid rgba(174, 132, 56, 0.18);
-    border-radius: 26px;
-    background: #fffdf7;
-    box-shadow: 0 28px 70px rgba(72, 52, 25, 0.22);
-}
 
-.group-message-header {
-    min-height: 142px;
-    padding: 32px 42px 26px;
-    background:
-        radial-gradient(circle at 91% 18%, rgba(246, 201, 69, 0.22) 0 34px, transparent 35px),
-        radial-gradient(circle at 84% 72%, rgba(239, 146, 69, 0.14) 0 18px, transparent 19px),
-        linear-gradient(135deg, #fffaf0 0%, #fff1b9 100%);
-    border-bottom: 1px solid rgba(190, 147, 60, 0.22);
-}
 
-.group-message-header .group-eyebrow {
-    color: #c56f18;
-    letter-spacing: 2.2px;
-}
 
 .group-message-header h2 {
     margin-top: 10px;
-    color: #3d2b1f;
-    font-size: 27px;
-    letter-spacing: -0.5px;
 }
 
-.group-message-header p {
-    color: #7a6a55;
-}
 
-.group-message-open,
-#openMessageComposeButton {
-    min-height: 43px;
-    padding: 0 17px;
-    border: 1px solid #d9a92b;
-    border-radius: 13px;
-    color: #4f371f;
-    background: #f6c945;
-    box-shadow: 0 5px 0 rgba(171, 120, 25, 0.16);
-    font-weight: 800;
-}
 
-.group-message-open:hover,
-#openMessageComposeButton:hover {
-    border-color: #c98b19;
-    background: #ffd75c;
-    transform: translateY(-1px);
-}
 
-.message-tabs {
-    padding: 16px 24px 10px;
-    gap: 9px;
-    background: #fffdf7;
-}
 
-.message-tabs button {
-    min-height: 40px;
-    padding: 0 16px;
-    border: 1px solid transparent;
-    border-radius: 13px;
-    color: #7a6f60;
-}
 
-.message-tabs button:hover {
-    background: #fff7dc;
-}
 
-.message-tabs button.active {
-    border-color: #e1ad27;
-    color: #4c351e;
-    background: #ffedaa;
-    box-shadow: inset 0 -2px 0 rgba(197, 137, 22, 0.1);
-}
 
-.message-tabs button span {
-    color: #6c5837;
-    background: rgba(255, 255, 255, 0.68);
-}
 
-.message-layout {
-    background: #fffdf7;
-}
 
-.message-list-panel {
-    padding: 16px 14px;
-    border-right: 1px solid #e8dfcf;
-    background: #fbf8f1;
-}
 
-.message-list {
-    gap: 10px;
-}
 
-.message-list-item {
-    grid-template-columns: 42px 1fr auto;
-    gap: 11px;
-    padding: 13px 12px;
-    border: 1px solid #ece4d7;
-    border-radius: 15px;
-    background: #fffefb;
-    box-shadow: 0 3px 10px rgba(79, 59, 30, 0.04);
-}
 
 /* mr.eum수정부분 */
-/* 쪽지 대화목록은 hover 없이 기본 테두리 유지 */
-.message-list-item {
-    border: 1px solid #d8d0c2;
-}
 
-.message-list-item.active {
-    border-color: #dda51a;
-    background: #ffefb7;
-    box-shadow: 0 7px 16px rgba(157, 106, 20, 0.09);
-}
 
-.message-avatar {
-    width: 42px;
-    height: 42px;
-    border: 1px solid rgba(210, 157, 39, 0.2);
-    border-radius: 14px;
-    color: #5a3d20;
-    background:
-        radial-gradient(circle at 27% 28%, rgba(173, 118, 23, 0.18) 0 3px, transparent 3.5px),
-        radial-gradient(circle at 70% 67%, rgba(173, 118, 23, 0.14) 0 2.5px, transparent 3px),
-        #ffd96b;
-    box-shadow: inset 0 -3px 0 rgba(161, 107, 18, 0.08);
-}
 
-.message-list-copy strong {
-    color: #3e3024;
-    font-size: 12px;
-}
 
-.message-list-copy b {
-    color: #6d6358;
-}
 
-.message-list-copy small {
-    color: #9b9081;
-}
 
-.message-unread-dot {
-    width: 9px;
-    height: 9px;
-    border: 2px solid #fff;
-    background: #df8c2f;
-    box-shadow: 0 0 0 1px rgba(189, 111, 24, 0.18);
-}
 
-.message-detail-panel {
-    padding: 34px 38px;
-    background: #fffdf9;
-}
 
 .message-detail header {
     padding: 0 0 18px;
@@ -1445,7 +1037,6 @@ body.dark .message-tabs button.active {
     color: #6f6559;
 }
 
-.message-detail-actions button,
 .message-compose-modal .secondary-button {
     border: 1px solid #d8cfbf;
     border-radius: 12px;
@@ -1453,29 +1044,18 @@ body.dark .message-tabs button.active {
     background: #fffaf0;
 }
 
-.message-detail-actions button:hover,
 .message-compose-modal .secondary-button:hover {
     border-color: #d9a92b;
     background: #fff1be;
 }
 
-.message-detail-actions .primary-button,
 .message-compose-modal .primary-button {
     border-color: #d49a17;
     color: #4b341d;
     background: #f6c945;
 }
 
-.message-detail-actions .danger-button {
-    border-color: transparent;
-    color: #c8533d;
-    background: transparent;
-}
 
-.message-detail-actions .danger-button:hover {
-    border-color: #e7b6ad;
-    background: #fff1ed;
-}
 
 .message-compose-modal {
     border: 1px solid rgba(174, 132, 56, 0.2);
@@ -1505,7 +1085,6 @@ body.dark .message-tabs button.active {
 body.dark .group-message-modal,
 body.dark .message-layout,
 body.dark .message-detail-panel,
-body.dark .message-tabs,
 body.dark .message-compose-modal {
     background: #292722;
 }
@@ -1549,16 +1128,7 @@ body.dark .message-compose-modal .secondary-button {
     background: #34312b;
 }
 
-body.dark .group-message-header {
-    background:
-        radial-gradient(circle at 91% 18%, rgba(246, 201, 69, 0.12) 0 34px, transparent 35px),
-        linear-gradient(135deg, #302d26 0%, #413821 100%);
-}
 
-body.dark .message-list-panel {
-    border-color: #4b463c;
-    background: #24221e;
-}
 
 body.dark .message-list-item {
     border-color: #464138;
@@ -1568,7 +1138,6 @@ body.dark .message-list-item {
 body.dark .message-list-item:hover,
 body.dark .message-list-item.active {
     color: #f4dca4;
-    border-color: #b88a27;
     background: #4a4029;
 }
 
@@ -2272,9 +1841,6 @@ body.dark .message-list-item.active {
 }
 
 .group-place-card-memo {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
 
     overflow: hidden;
 
@@ -2421,18 +1987,12 @@ body.dark .group-save-memo-field > span {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    margin-top: 18px;
-    max-height: 430px;
-    overflow-y: auto;
-    padding: 4px 2px 12px;
+    scrollbar-width: thin;
+    scrollbar-color: #c9a45a transparent;
 }
 
 /* mr.eum수정부분 */
 /* 쪽지 대화창 스크롤바 - 치즈맵 스타일 */
-.message-conversation-thread {
-    scrollbar-width: thin;
-    scrollbar-color: #c9a45a transparent;
-}
 
 .message-conversation-thread::-webkit-scrollbar {
     width: 6px;
@@ -2604,10 +2164,8 @@ body.dark .group-save-memo-field > span {
 
 .group-place-options {
     width: 100%;
-    max-height: 220px;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 3px 5px 3px 3px;
     scrollbar-gutter: stable;
 }
 
@@ -2729,7 +2287,6 @@ body.dark .group-form-actions .secondary-button {
 
     .group-place-options {
         grid-template-columns: 1fr;
-        max-height: 260px;
     }
 
     .group-form-actions {
@@ -2810,20 +2367,7 @@ body.dark .group-form-actions .secondary-button {
     text-overflow: ellipsis;
 }
 
-.group-create-place-rating {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-    color: #5e5549;
-    font-size: 11px;
-    font-weight: 700;
-}
 
-.group-create-place-rating .ti-star-filled {
-    margin-right: 3px;
-    color: #e6a500;
-}
 
 .group-create-place-details {
     display: grid;
@@ -2888,7 +2432,6 @@ body.dark .group-create-place-detail-copy strong {
     color: #f5efe4;
 }
 
-body.dark .group-create-place-rating,
 body.dark .group-create-place-detail-copy small {
     color: #b9afa0;
 }
@@ -2988,9 +2531,6 @@ body.dark .group-create-place-detail-icon {
     background: #fffbeb;
 }
 
-.message-source-text {
-    display: none;
-}
 
 .message-inline-edit {
     display: grid;
@@ -3080,9 +2620,6 @@ body.dark .message-conversation-bubble .place-review-translate-toggle:hover {
    - Google Places 검색
 ===================================================== */
 
-.group-form-modal {
-    width: min(640px, calc(100vw - 36px));
-}
 
 .group-place-options {
     max-height: none;
@@ -3128,68 +2665,22 @@ body.dark .message-conversation-bubble .place-review-translate-toggle:hover {
     font-weight: 500;
 }
 
-.group-picker-existing-groups {
-    max-height: 235px;
-    display: grid;
-    gap: 8px;
-    overflow-y: auto;
-    padding: 1px 3px 1px 1px;
-}
 
 .group-picker-existing-group {
     overflow: hidden;
     border: 1px solid var(--line);
-    border-radius: 13px;
-    background: #fffdfa;
 }
 
-.group-picker-existing-group-toggle {
-    width: 100%;
-    min-height: 54px;
-    display: grid;
-    grid-template-columns: 36px minmax(0, 1fr) 20px;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border: 0;
-    color: var(--text);
-    background: transparent;
-    text-align: left;
-    cursor: pointer;
-}
 
-.group-picker-existing-group-toggle:hover {
-    background: #fff8df;
-}
 
 .group-picker-existing-group-icon {
-    width: 34px;
-    height: 34px;
-    display: grid;
-    place-items: center;
-    border-radius: 10px;
     color: var(--cheese-brown);
-    background: #fff0b0;
-    font-size: 17px;
 }
 
-.group-picker-existing-group-copy {
-    min-width: 0;
-    display: grid;
-    gap: 3px;
-}
 
-.group-picker-existing-group-copy strong {
-    overflow: hidden;
-    font-size: 12px;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
 
 .group-picker-existing-group-copy small {
     color: var(--gray-500);
-    font-size: 10px;
-    font-weight: 600;
 }
 
 .group-picker-chevron {
@@ -3197,69 +2688,17 @@ body.dark .message-conversation-bubble .place-review-translate-toggle:hover {
     transition: transform .18s ease;
 }
 
-.group-picker-existing-group-toggle[aria-expanded="true"]
-.group-picker-chevron {
-    transform: rotate(180deg);
-}
 
 /* mr.eum수정부분 */
-/* 펼쳐진 그룹의 장소 목록만 독립적으로 스크롤 */
-.group-picker-existing-places {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    max-height: 150px;
-    overflow-y: auto;
-    padding: 0 10px 10px;
-    border-top: 1px solid #f2ecdf;
-
-    scrollbar-width: thin;
-    scrollbar-color: #d8b85c transparent;
-}
 
 /* mr.eum수정부분 */
-/* 기존 그룹 내부 장소 목록 치즈맵 스크롤바 */
-.group-picker-existing-places::-webkit-scrollbar {
-    width: 5px;
-}
 
-.group-picker-existing-places::-webkit-scrollbar-track {
-    background: transparent;
-}
 
-.group-picker-existing-places::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: #d8b85c;
-}
 
-.group-picker-existing-places::-webkit-scrollbar-thumb:hover {
-    background: #c99f35;
-}
 
-.group-picker-existing-places[hidden] {
-    display: none;
-}
 
-.group-picker-existing-places .group-place-option {
-    margin-top: 8px;
-}
 
-.group-picker-divider {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--gray-400);
-    font-size: 9px;
-    font-weight: 800;
-}
 
-.group-picker-divider::before,
-.group-picker-divider::after {
-    content: "";
-    height: 1px;
-    flex: 1;
-    background: var(--line);
-}
 
 .group-picker-search-bar {
     display: grid;
@@ -3309,38 +2748,11 @@ body.dark .message-conversation-bubble .place-review-translate-toggle:hover {
 }
 
 /* mr.eum수정부분 */
-/* 장소 검색 결과 영역만 독립적으로 스크롤 */
-.group-picker-search-results {
-    max-height: 225px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    overflow-x: hidden;
-    overflow-y: auto;
-    padding: 1px 6px 1px 1px;
-
-    scrollbar-width: thin;
-    scrollbar-color: #d8b85c transparent;
-}
 
 /* mr.eum수정부분 */
-/* 장소 검색 결과 치즈맵 스크롤바 */
-.group-picker-search-results::-webkit-scrollbar {
-    width: 5px;
-}
 
-.group-picker-search-results::-webkit-scrollbar-track {
-    background: transparent;
-}
 
-.group-picker-search-results::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: #d8b85c;
-}
 
-.group-picker-search-results::-webkit-scrollbar-thumb:hover {
-    background: #c99f35;
-}
 
 .group-picker-search-empty,
 .group-picker-empty-groups {
@@ -3394,17 +2806,10 @@ body.dark .group-picker-empty-groups {
     background: #292722;
 }
 
-body.dark .group-picker-existing-group-toggle:hover,
 body.dark .group-place-option.selected {
     background: #4a4029;
 }
 
-@media (max-width: 760px) {
-    .group-picker-existing-places,
-    .group-picker-search-results {
-        grid-template-columns: 1fr;
-    }
-}
 
 
 
@@ -3518,14 +2923,7 @@ body.dark .message-detail [data-conversation-reply]:hover {
     background: #403b31 !important;
 }
 
-/* 기존 상단 탭은 사이드바 제목으로 대체 */
-.message-tabs {
-    display: none !important;
-}
 
-.message-tab-compat {
-    display: none !important;
-}
 
 .message-layout {
     display: grid !important;
@@ -3538,8 +2936,6 @@ body.dark .message-detail [data-conversation-reply]:hover {
 .message-list-panel {
     min-width: 0 !important;
     padding: 20px 16px !important;
-    display: flex !important;
-    flex-direction: column !important;
     border-right: 1px solid var(--line) !important;
     background: #fbfaf7 !important;
 }
@@ -3574,7 +2970,6 @@ body.dark .message-detail [data-conversation-reply]:hover {
 .message-list {
     display: grid !important;
     gap: 8px !important;
-    overflow-y: auto !important;
 }
 
 .message-list-item {
@@ -3652,22 +3047,8 @@ body.dark .message-detail [data-conversation-reply]:hover {
     background: #ffffff !important;
 }
 /* mr.eum수정부분 */
-/* 대화 상세 영역 전체를 입력창까지 세로로 사용 */
-.message-detail {
-    height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-}
 
 /* mr.eum수정부분 */
-/* 메시지 영역만 남은 공간을 사용하고 입력창은 최하단으로 이동 */
-.message-conversation-thread {
-    flex: 1 !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-}
 
 .message-empty-state {
     min-height: 430px !important;
@@ -3793,9 +3174,6 @@ body.dark .message-empty-icon {
         border-bottom: 1px solid var(--line) !important;
     }
 
-    .message-detail-panel {
-        min-height: 330px !important;
-    }
 }
 
 /* mr.eum수정부분 */
@@ -3818,7 +3196,6 @@ body.dark .message-empty-icon {
     display: flex !important;
     align-items: flex-end !important;
     gap: 10px !important;
-    margin-top: auto !important;
     padding-top: 14px !important;
     border-top: 1px solid var(--line) !important;
 }
@@ -3880,22 +3257,8 @@ body.dark .message-conversation-compose textarea::placeholder {
 }
 
 /* mr.eum수정부분 */
-/* 대화 상세 영역을 입력창과 함께 세로로 배치 */
-.message-detail {
-    height: 100%;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-}
 
 /* mr.eum수정부분 */
-/* 메시지 목록이 남은 공간을 차지하도록 설정 */
-.message-conversation-thread {
-    flex: 1 !important;
-    min-height: 0 !important;
-    max-height: none !important;
-    overflow-y: auto !important;
-}
 
 /* =====================================================
    쪽지함 최종 UI 정리
@@ -3916,14 +3279,12 @@ body.dark .message-conversation-compose textarea::placeholder {
     overflow-y: auto !important;
     align-content: start !important;
     padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: #c9a45a transparent;
 }
 
 /* mr.eum수정부분 */
 /* 쪽지함 대화목록 스크롤바 - 치즈맵 스타일 */
-.message-list {
-    scrollbar-width: thin;
-    scrollbar-color: #c9a45a transparent;
-}
 
 .message-list::-webkit-scrollbar {
     width: 6px;
@@ -4053,28 +3414,10 @@ body.dark .group-detail-meta {
 }
 
 /* mr.eum수정부분 */
-/* 그룹 생성 모달 전체 스크롤을 치즈맵 스타일로 변경 */
-.group-form-modal {
-    scrollbar-width: thin;
-    scrollbar-color: #d8b85c transparent;
-}
 
-.group-form-modal::-webkit-scrollbar {
-    width: 7px;
-}
 
-.group-form-modal::-webkit-scrollbar-track {
-    background: transparent;
-}
 
-.group-form-modal::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: #d8b85c;
-}
 
-.group-form-modal::-webkit-scrollbar-thumb:hover {
-    background: #c99f35;
-}
 
 /* mr.eum수정부분 */
 /* 기존 그룹 선택 영역을 2열 카드로 변경 */
@@ -4162,10 +3505,6 @@ body.dark .group-detail-meta {
 }
 
 /* mr.eum수정부분 */
-/* 기존 인라인 장소 영역은 더 이상 사용하지 않음 */
-.group-picker-existing-places {
-    display: none !important;
-}
 
 /* =====================================================
    그룹 저장 장소 선택 팝업
@@ -4318,15 +3657,17 @@ body.dark .group-detail-meta {
 .group-picker-search-results {
     min-height: 0;
     height: 180px;
-    max-height: 180px;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
     gap: 7px;
     overflow-x: hidden;
     overflow-y: auto;
-    padding: 2px 6px 2px 2px;
     scrollbar-width: thin;
     scrollbar-color: #c9a45a transparent;
+    max-height: none;
+    overflow: visible;
+    padding: 1px;
 }
 
 /* mr.eum수정부분 */
@@ -4383,247 +3724,35 @@ body.dark .group-picker-existing-group:hover {
 }
 
 /* 기본 결과는 2 x 2 네 곳까지만 보여줌 */
-.group-picker-search-results {
-    max-height: none;
-    overflow: visible;
-    padding: 1px;
-}
 
-.group-picker-search-option.is-cheese-priority {
-    border-color: rgba(224, 182, 65, .52);
-    background:
-        linear-gradient(
-            135deg,
-            #fffdfa 0%,
-            #fff8df 100%
-        );
-}
 
-.group-picker-more-trigger-wrap {
-    grid-column: 1 / -1;
-    display: flex;
-    justify-content: center;
-    padding-top: 2px;
-}
 
-.group-picker-more-trigger {
-    width: auto;
-    min-width: 132px;
-    height: 34px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 0 13px;
-    border: 1px solid #e3c66f;
-    border-radius: 10px;
-    color: #65491f;
-    background: #fff9e8;
-    font-size: 10px;
-    font-weight: 900;
-    cursor: pointer;
-    transition:
-        background .16s ease,
-        border-color .16s ease,
-        transform .16s ease;
-}
 
-.group-picker-more-trigger:hover {
-    transform: translateY(-1px);
-    border-color: #d7aa2c;
-    background: #fff1bd;
-}
 
-.group-picker-more-trigger[aria-expanded="true"] {
-    border-color: #d7aa2c;
-    background: #ffefad;
-}
 
-.group-picker-more-trigger i {
-    font-size: 13px;
-    transition: transform .16s ease;
-}
 
-.group-picker-more-trigger[aria-expanded="true"] i {
-    transform: rotate(180deg);
-}
 
-/* 클릭해도 폼 아래가 밀리지 않는 독립 팝오버 */
-.group-picker-more-popover {
-    position: absolute;
-    z-index: 80;
-    max-height: 360px;
-    overflow: hidden;
-    border: 1px solid #e5d6ad;
-    border-radius: 16px;
-    background: #fffefb;
-    box-shadow:
-        0 18px 48px rgba(76, 58, 24, .18),
-        0 4px 14px rgba(76, 58, 24, .08);
-}
 
-.group-picker-more-popover::before {
-    content: "";
-    position: absolute;
-    top: -7px;
-    left: 50%;
-    width: 12px;
-    height: 12px;
-    border-top: 1px solid #e5d6ad;
-    border-left: 1px solid #e5d6ad;
-    background: #fffefb;
-    transform:
-        translateX(-50%)
-        rotate(45deg);
-}
 
-.group-picker-more-popover-header {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 13px 14px 11px;
-    border-bottom: 1px solid #eee4ca;
-    background:
-        linear-gradient(
-            135deg,
-            #fffdf8 0%,
-            #fff6d6 100%
-        );
-}
 
-.group-picker-more-popover-header > div {
-    min-width: 0;
-    display: grid;
-    gap: 3px;
-}
 
-.group-picker-more-popover-header strong {
-    overflow: hidden;
-    color: var(--text);
-    font-size: 12px;
-    font-weight: 900;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
 
-.group-picker-more-popover-header small {
-    color: var(--gray-500);
-    font-size: 9px;
-    font-weight: 700;
-}
 
-.group-picker-more-close {
-    width: 28px;
-    height: 28px;
-    display: grid;
-    flex: 0 0 auto;
-    place-items: center;
-    padding: 0;
-    border: 1px solid #e6dac0;
-    border-radius: 9px;
-    color: #79694e;
-    background: rgba(255, 255, 255, .82);
-    cursor: pointer;
-}
 
-.group-picker-more-close:hover {
-    border-color: #d8b34a;
-    color: #5d421c;
-    background: #fff;
-}
 
-.group-picker-more-list {
-    max-height: 300px;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
-    overflow-y: auto;
-    padding: 10px;
 
-    scrollbar-width: thin;
-    scrollbar-color: #d8b85c transparent;
-}
 
-.group-picker-more-list::-webkit-scrollbar {
-    width: 5px;
-}
 
-.group-picker-more-list::-webkit-scrollbar-track {
-    background: transparent;
-}
 
-.group-picker-more-list::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: #d8b85c;
-}
 
-.group-picker-more-list::-webkit-scrollbar-thumb:hover {
-    background: #c99f35;
-}
 
-.group-picker-more-list .group-place-option {
-    margin: 0;
-}
 
-body.dark .group-picker-search-option.is-cheese-priority {
-    border-color: #716039;
-    background: #383326;
-}
 
-body.dark .group-picker-more-trigger {
-    border-color: #6e603d;
-    color: #f0dfad;
-    background: #3c372b;
-}
 
-body.dark .group-picker-more-trigger:hover,
-body.dark .group-picker-more-trigger[aria-expanded="true"] {
-    border-color: #a98a3a;
-    background: #49402b;
-}
 
-body.dark .group-picker-more-popover {
-    border-color: #514a3b;
-    background: #292722;
-    box-shadow:
-        0 18px 48px rgba(0, 0, 0, .34),
-        0 4px 14px rgba(0, 0, 0, .22);
-}
 
-body.dark .group-picker-more-popover::before {
-    border-color: #514a3b;
-    background: #292722;
-}
 
-body.dark .group-picker-more-popover-header {
-    border-bottom-color: #4a4539;
-    background:
-        linear-gradient(
-            135deg,
-            #312e28 0%,
-            #3d3525 100%
-        );
-}
 
-body.dark .group-picker-more-close {
-    border-color: #4f493d;
-    color: #d8cfbd;
-    background: #37332c;
-}
-
-@media (max-width: 760px) {
-    .group-picker-more-popover {
-        width: 100% !important;
-        left: 0 !important;
-    }
-
-    .group-picker-more-list {
-        grid-template-columns: 1fr;
-    }
-}
 
 
 /* =====================================================
@@ -4633,20 +3762,10 @@ body.dark .group-picker-more-close {
 
 /* 날짜 입력 UI 제거 */
 .group-form-modal label:has(#groupDate),
-.group-form-modal .group-form-field:has(#groupDate),
 .group-form-modal #groupDate {
     display: none !important;
 }
 
-/* 날짜 제거 후 기본 모달 크기/비율 */
-.group-form-modal {
-    width: min(640px, calc(100vw - 36px));
-    max-height: min(820px, calc(100vh - 32px));
-    padding: 30px 28px 26px;
-
-    /* 검색 전에는 바깥 스크롤 없음 */
-    overflow-y: hidden !important;
-}
 
 /*
    검색 결과가 생긴 이후에만 auto.
@@ -4656,22 +3775,8 @@ body.dark .group-picker-more-close {
     overflow-y: auto !important;
 }
 
-/* 폼 원래 구조 유지 */
-.group-form-modal #groupForm {
-    display: grid !important;
-    gap: 18px !important;
-}
 
-/* 그룹 이름 */
-.group-form-modal #groupName {
-    min-height: 48px;
-}
 
-/* 그룹 메모 */
-.group-form-modal #groupMemo {
-    min-height: 92px;
-    max-height: 130px;
-}
 
 /* 날짜 제거 후 장소선택 쪽 간격 */
 .group-form-modal .group-place-fieldset {
@@ -4684,8 +3789,6 @@ body.dark .group-picker-more-close {
 
 /* 기존 그룹 목록은 너무 길어지지 않게 내부만 스크롤 */
 .group-form-modal .group-picker-existing-groups {
-    max-height: 170px;
-    overflow-y: auto;
     gap: 8px;
 
     scrollbar-width: thin;
@@ -4712,87 +3815,11 @@ body.dark .group-picker-more-close {
     height: 38px;
 }
 
-/*
-   핵심:
-   취소/저장 영역은 DOM을 옮기지 않고 원래 위치에서 sticky.
-   그래서 폼 내용이 정상적으로 보이면서,
-   검색 이후 스크롤 시에도 하단에 계속 붙어 있습니다.
-*/
-.group-form-modal .group-form-actions {
-    position: sticky !important;
-    bottom: -26px;
-    z-index: 60;
 
-    min-height: 72px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
 
-    margin: 4px -28px -26px !important;
-    padding: 14px 28px 18px !important;
 
-    border-top: 1px solid #eee5d6;
-    background:
-        linear-gradient(
-            180deg,
-            rgba(255, 253, 248, .96) 0%,
-            #fffdf8 22%,
-            #fffdf8 100%
-        );
 
-    box-shadow:
-        0 -8px 18px rgba(74, 55, 26, .035);
-}
 
-.group-form-modal .group-form-actions button {
-    min-width: 96px;
-}
-
-/* 더보기 팝오버는 기존대로 자체 스크롤 */
-.group-form-modal .group-picker-more-popover {
-    overflow: hidden;
-}
-
-.group-form-modal .group-picker-more-list {
-    overflow-y: auto;
-}
-
-/* 다크모드 */
-body.dark .group-form-modal .group-form-actions {
-    border-top-color: #49443b;
-    background:
-        linear-gradient(
-            180deg,
-            rgba(41, 39, 34, .96) 0%,
-            #292722 22%,
-            #292722 100%
-        );
-}
-
-/* 모바일 */
-@media (max-width: 760px) {
-    .group-form-modal {
-        width: calc(100vw - 18px);
-        max-height: calc(100vh - 18px);
-        padding: 22px 18px 20px;
-    }
-
-    .group-form-modal #groupForm {
-        gap: 15px !important;
-    }
-
-    .group-form-modal .group-picker-existing-groups {
-        max-height: 150px;
-    }
-
-    .group-form-modal .group-form-actions {
-        bottom: -20px;
-        grid-template-columns: 1fr 1fr;
-        margin: 2px -18px -20px !important;
-        padding: 12px 18px 16px !important;
-    }
-}
 
 
 /* =====================================================
@@ -4808,29 +3835,17 @@ body.dark .group-form-modal .group-form-actions {
    액션 버튼은 원래 DOM 위치 그대로 사용한다.
 */
 .group-form-modal .group-form-actions {
-    position: static !important;
     bottom: auto !important;
     z-index: auto !important;
 
     min-height: 0 !important;
-    display: flex !important;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
 
-    margin: 8px 0 0 !important;
-    padding: 14px 0 0 !important;
 
-    border-top: 1px solid #eee5d6;
-    background: transparent !important;
-    box-shadow: none !important;
 
-    flex: 0 0 auto;
 }
 
 .group-form-modal .group-form-actions button {
     width: auto;
-    min-width: 96px;
 }
 
 /*
@@ -4849,15 +3864,9 @@ body.dark .group-form-modal .group-form-actions {
 */
 .group-form-modal {
     width: min(640px, calc(100vw - 36px));
-    max-height: min(820px, calc(100vh - 32px));
     padding: 30px 28px 24px;
 }
 
-.group-form-modal #groupForm {
-    display: grid !important;
-    gap: 16px !important;
-    min-height: 0;
-}
 
 .group-form-modal #groupName {
     min-height: 46px;
@@ -4868,20 +3877,6 @@ body.dark .group-form-modal .group-form-actions {
     max-height: 110px;
 }
 
-/*
-   핵심:
-   스크롤 대상은 전체 모달이 아니라 '장소 선택' 내부(group-picker).
-   검색 전에는 overflow:hidden이라 스크롤바 없음.
-*/
-.group-form-modal .group-picker {
-    max-height: 300px;
-    overflow-y: hidden;
-    overflow-x: visible;
-    padding-right: 2px;
-
-    scrollbar-width: thin;
-    scrollbar-color: #d8b85c transparent;
-}
 
 /*
    검색 결과가 실제로 생긴 뒤에만
@@ -4892,84 +3887,29 @@ body.dark .group-form-modal .group-form-actions {
     overflow-y: auto;
 }
 
-.group-form-modal .group-picker::-webkit-scrollbar {
-    width: 6px;
-}
 
-.group-form-modal .group-picker::-webkit-scrollbar-track {
-    background: transparent;
-}
 
-.group-form-modal .group-picker::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: #d8b85c;
-}
 
-.group-form-modal .group-picker::-webkit-scrollbar-thumb:hover {
-    background: #c99f35;
-}
 
-/*
-   기존 그룹 목록은 자체 높이 제한을 유지해서
-   검색 전에도 아래 액션 버튼을 밀어내지 않는다.
-*/
-.group-form-modal .group-picker-existing-groups {
-    max-height: 150px;
-    overflow-y: auto;
-}
 
-/* 장소검색 결과 기본 4곳은 group-picker 안에서 표시 */
-.group-form-modal .group-picker-search-results {
-    max-height: none;
-    overflow: visible;
-}
 
-/* 더보기는 기존 독립 팝오버 유지 */
-.group-form-modal .group-picker-more-popover {
-    overflow: hidden;
-}
 
-.group-form-modal .group-picker-more-list {
-    overflow-y: auto;
-}
 
-/* 다크모드 */
-body.dark .group-form-modal .group-form-actions {
-    border-top-color: #49443b;
-}
 
 /* 모바일 */
 @media (max-width: 760px) {
     .group-form-modal {
         width: calc(100vw - 18px);
-        max-height: calc(100vh - 18px);
         padding: 22px 18px 18px;
     }
 
-    .group-form-modal #groupForm {
-        gap: 14px !important;
-    }
 
-    .group-form-modal .group-picker {
-        max-height: 250px;
-    }
 
-    .group-form-modal .group-picker-existing-groups {
-        max-height: 120px;
-    }
 
     .group-form-modal .group-form-actions {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
         margin-top: 6px !important;
-        padding-top: 12px !important;
     }
 
-    .group-form-modal .group-form-actions button {
-        width: 100%;
-        min-width: 0;
-    }
 }
 
 
@@ -4978,36 +3918,8 @@ body.dark .group-form-modal .group-form-actions {
    아래 레이아웃을 절대 밀지 않음
 ===================================================== */
 
-.group-picker-more-popover {
-    position: fixed !important;
-    z-index: 12050 !important;
 
-    width: min(500px, calc(100vw - 28px));
-    max-height: min(390px, calc(100vh - 28px));
 
-    overflow: hidden;
-
-    border: 1px solid #e3cf98;
-    border-radius: 16px;
-
-    background: #fffefb;
-
-    box-shadow:
-        0 22px 60px rgba(65, 48, 19, .24),
-        0 6px 18px rgba(65, 48, 19, .10);
-
-    transform-origin: top center;
-    animation: groupMorePopoverIn .14s ease-out;
-}
-
-/* fixed 팝오버라 기존 section 기준 화살표 위치값을 쓰지 않음 */
-.group-picker-more-popover::before {
-    display: none !important;
-}
-
-.group-picker-more-popover.opens-up {
-    transform-origin: bottom center;
-}
 
 @keyframes groupMorePopoverIn {
     from {
@@ -5021,32 +3933,9 @@ body.dark .group-form-modal .group-form-actions {
     }
 }
 
-.group-picker-more-popover-header {
-    position: sticky;
-    top: 0;
-    z-index: 3;
-}
 
-.group-picker-more-list {
-    max-height: 300px;
-    overflow-y: auto;
-}
 
-/* 더보기 팝오버가 떠도 원래 검색결과/폼 높이는 변하지 않음 */
-.group-picker-more-trigger-wrap {
-    position: relative;
-    z-index: 2;
-}
 
-/* 다크모드 떠있는 팝오버 */
-body.dark .group-picker-more-popover {
-    border-color: #5a523f;
-    background: #292722;
-
-    box-shadow:
-        0 22px 60px rgba(0, 0, 0, .46),
-        0 6px 18px rgba(0, 0, 0, .28);
-}
 
 
 /* =====================================================
@@ -5179,26 +4068,7 @@ body.dark
 }
 
 
-/* 라이트모드에서 기존 그룹 장소 팝업의 하단선과 버튼이 자연스럽게 보이도록 */
-body:not(.dark) .group-picker-place-modal-actions {
-    border-top-color: #e9dfcd;
-}
 
-/*
-   팝업 자체가 기존 CSS에서 항상 dark로 고정되어 있어도
-   라이트모드의 선택완료 버튼은 명확하게 구분되도록 스타일링.
-*/
-@media (max-width: 760px) {
-    .group-picker-more-popover {
-        width: calc(100vw - 20px) !important;
-        max-height: min(420px, calc(100vh - 20px));
-    }
-
-    .group-picker-more-list {
-        grid-template-columns: 1fr;
-        max-height: 330px;
-    }
-}
 
 
 /* =====================================================
@@ -5512,14 +4382,6 @@ body.dark .group-picker-current-empty {
    - 취소/저장 버튼은 기존 위치 유지
 ===================================================== */
 
-/*
-   기본 새 그룹 화면은 기존 정책 유지:
-   검색 결과가 생기기 전에는 group-picker 스크롤바를 만들지 않는다.
-*/
-.group-form-modal .group-picker {
-    max-height: 300px;
-    overflow-y: hidden;
-}
 
 /*
    그룹 수정 화면에는 "현재 저장된 장소" 섹션이 추가되기 때문에
@@ -5531,11 +4393,8 @@ body.dark .group-picker-current-empty {
 */
 .group-form-modal
 .group-picker:has(.group-picker-current-section) {
-    max-height: min(370px, calc(100vh - 440px));
-    min-height: 250px;
     overflow-y: auto !important;
     overflow-x: hidden;
-    padding-right: 6px;
 
     scrollbar-width: thin;
     scrollbar-color: #d8b85c transparent;
@@ -5562,48 +4421,9 @@ body.dark .group-picker-current-empty {
     background: #c99f35;
 }
 
-/*
-   현재 저장된 장소 자체도 너무 많은 경우
-   이 목록이 모달 높이를 전부 먹지 않도록 내부 높이 제한.
-*/
-.group-form-modal .group-picker-current-places {
-    max-height: 150px;
-}
 
-/*
-   수정 화면에서 장소 검색 제목/검색창까지
-   스크롤 끝에서 완전히 보이도록 하단 여유 추가.
-*/
-.group-form-modal
-.group-picker:has(.group-picker-current-section) {
-    padding-bottom: 10px;
-}
 
-/* 기존 그룹 목록도 수정 화면에서는 과하게 높아지지 않게 */
-.group-form-modal
-.group-picker:has(.group-picker-current-section)
-.group-picker-existing-groups {
-    max-height: 125px;
-}
 
-/* 모바일 */
-@media (max-width: 760px) {
-    .group-form-modal
-    .group-picker:has(.group-picker-current-section) {
-        max-height: min(330px, calc(100vh - 390px));
-        min-height: 220px;
-    }
-
-    .group-form-modal .group-picker-current-places {
-        max-height: 140px;
-    }
-
-    .group-form-modal
-    .group-picker:has(.group-picker-current-section)
-    .group-picker-existing-groups {
-        max-height: 110px;
-    }
-}
 
 
 /* =====================================================
@@ -5623,14 +4443,9 @@ body.dark .group-picker-current-empty {
    마지막 액션 버튼 영역이 항상 남도록 한다.
 */
 .group-form-modal #groupForm {
-    min-height: 0;
-    max-height: calc(100vh - 205px);
 
-    display: flex !important;
     flex-direction: column;
-    gap: 14px !important;
 
-    overflow: hidden;
 }
 
 /* 이름/메모는 고정 높이 유지 */
@@ -5643,13 +4458,10 @@ body.dark .group-picker-current-empty {
    내용이 길면 이 안에서만 스크롤.
 */
 .group-form-modal .group-place-fieldset {
-    min-height: 0;
     flex: 1 1 auto;
 
-    display: flex;
     flex-direction: column;
 
-    overflow: hidden;
 }
 
 .group-form-modal .group-place-fieldset > legend {
@@ -5658,11 +4470,8 @@ body.dark .group-picker-current-empty {
 
 /* 실제 장소 선택 UI */
 .group-form-modal .group-place-options {
-    min-height: 0;
     flex: 1 1 auto;
 
-    max-height: none !important;
-    overflow: hidden !important;
 }
 
 /*
@@ -5670,15 +4479,10 @@ body.dark .group-picker-current-empty {
    기존 '현재 저장된 장소 / 기존 그룹 / 장소 검색' 전부 이 안에서 스크롤된다.
 */
 .group-form-modal .group-picker {
-    min-height: 0 !important;
-    max-height: none !important;
-    height: 100%;
 
     overflow-y: auto !important;
     overflow-x: hidden !important;
 
-    padding-right: 6px;
-    padding-bottom: 10px;
 
     scrollbar-width: thin;
     scrollbar-color: #d8b85c transparent;
@@ -5706,51 +4510,21 @@ body.dark .group-picker-current-empty {
    스크롤 대상이 아니므로 항상 보인다.
 */
 .group-form-modal .group-form-actions {
-    position: static !important;
     flex: 0 0 auto;
 
-    display: flex !important;
-    align-items: center;
-    justify-content: flex-end;
-    gap: 10px;
 
-    margin: 0 !important;
-    padding: 14px 0 0 !important;
 
-    border-top: 1px solid #eee5d6;
-    background: #fffefb !important;
-    box-shadow: none !important;
 }
 
-.group-form-modal .group-form-actions button {
-    min-width: 96px;
-    min-height: 44px;
-}
 
-/* 다크모드 */
-body.dark .group-form-modal .group-form-actions {
-    border-top-color: #49443b;
-    background: #292722 !important;
-}
 
 /* 모바일 */
 @media (max-width: 760px) {
-    .group-form-modal #groupForm {
-        max-height: calc(100vh - 165px);
-        gap: 12px !important;
-    }
 
     .group-form-modal .group-form-actions {
-        display: grid !important;
-        grid-template-columns: 1fr 1fr;
-        gap: 8px;
         padding-top: 12px !important;
     }
 
-    .group-form-modal .group-form-actions button {
-        width: 100%;
-        min-width: 0;
-    }
 }
 
 
@@ -5847,7 +4621,6 @@ body.dark .group-form-modal .group-form-actions {
    너무 길어지는 걸 막기 위해 이 목록만 최대 높이 320px.
 */
 .group-form-modal .group-picker-current-places {
-    max-height: 320px !important;
     overflow-y: auto !important;
     padding-right: 5px;
 
@@ -5938,9 +4711,6 @@ body.dark .group-form-modal .group-form-actions {
         max-height: calc(100vh - 18px) !important;
     }
 
-    .group-form-modal .group-picker-current-places {
-        max-height: 280px !important;
-    }
 
     .group-form-modal .group-form-actions {
         bottom: -1px;
@@ -6088,9 +4858,9 @@ body.dark .message-mini-button.danger:hover {
     font-size: 13px;
     font-weight: 700;
     cursor: pointer;
+    justify-content: space-between;
 }
 
-.schedule-modal .schedule-check { justify-content: space-between; }
 .schedule-modal .schedule-check i { color: #dfa818; }
 .schedule-modal .schedule-check input { width: 0; min-height: 0; padding: 0; }
 .schedule-modal .schedule-check:has(input:checked) { border-color: #dfa818; background: #fff8df; }

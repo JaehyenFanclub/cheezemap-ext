@@ -3,6 +3,7 @@ import { apiRequest } from "../../api.js";
 import { useApp } from "../AppContext.jsx";
 import { useAuth } from "../AuthContext.jsx";
 import { getBackendPlace, placeIdFromKey, placeKey } from "../places.js";
+import { categoryLabel } from "../googlePlaces.js";
 import Avatar from "./Avatar.jsx";
 import Modal from "./Modal.jsx";
 import ReviewEditModal from "./ReviewEditModal.jsx";
@@ -40,9 +41,10 @@ function EmptyState({ icon, text, className = "empty-state" }) {
 }
 
 function PlaceMeta({ place }) {
+    const { language } = useApp();
     return (
         <>
-            {place?.placeCategory && <p className="mypage-place-category">{place.placeCategory}</p>}
+            {place?.placeCategory && <p className="mypage-place-category">{categoryLabel(place.placeCategory, language)}</p>}
             {place?.placeAddress && (
                 <p className="mypage-place-address"><i className="ti ti-map-pin"></i>{place.placeAddress}</p>
             )}
@@ -93,7 +95,7 @@ function MyReviews({ onShowPlace }) {
             {rows.map(({ review, place }) => (
         <article className="mypage-card" key={review.reviewId}>
             <div className="mypage-review-place-row">
-                <strong className="mypage-review-place">{place?.placeName || `장소 #${review.placeId}`}</strong>
+                <strong className="mypage-review-place">{place?.placeName || `#${review.placeId}`}</strong>
                 <span className="mypage-review-rating">{stars(review.rating)}</span>
             </div>
             <PlaceMeta place={place} />
@@ -164,7 +166,7 @@ function SavedPlaces({ kind, onShowPlace }) {
 
     return rows.map(({ placeId, place }) => (
         <article className="mypage-card" key={placeId}>
-            <strong>{place?.placeName || `장소 #${placeId}`}</strong>
+            <strong>{place?.placeName || `#${placeId}`}</strong>
             <PlaceMeta place={place} />
             <div className="mypage-card-actions">
                 <button type="button" onClick={() => onShowPlace(place)}>{TEXT[language].view}</button>

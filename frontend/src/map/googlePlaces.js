@@ -77,10 +77,10 @@ export async function searchPlaces(query, center, language, fields, maxResultCou
     return places;
 }
 
-// 검색창 검색: 결과 중 역 검색이면 역을, 아니면 사진/리뷰가 있는 대표 장소를 고른다.
-export async function searchBestPlace(query, center, language) {
+// 검색창 검색: 역 검색이면 역을, 아니면 사진/리뷰가 있는 대표 장소를 앞에 둔다.
+export async function searchRankedPlaces(query, center, language) {
     const places = await searchPlaces(query, center, language,
-        ["id", "displayName", "location", "primaryType", "photos", "rating", "userRatingCount"]);
+        ["id", "displayName", "formattedAddress", "location", "primaryType", "photos", "rating", "userRatingCount"]);
     const stationQuery = /(?:역|駅|station|jr|전철|철도|지하철|metro|subway)/iu.test(query);
     const score = (candidate, index) => {
         const photos = Array.isArray(candidate.photos) ? candidate.photos.length : 0;
@@ -92,10 +92,14 @@ export async function searchBestPlace(query, center, language) {
         if (reviews) value += 400 + Math.min(reviews, 5000) / 25;
         return value + rating * 20;
     };
-    const best = places.map((candidate, index) => ({ candidate, value: score(candidate, index) }))
-        .sort((a, b) => b.value - a.value)[0]?.candidate;
-    return best?.id ? { id: best.id, name: best.displayName || query, position: toLatLng(best.location) || center } : null;
+    return places.filter(place => place.id && place.location)
+        .map((place, index) => ({
+            id: place.id, name: place.displayName || query, address: place.formattedAddress || "",
+            position: toLatLng(place.location), primaryType: place.primaryType || "", value: score(place, index)
+        }))
+        .sort((a, b) => b.value - a.value);
 }
+export const searchBestPlace = async (...args) => (await searchRankedPlaces(...args))[0] || null;
 
 // 지도에서 JR/전철 아이콘을 누르면 placeId가 없을 때가 있다. 그 근처의 실제 역을 찾는다.
 const transitCache = new Map();
@@ -157,7 +161,7 @@ export function stationDisplayName(name, language) {
 }
 
 // 역 장소에 사진이 없으면 같은 이름의 가까운 역 장소에서 사진만 빌려 온다 (다른 장소 사진은 섞지 않는다).
-const stationBase = value => String(value || "").normalize("NFKC").toLowerCase()
+export const stationBase = value => String(value || "").normalize("NFKC").toLowerCase()
     .replace(/jr東日本|jr東海|jr西日本|jr|東京メトロ|都営地下鉄|都営/g, "")
     .replace(/\s*(station|駅|역)\s*$/iu, "")
     .replace(/[\s\-‐‑‒–—―・･·.,，。'"’“”()（）[\]【】]/g, "")
@@ -218,6 +222,8 @@ export function getAutoPlace(googlePlaceId) {
     }));
 }
 
+const GENERIC_PLACE = { ko: "장소", ja: "スポット", en: "Place" };
+// 영어는 Google이 준 이름을 쓴다.
 const TYPE_LABELS = {
     train_station: { ko: "기차역", ja: "鉄道駅" }, subway_station: { ko: "지하철역", ja: "地下鉄駅" },
     transit_station: { ko: "교통 시설", ja: "交通施設" }, bus_station: { ko: "버스 터미널", ja: "バスターミナル" },
@@ -232,12 +238,45 @@ const TYPE_LABELS = {
     japanese_inn: { ko: "료칸", ja: "旅館" }, convenience_store: { ko: "편의점", ja: "コンビニ" }
 };
 
+// 넓은 분류 (추천 장소 필터와 카드 이름, DB에 저장된 Google 종류를 보여 줄 때 쓴다).
+const KINDS = [
+    ["transit", /(train|subway|transit|bus|taxi|light_rail)_(station|stop|stand)|교통/], ["convenience", /convenience|pharmacy|drugstore|hospital|clinic|편의점|약국|병원/],
+    ["karaoke", /karaoke|カラオケ|노래방/], ["ramen", /ramen|ラーメン|라멘/], ["izakaya", /izakaya|居酒屋|이자카야/],
+    ["yakiniku", /yakiniku|焼肉|야키니쿠|barbecue/], ["nightlife", /night_club|(^|[\s_])(bar|pub)([\s_]|$)|バー/],
+    ["amusement", /amusement|arcade|game|ゲーム|오락|게임/], ["cafe", /cafe|coffee|カフェ|喫茶|카페|커피/],
+    ["dessert", /bakery|dessert|ice_cream|ベーカリー|スイーツ|디저트|베이커리/],
+    ["shopping", /shopping|department_store|mall|clothing|store|ショッピング|百貨店|쇼핑|백화점/],
+    ["culture", /museum|art_gallery|gallery|博物館|美術館|박물관|미술관/], ["park", /park(?!ing)|garden|公園|庭園|공원/],
+    ["restaurant", /restaurant|food|meal|レストラン|料理|음식|식당/]
+];
+const KIND_LABELS = {
+    transit: ["교통", "交通", "Transit"], convenience: ["편의 · 의료", "コンビニ・医療", "Convenience"],
+    karaoke: ["노래방", "カラオケ", "Karaoke"], ramen: ["라멘", "ラーメン", "Ramen"], izakaya: ["이자카야", "居酒屋", "Izakaya"],
+    yakiniku: ["야키니쿠", "焼肉", "Yakiniku"], nightlife: ["바 · 술집", "バー", "Bar"], amusement: ["오락", "アミューズメント", "Amusement"],
+    cafe: ["카페", "カフェ", "Cafe"], dessert: ["디저트", "スイーツ", "Dessert"], shopping: ["쇼핑", "ショッピング", "Shopping"],
+    culture: ["문화 · 전시", "文化・展示", "Culture"], park: ["공원", "公園", "Park"], restaurant: ["음식점", "レストラン", "Restaurant"],
+    other: ["주변 장소", "周辺スポット", "Nearby"]
+};
+export const placeKind = (type, name = "") => {
+    const text = `${type || ""} ${name || ""}`.toLowerCase();
+    return KINDS.find(([, pattern]) => pattern.test(text))?.[0] || "other";
+};
+export const kindLabel = (kind, language) => KIND_LABELS[kind][{ ko: 0, ja: 1, en: 2 }[language] ?? 0];
+
+// DB에 저장된 분류(Google 종류 원문 "ramen_restaurant" 등) → 화면 언어 이름.
+export function categoryLabel(raw, language) {
+    const type = String(raw || "").trim().toLowerCase();
+    if (type && !/^[a-z_]+$/.test(type)) return raw;
+    const kind = placeKind(type);
+    return TYPE_LABELS[type]?.[language] || (kind === "other" ? pick(language, GENERIC_PLACE) : kindLabel(kind, language));
+}
+
 // 카드 위쪽 분류 이름: 역이면 "교통", 아는 종류면 우리 이름, 아니면 Google이 준 이름.
 export function poiCategoryLabel(poi, language, forceTransport = false) {
     if (forceTransport || isStationType(poi?.primaryType)) return pick(language, { ko: "교통", ja: "交通", en: "Transit" });
-    const mapped = TYPE_LABELS[String(poi?.primaryType || "").toLowerCase()];
-    if (mapped) return mapped[language] || mapped.ko;
-    return String(poi?.primaryTypeDisplayName || "").trim() || pick(language, { ko: "장소", ja: "スポット", en: "Place" });
+    const name = String(poi?.primaryTypeDisplayName || "").trim();
+    return TYPE_LABELS[String(poi?.primaryType || "").toLowerCase()]?.[language]
+        || (!name.includes("_") && name) || pick(language, GENERIC_PLACE); // "administrative_area_level_1" 같은 코드는 보여 주지 않는다
 }
 
 const VISUALS = {
@@ -260,11 +299,12 @@ const VISUALS = {
     other: { iconClass: "ti ti-map-pin", iconColor: "#a16207", bg: "linear-gradient(135deg, #ffe5a7, #f4bc45)" }
 };
 
-export function poiVisual(type) {
-    const value = String(type || "").toLowerCase();
-    if (VISUALS[value]) return VISUALS[value];
-    return value.includes("station") ? VISUALS.station : VISUALS.other;
-}
+// VISUALS에 없는 종류(coffee_shop, ramen_restaurant 등)는 넓은 분류의 그림을 쓴다.
+const KIND_VISUALS = {
+    transit: "station", convenience: "convenience_store", ramen: "restaurant", izakaya: "restaurant", yakiniku: "restaurant", restaurant: "restaurant",
+    cafe: "cafe", dessert: "cafe", shopping: "shopping_mall", culture: "museum", park: "park"
+};
+export const poiVisual = type => VISUALS[String(type || "").toLowerCase()] || VISUALS[KIND_VISUALS[placeKind(type)]] || VISUALS.other;
 
 // 도쿄 시간 기준 지금 영업 중인지. Google이 영업시간을 안 주면 null (추측해서 표시하지 않는다).
 export function openingSummary(openingHours, now = new Date()) {
@@ -283,6 +323,8 @@ export function openingSummary(openingHours, now = new Date()) {
         let end = period.close.day * 1440 + period.close.hour * 60 + period.close.minute;
         if (end <= start) end += week;
         if ([current, current + week].some(value => value >= start && value < end)) {
+            // 24시간 영업은 00:00~23:59로 오기도 한다. 하루 종일이면 종료 시각을 보여 주지 않는다.
+            if (end - start >= 1439) return { isOpen: true, closingTime: null };
             return { isOpen: true, closingTime: `${String(period.close.hour).padStart(2, "0")}:${String(period.close.minute).padStart(2, "0")}` };
         }
     }

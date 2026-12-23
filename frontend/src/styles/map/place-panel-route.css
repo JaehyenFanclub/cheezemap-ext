@@ -4,7 +4,6 @@
 
 #googleMap {
     left: 0;
-    transition: left 0.28s ease;
 }
 
 .place-side-panel {
@@ -35,9 +34,6 @@
     transform: translateX(0) !important;
 }
 
-body.place-side-panel-open #googleMap {
-    left: 390px;
-}
 
 .place-side-panel .place-image {
     width: 100%;
@@ -48,25 +44,44 @@ body.place-side-panel-open #googleMap {
 .place-side-panel .place-content {
     height: calc(100% - 190px);
     padding: 24px 24px 38px;
-    overflow-y: auto;
     background: var(--white);
+}
+
+.place-side-panel .place-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.place-side-panel .place-title-row > div {
+    flex: 1;
+    min-width: 0;
 }
 
 .place-side-panel .place-title-row h2 {
     margin-top: 5px;
     font-size: 24px;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
 }
 
-.place-side-panel .place-close {
-    top: 14px;
-    right: 14px;
-    z-index: 3;
-    width: 36px;
-    height: 36px;
-    border-radius: 12px;
-    background: rgba(255, 253, 246, 0.94);
-    box-shadow: 0 5px 14px rgba(65, 51, 35, 0.12);
+.place-side-panel .rating-row:not([hidden]) {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+    color: var(--gray-600);
+    font-size: 13px;
 }
+
+.place-side-panel .rating-row strong {
+    color: var(--text);
+}
+
+.place-side-panel .rating-row strong::before {
+    content: "★ ";
+    color: #e5a900;
+}
+
 
 .place-side-toggle {
     position: absolute;
@@ -98,10 +113,7 @@ body.place-side-panel-open #googleMap {
 }
 
 .place-side-panel .place-actions {
-    position: sticky;
     bottom: 0;
-    padding: 12px 0 2px;
-    background: linear-gradient(to bottom, transparent, var(--white) 22%);
 }
 
 body.dark .place-side-panel,
@@ -115,51 +127,13 @@ body.dark .place-side-toggle {
         width: min(360px, calc(100% - 42px)) !important;
     }
 
-    body.place-side-panel-open #googleMap {
-        left: 0;
-    }
 }
 
-@media (max-width: 620px) {
-    .place-side-panel {
-        top: auto !important;
-        width: 100% !important;
-        max-width: none;
-        height: 68% !important;
-        border-right: 0 !important;
-        border-top: 1px solid var(--gray-200) !important;
-        transform: translateY(100%) !important;
-    }
-
-    .place-side-panel.show {
-        transform: translateY(0) !important;
-    }
-
-    .place-side-toggle {
-        top: -34px;
-        right: 18px;
-        width: 68px;
-        height: 34px;
-        border: 1px solid var(--gray-200);
-        border-bottom: 0;
-        border-radius: 13px 13px 0 0;
-        transform: none;
-    }
-
-    .place-side-panel .place-image {
-        height: 145px;
-    }
-
-    .place-side-panel .place-content {
-        height: calc(100% - 145px);
-    }
-}
 
 
 /* =====================================================
    장소 상세 패널이 열릴 때 지도 왼쪽 UI도 함께 이동
 ===================================================== */
-.top-filter-bar,
 .map-status-card,
 .recommend-panel {
     transition:
@@ -167,9 +141,6 @@ body.dark .place-side-toggle {
         transform 0.28s ease;
 }
 
-body.place-side-panel-open .top-filter-bar {
-    left: 408px;
-}
 
 /* 장소 패널이 열리면 현재 지역 카드와 주변 추천은 숨긴다 (AI 일정 패널만 옆으로 민다) */
 body.place-side-panel-open .map-status-card,
@@ -189,7 +160,6 @@ body.place-side-panel-open .schedule-panel {
 }
 
 @media (max-width: 900px) {
-    body.place-side-panel-open .top-filter-bar,
     body.place-side-panel-open .map-status-card,
     body.place-side-panel-open .recommend-panel {
         left: 18px;
@@ -197,7 +167,6 @@ body.place-side-panel-open .schedule-panel {
 }
 
 @media (max-width: 620px) {
-    body.place-side-panel-open .top-filter-bar,
     body.place-side-panel-open .map-status-card,
     body.place-side-panel-open .recommend-panel {
         left: 12px;
@@ -210,54 +179,14 @@ body.place-side-panel-open .schedule-panel {
    역=파랑 / 공원=초록 / 박물관·미술관=보라
 ===================================================== */
 
-.cheese-map-marker {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    padding: 0;
-    border: 3px solid #ffffff;
-    border-radius: 50%;
-    box-shadow: 0 5px 14px rgba(45, 42, 38, 0.22);
-    color: #ffffff;
-    font-size: 17px;
-    cursor: pointer;
-}
 
-.cheese-marker-transport {
-    background: #3b82f6;
-}
 
-.cheese-marker-park {
-    background: #22c55e;
-}
 
-.cheese-marker-museum,
-.cheese-marker-gallery {
-    background: #a855f7;
-}
 
-.cheese-marker-cafe {
-    background: #b7793f;
-}
 
-.cheese-marker-food {
-    background: #f97316;
-}
 
-.cheese-marker-convenience {
-    background: #eab308;
-}
 
-.cheese-marker-tour {
-    background: #14b8a6;
-}
 
-body.dark .cheese-map-marker {
-    border-color: #f5f2e9;
-    box-shadow: 0 5px 14px rgba(0, 0, 0, 0.38);
-}
 
 
 /* =====================================================
@@ -318,10 +247,6 @@ body.dark .cheese-map-marker {
     transform: translateX(0);
 }
 
-/* 길찾기 열리면 지도 시작점도 오른쪽으로 같이 밀기 */
-body:has(#routePanel.show) .map-area {
-    left: 370px !important;
-}
 
 /* 기존 오른쪽 플로팅 느낌 제거 */
 .route-panel .panel-header {
@@ -376,9 +301,6 @@ body.dark .route-panel {
         border-radius: 0 !important;
     }
 
-    body:has(#routePanel.show) .map-area {
-        left: 0 !important;
-    }
 }
 
 
@@ -442,7 +364,6 @@ body.place-side-panel-open:has(#routePanel.show) .map-area {
 .place-side-panel .place-route-panel .panel-header {
     position: static !important;
     display: flex;
-    align-items: center;
     justify-content: space-between;
     margin: 0 0 15px !important;
     padding: 0 !important;
@@ -470,18 +391,11 @@ body.place-side-panel-open:has(#routePanel.show) .map-area {
     margin-bottom: 10px;
 }
 
-.place-side-panel .place-route-panel input {
-    width: 100%;
-}
 
 .place-side-panel .place-route-panel .transport-tabs {
     margin-top: 10px;
 }
 
-.place-side-panel .place-route-panel #findRouteButton {
-    width: 100%;
-    margin-top: 10px;
-}
 
 .place-side-panel .place-route-panel .route-result {
     max-height: none !important;
@@ -491,13 +405,13 @@ body.place-side-panel-open:has(#routePanel.show) .map-area {
 /* 길찾기가 펼쳐졌을 때 액션바가 중간에 달라붙지 않게 함 */
 .place-side-panel .place-actions {
     position: static !important;
-    padding: 12px 0 2px;
     background: transparent !important;
 }
 
-/* POI 패널이 열린 동안 지도는 기존 장소패널 폭만큼만 이동 */
+/* POI 패널이 열린 동안 지도는 기존 장소패널 폭만큼만 이동하고, 폭도 그만큼 줄인다 */
 body.place-side-panel-open #googleMap {
     left: 390px;
+    width: auto;
 }
 
 @media (max-width: 900px) {
@@ -561,37 +475,13 @@ body.dark .place-side-panel .place-route-panel .panel-header {
     font-size: 15px;
 }
 
-/* 경로 카드 */
-.place-side-panel .transit-route-option {
-    width: 100%;
-    margin: 0 0 12px;
-    padding: 14px;
-    overflow: hidden;
-    border: 1px solid var(--gray-200);
-    border-radius: 15px;
-    background: var(--white);
-    color: var(--text);
-    text-align: left;
-    box-shadow: 0 3px 10px rgba(65, 51, 35, 0.04);
-}
 
 /* .place-side-panel .transit-route-option:hover, */
 /* .place-side-panel .transit-route-option.active {
     border-color: var(--yellow-dark);
 } */
 
-.place-side-panel .transit-route-option.active {
-    background: #fff9e8;
-    box-shadow: 0 7px 18px rgba(111, 82, 31, 0.08);
-}
 
-.place-side-panel .transit-route-option .route-summary {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 11px;
-}
 
 .place-side-panel .route-summary-main {
     display: flex;
@@ -639,16 +529,6 @@ body.dark .place-side-panel .place-route-panel .panel-header {
     font-weight: 600;
 }
 
-.place-side-panel .transit-route-option .route-line {
-    display: grid;
-    grid-template-columns: 25px minmax(0, 1fr) 18px;
-    align-items: center;
-    gap: 8px;
-    min-height: 34px;
-    padding: 8px 9px;
-    border-radius: 10px;
-    background: rgba(246, 201, 69, 0.10);
-}
 
 .place-side-panel .route-mode-icon {
     width: 25px;
@@ -661,156 +541,27 @@ body.dark .place-side-panel .place-route-panel .panel-header {
     font-size: 14px;
 }
 
-.place-side-panel .transit-route-option .route-line p {
-    min-width: 0;
-    margin: 0;
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 700;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-}
 
-.place-side-panel .transit-route-chevron {
-    color: var(--gray-400);
-    font-size: 14px;
-    transition: transform 0.2s ease;
-}
 
-.place-side-panel .transit-route-option.expanded .transit-route-chevron {
-    transform: rotate(180deg);
-}
 
-/* 상세 경로 */
-.place-side-panel .transit-route-details {
-    display: none;
-    margin-top: 13px;
-    padding-top: 13px;
-    border-top: 1px solid var(--gray-200);
-    cursor: default;
-}
 
-.place-side-panel .transit-route-option.expanded .transit-route-details {
-    display: block;
-}
 
-.place-side-panel .transit-detail-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 13px;
-}
 
-.place-side-panel .transit-detail-header strong {
-    font-size: 12px;
-    font-weight: 800;
-}
 
-.place-side-panel .transit-detail-header span {
-    color: var(--gray-400);
-    font-size: 8px;
-    font-weight: 600;
-    line-height: 1.35;
-    text-align: right;
-}
 
-.place-side-panel .transit-detail-timeline {
-    display: block;
-}
 
-.place-side-panel .transit-detail-leg {
-    position: relative;
-    padding: 0;
-}
 
-.place-side-panel .transit-detail-leg + .transit-detail-leg {
-    margin-top: 8px;
-}
 
-.place-side-panel .transit-detail-station,
-.place-side-panel .transit-detail-ride,
-.place-side-panel .transit-detail-walk {
-    position: relative;
-    display: grid;
-    grid-template-columns: 26px minmax(0, 1fr);
-    gap: 9px;
-}
 
-.place-side-panel .transit-detail-station {
-    align-items: start;
-    min-height: 44px;
-    padding: 1px 0 7px;
-}
 
-.place-side-panel .transit-detail-station::after {
-    content: "";
-    position: absolute;
-    left: 12px;
-    top: 18px;
-    bottom: -7px;
-    width: 1.5px;
-    border-radius: 999px;
-    background: #dec77d;
-}
 
-.place-side-panel .transit-detail-station:last-child::after {
-    display: none;
-}
 
-.place-side-panel .transit-station-dot {
-    position: relative;
-    z-index: 2;
-    width: 10px;
-    height: 10px;
-    margin: 4px 0 0 7px;
-    border: 2px solid var(--yellow-dark);
-    border-radius: 50%;
-    background: var(--white);
-}
 
-.place-side-panel .transit-station-dot.destination {
-    background: var(--yellow);
-}
 
-.place-side-panel .transit-detail-station > div,
-.place-side-panel .transit-detail-ride > div,
-.place-side-panel .transit-detail-walk > div {
-    min-width: 0;
-}
 
-.place-side-panel .transit-detail-station strong {
-    display: block;
-    color: var(--text);
-    font-size: 12px;
-    font-weight: 800;
-    line-height: 1.4;
-}
 
-.place-side-panel .transit-detail-station span:not(.transit-station-dot) {
-    display: block;
-    margin-top: 2px;
-    color: var(--gray-600);
-    font-size: 9px;
-    font-weight: 600;
-    line-height: 1.45;
-}
 
-.place-side-panel .transit-detail-ride {
-    margin: -1px 0 7px;
-    padding: 10px 10px 10px 0;
-}
 
-.place-side-panel .transit-detail-ride::before {
-    content: "";
-    position: absolute;
-    left: 12px;
-    top: -8px;
-    bottom: -8px;
-    width: 2px;
-    border-radius: 999px;
-    background: var(--yellow-dark);
-}
 
 .place-side-panel .transit-detail-icon {
     position: relative;
@@ -822,78 +573,17 @@ body.dark .place-side-panel .place-route-panel .panel-header {
     font-size: 15px;
 }
 
-.place-side-panel .transit-detail-ride .transit-detail-icon {
-    color: var(--yellow-dark);
-}
 
-.place-side-panel .transit-detail-ride > div {
-    padding: 9px 11px;
-    border: 1px solid #eee3c4;
-    border-radius: 11px;
-    background: #fffdf7;
-}
 
-.place-side-panel .transit-detail-ride strong {
-    display: block;
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.45;
-}
 
-.place-side-panel .transit-detail-ride span {
-    display: block;
-    margin-top: 3px;
-    color: var(--gray-600);
-    font-size: 9px;
-    font-weight: 600;
-    line-height: 1.55;
-}
 
-.place-side-panel .transit-detail-walk {
-    margin: 8px 0;
-    padding: 9px 10px 9px 0;
-    border-radius: 11px;
-    background: var(--gray-50);
-}
 
-.place-side-panel .transit-detail-walk .transit-detail-icon {
-    color: var(--gray-600);
-}
 
-.place-side-panel .transit-detail-walk strong {
-    display: block;
-    color: var(--text);
-    font-size: 11px;
-    font-weight: 800;
-    line-height: 1.4;
-}
 
-.place-side-panel .transit-detail-walk span {
-    display: block;
-    margin-top: 2px;
-    color: var(--gray-600);
-    font-size: 9px;
-    font-weight: 600;
-    line-height: 1.5;
-}
 
-body.dark .place-side-panel .transit-route-option.active {
-    background: #393329;
-}
 
-body.dark .place-side-panel .transit-route-option .route-line {
-    background: rgba(246, 201, 69, 0.08);
-}
 
-body.dark .place-side-panel .transit-detail-ride > div {
-    border-color: #50493b;
-    background: #302d27;
-}
 
-body.dark .place-side-panel .transit-detail-walk {
-    background: #292722;
-}
 
 body.dark .place-side-panel .place-route-panel .route-back-button {
     border-color: #514b40 !important;
@@ -912,6 +602,7 @@ body.dark .place-side-panel .place-route-panel .route-back-button {
 
 .place-side-panel.route-focus .place-content {
     padding-top: 16px !important;
+    height: 100%;
 }
 
 .place-side-panel.route-focus .place-route-panel {
@@ -925,9 +616,6 @@ body.dark .place-side-panel .place-route-panel .route-back-button {
     display: none;
 }
 
-.place-side-panel.route-focus .place-content {
-    height: 100%;
-}
 
 
 /* =====================================================
@@ -1006,7 +694,6 @@ body.dark .place-side-panel .place-route-panel .route-back-button {
 .place-review-date { color: var(--gray-400); font-size: 10px; }
 .place-empty-text { margin: 6px 0; color: var(--gray-500); font-size: 12px; }
 body.dark .place-detail-sections, body.dark .place-detail-section, body.dark .place-review-item { border-color: var(--gray-200); }
-body.dark .place-review-summary { background: #fffaf0; }
 /* .place-review-content-full {
     margin: 0;
     white-space: pre-wrap;
@@ -1092,10 +779,6 @@ body.dark .place-review-summary { background: #fffaf0; }
 ===================================================== */
 
 
-/* =====================================================
-   MR.EUM 수정부분: 리뷰 수정 토글 UI
-===================================================== */
-.place-review-user-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .place-review-edit-toggle {
     padding: 4px 7px;
     border: 1px solid var(--gray-200);
@@ -1133,15 +816,6 @@ body.dark .place-review-edit-toggle, body.dark .place-review-edit textarea, body
 }
 
 
-/* MR.EUM 수정부분: 내가 작성한 리뷰에만 표시되는 수정 버튼 */
-.place-review-edit-button {
-    margin-left: auto;
-    border: 0;
-    background: transparent;
-    cursor: pointer;
-    font-size: 13px;
-    text-decoration: underline;
-}
 /* MR.EUM 수정부분: 공유 눌렀을 때 메시지 우선순위 존나 앞으로*/
 .toast {
     position: fixed !important; /* absolute를 fixed로 변경하여 부모 모달창의 레이어 벽을 파괴 */
@@ -1312,16 +986,7 @@ body:has(#routePanel.show) .place-side-panel #placeRouteButton:hover {
     background: #ffefb0;
 }
 
-/* 저장 상태도 기존 붉은색 대신 치즈 톤으로 통일 */
-.place-side-panel #saveButton.saved {
-    border-color: #e8c14b;
-    color: #5d442e;
-    background: #fff1b8;
-}
 
-.place-side-panel #saveButton.saved i {
-    color: #9f6814;
-}
 
 @media (max-width: 420px) {
     .place-side-panel .place-actions {
@@ -1452,10 +1117,6 @@ body:has(#routePanel.show) .place-side-panel #placeRouteButton:hover {
 
 /* ===== Transit readability upgrade (KO / JA / EN) ===== */
 .place-side-panel .route-line-chips {
-    min-width: 0;
-    display: flex;
-    align-items: center;
-    gap: 6px;
     flex-wrap: wrap;
     color: var(--text);
     font-size: 10px;
@@ -1470,192 +1131,32 @@ body:has(#routePanel.show) .place-side-panel #placeRouteButton:hover {
     font-weight: 800;
 }
 
-.place-side-panel .route-line-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    min-width: 0;
-    padding: 4px 7px 4px 5px;
-    border: 1px solid rgba(80, 67, 49, 0.10);
-    border-radius: 999px;
-    background: #fff;
-}
 
-.place-side-panel .route-line-chip > i {
-    width: 7px;
-    height: 20px;
-    flex: 0 0 7px;
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 1px rgba(0,0,0,.07);
-}
 
-.place-side-panel .route-line-chip > b {
-    display: inline-grid;
-    place-items: center;
-    min-width: 20px;
-    height: 20px;
-    padding: 0 4px;
-    border: 1px solid var(--gray-200);
-    border-radius: 6px;
-    background: #fff;
-    color: var(--text);
-    font-size: 9px;
-    font-weight: 900;
-    line-height: 1;
-}
 
-.place-side-panel .route-line-chip > span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
 
-.place-side-panel .transit-detail-leg {
-    --transit-line-color: var(--yellow-dark);
-}
 
-.place-side-panel .transit-detail-leg + .transit-detail-leg {
-    margin-top: 12px;
-    padding-top: 4px;
-}
 
-.place-side-panel .transit-detail-station::after,
-.place-side-panel .transit-detail-ride::before {
-    background: var(--transit-line-color);
-}
 
-.place-side-panel .transit-detail-ride {
-    margin: 0 0 8px;
-    padding: 8px 8px 8px 0;
-}
 
-.place-side-panel .transit-detail-ride > div {
-    padding: 11px 12px;
-    border: 1px solid color-mix(in srgb, var(--transit-line-color) 28%, #dedede);
-    border-left: 4px solid var(--transit-line-color);
-    border-radius: 12px;
-    background: #fff;
-    box-shadow: 0 2px 8px rgba(48, 40, 31, .035);
-}
 
-.place-side-panel .transit-detail-ride .transit-detail-icon {
-    color: var(--transit-line-color);
-}
 
-.place-side-panel .transit-line-title-row {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    min-width: 0;
-}
 
-.place-side-panel .transit-line-title-row strong {
-    min-width: 0;
-    font-size: 12px;
-    line-height: 1.45;
-    overflow-wrap: anywhere;
-}
 
-.place-side-panel .transit-line-code {
-    display: inline-grid !important;
-    place-items: center;
-    flex: 0 0 auto;
-    min-width: 25px;
-    height: 25px;
-    margin: 0 !important;
-    padding: 0 5px;
-    border: 2px solid #fff;
-    border-radius: 8px;
-    color: #fff !important;
-    box-shadow: 0 0 0 1px rgba(0,0,0,.10);
-    font-size: 9px !important;
-    font-weight: 900 !important;
-    line-height: 1 !important;
-}
 
-.place-side-panel .transit-line-swatch {
-    display: inline-block !important;
-    width: 8px;
-    height: 25px;
-    flex: 0 0 8px;
-    margin: 0 !important;
-    border-radius: 999px;
-}
 
-.place-side-panel .transit-ride-meta {
-    margin-top: 6px !important;
-    color: var(--gray-600) !important;
-    font-size: 9.5px !important;
-    font-weight: 650 !important;
-    line-height: 1.55 !important;
-}
 
-.place-side-panel .transit-detail-station {
-    min-height: 46px;
-    padding-bottom: 8px;
-}
 
-.place-side-panel .transit-station-dot {
-    border-color: var(--transit-line-color);
-}
 
-.place-side-panel .transit-station-dot.destination {
-    background: var(--transit-line-color);
-}
 
-.place-side-panel .transit-detail-station strong {
-    font-size: 12.5px;
-}
 
-.place-side-panel .transit-detail-station span:not(.transit-station-dot) {
-    margin-top: 3px;
-    font-size: 9.5px;
-}
 
-.place-side-panel .transit-detail-walk {
-    margin: 10px 0;
-    padding: 10px 11px 10px 0;
-    border: 1px dashed var(--gray-300);
-    background: var(--gray-50);
-}
 
-.place-side-panel .transit-detail-walk::before {
-    content: "";
-    position: absolute;
-    left: 12px;
-    top: -10px;
-    bottom: -10px;
-    width: 2px;
-    background: repeating-linear-gradient(to bottom, #aaa 0 4px, transparent 4px 8px);
-}
 
-.place-side-panel .transit-detail-walk .transit-detail-icon {
-    z-index: 2;
-    width: 22px;
-    height: 22px;
-    margin-left: 1px;
-    padding-top: 3px;
-    border-radius: 50%;
-    background: var(--gray-50);
-}
 
-.place-side-panel .transit-detail-header {
-    align-items: flex-start;
-}
 
-.place-side-panel .transit-detail-header strong {
-    font-size: 13px;
-}
 
-.place-side-panel .transit-detail-header span {
-    max-width: 145px;
-    font-size: 8.5px;
-    line-height: 1.45;
-}
 
-body.dark .place-side-panel .route-line-chip,
-body.dark .place-side-panel .transit-detail-ride > div {
-    background: rgba(255,255,255,.045);
-}
 
 
 /* =====================================================
@@ -1964,7 +1465,6 @@ body.dark .place-side-panel .place-content {
 /* mr.eum수정부분
    선택된 카드 */
 .place-side-panel .simple-route-option.active {
-    background: #fff9e8;
 
     box-shadow:
         0 7px 18px rgba(111, 82, 31, 0.08);
@@ -2097,7 +1597,6 @@ body.dark .place-side-panel .place-content {
 
     border-radius: 10px;
 
-    background: rgba(246, 201, 69, 0.10);
 }
 
 
@@ -2197,113 +1696,26 @@ body.dark .place-side-panel .place-content {
 }
 
 
-/* mr.eum수정부분 */
-.place-side-panel .simple-route-detail-header {
-    display: flex;
-
-    align-items: center;
-    justify-content: space-between;
-
-    gap: 10px;
-
-    margin-bottom: 13px;
-}
 
 
-.place-side-panel
-.simple-route-detail-header strong {
-    font-size: 12px;
-    font-weight: 800;
-}
 
 
 /* =====================================================
    대안 버튼
 ===================================================== */
 
-/* mr.eum수정부분 */
-.place-side-panel .simple-route-alternatives {
-    width: 100%;
-
-    margin-top: 2px;
-}
 
 
-/* mr.eum수정부분 */
-.place-side-panel .simple-route-alternatives-toggle {
-    width: 100%;
-
-    min-height: 42px;
-
-    display: flex;
-
-    align-items: center;
-    justify-content: space-between;
-
-    padding: 10px 13px;
-
-    box-sizing: border-box;
-
-    border: 1px solid var(--gray-200);
-    border-radius: 12px;
-
-    background: var(--white);
-    color: var(--text);
-
-    font-size: 11px;
-    font-weight: 800;
-
-    text-align: left;
-
-    cursor: pointer;
-
-    transition:
-        border-color .15s ease,
-        background .15s ease;
-}
 
 
-/* mr.eum수정부분 */
-.place-side-panel .simple-route-alternatives-toggle:hover {
-    border-color: var(--yellow-dark);
-
-    background: var(--yellow-light);
-}
 
 
-/* mr.eum수정부분 */
-.place-side-panel
-.simple-route-alternatives-toggle > i {
-    color: var(--gray-400);
-
-    font-size: 14px;
-
-    transition:
-        transform .2s ease;
-}
 
 
-/* mr.eum수정부분 */
-.place-side-panel
-.simple-route-alternatives-toggle.expanded
-> i {
-    transform: rotate(180deg);
-}
 
 
-/* mr.eum수정부분 */
-.place-side-panel .simple-route-alternatives-list {
-    margin-top: 10px;
-}
 
 
-/* mr.eum수정부분
-   대안 카드 사이 간격 */
-.place-side-panel
-.simple-route-alternatives-list
-.simple-route-option {
-    margin-bottom: 10px;
-}
 
 
 /* =====================================================
@@ -2320,20 +1732,8 @@ body.dark .place-side-panel .simple-route-option {
 }
 
 
-/* mr.eum수정부분 */
-body.dark .place-side-panel
-.simple-route-option.active {
-    background: #3a3528;
-
-    border-color: #d8a900;
-}
 
 
-/* mr.eum수정부분 */
-body.dark .place-side-panel
-.simple-route-option .route-line {
-    background: #25231f;
-}
 
 
 /* mr.eum수정부분 */
@@ -2350,43 +1750,15 @@ body.dark .place-side-panel
 }
 
 
-/* mr.eum수정부분 */
-body.dark .place-side-panel
-.simple-route-alternatives-toggle {
-    background: #2e2c27;
-
-    border-color: #4a4740;
-
-    color: #f5f2ea;
-}
 
 
-/* mr.eum수정부분 */
-body.dark .place-side-panel
-.simple-route-alternatives-toggle:hover {
-    background: #3a3528;
-
-    border-color: #d8a900;
-}
 
 /* =====================================================
    MR.EUM 수정부분
    도보 상세 경로
    ===================================================== */
 
-.walking-detail {
-    margin-top: 14px;
-    padding: 14px;
-    border-top: 1px solid var(--gray-200);
-    background: var(--gray-50);
-    border-radius: 12px;
-}
 
-.walking-detail-title {
-    margin-bottom: 12px;
-    font-size: 14px;
-    font-weight: 700;
-}
 
 .walking-step-list {
     display: flex;
@@ -2395,18 +1767,6 @@ body.dark .place-side-panel
 }
 
 /* mr.eum수정부분 */
-/* 출발 지점이 첫 번째 안내와 너무 붙지 않도록 여백을 확보합니다. */
-.walking-step-point {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-
-    min-height: 34px;
-
-    margin-bottom: 18px;
-
-    font-size: 13px;
-}
 .walking-step-dot {
     width: 9px;
     height: 9px;
@@ -2423,21 +1783,7 @@ body.dark .place-side-panel
     min-width: 0;
 }
 
-.walking-step-timeline {
-    position: relative;
-    width: 28px;
-    flex: 0 0 28px;
-    display: flex;
-    justify-content: center;
-}
 
-.walking-step-line {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: var(--gray-300);
-}
 
 .walking-step-icon {
     position: relative;
@@ -2510,37 +1856,19 @@ body.dark .place-side-panel
     background: var(--gray-200);
 }
 
-.walking-detail-empty {
-    margin-top: 12px;
-    padding: 12px;
-    border-radius: 10px;
-    background: var(--gray-50);
-    font-size: 13px;
-    color: var(--gray-500);
-}
 
 
 /* =====================================================
    다크모드
    ===================================================== */
 
-[data-theme="dark"] .walking-detail {
-    border-color: var(--gray-700);
-    background: var(--gray-800);
-}
 
-[data-theme="dark"] .walking-step-line {
-    background: var(--gray-600);
-}
 
 [data-theme="dark"] .walking-step-icon {
     background: var(--gray-800);
     border-color: var(--gray-600);
 }
 
-[data-theme="dark"] .walking-detail-empty {
-    background: var(--gray-800);
-}
 
 
 /* =====================================================
@@ -3048,25 +2376,11 @@ body.review-photo-viewer-open {
 
 }
 
-/* =====================================================
-   MR.EUM 수정부분
-   리뷰 더보기 버튼
-===================================================== */
-.place-review-more-button {
-    display: inline-block;
-    margin-top: 4px;
-    padding: 0;
-    border: 0;
-    background: none;
-    cursor: pointer;
-
-    font-size: 13px;
-    font-weight: 600;
-}
 
 /* 마우스를 올렸을 때 */
 .place-review-more-button:hover {
     text-decoration: underline;
+    opacity: 0.7;
 }
 
 /* =====================================================
@@ -3156,9 +2470,6 @@ body.review-photo-viewer-open {
 /*
    마우스를 올렸을 때
 */
-.place-review-more-button:hover {
-    opacity: 0.7;
-}
 
 /* =====================================================
    모바일
@@ -3218,20 +2529,6 @@ body.review-photo-viewer-open {
 body.dark .place-review-edit-photo-section { border-color: #3d3932; }
 body.dark .place-review-edit-photo-header strong { color: #eee8dc; }
 
-/* mr.eum수정부분
-   기존 리뷰 사진 표시 배지
-*/
-.place-review-edit-photo-badge {
-    position: absolute;
-    left: 4px;
-    bottom: 4px;
-    padding: 2px 5px;
-    border-radius: 5px;
-    background: rgba(30,27,20,.72);
-    color: #fff;
-    font-size: 8px;
-    font-weight: 800;
-}
 
 /* mr.eum수정부분 */
 /* 자동차 상세 안내의 통행료를 도보 상세 안내와 자연스럽게 연결합니다. */
@@ -3294,41 +2591,9 @@ body.dark .place-review-edit-photo-header strong { color: #eee8dc; }
     background: #fff8e5;
 }
 
-.place-review-translate-menu {
-    position: absolute;
-    z-index: 30;
-    top: calc(100% + 5px);
-    left: 0;
-    min-width: 130px;
-    padding: 5px;
-    border: 1px solid #e4dac9;
-    border-radius: 11px;
-    background: #ffffff;
-    box-shadow: 0 10px 28px rgba(45, 37, 24, 0.14);
-}
 
-.place-review-translate-option {
-    width: 100%;
-    padding: 8px 10px;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: #3e372e;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 700;
-    text-align: left;
-    cursor: pointer;
-}
 
-.place-review-translate-option:hover {
-    background: #fff5d8;
-}
 
-.place-review-translate-option:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
 
 .place-review-translated-box {
     margin-top: 8px;
@@ -3381,19 +2646,8 @@ body.dark .place-review-translate-toggle:hover {
     background: #373126;
 }
 
-body.dark .place-review-translate-menu {
-    border-color: #4b463d;
-    background: #272520;
-    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.32);
-}
 
-body.dark .place-review-translate-option {
-    color: #eee8dc;
-}
 
-body.dark .place-review-translate-option:hover {
-    background: #393329;
-}
 
 body.dark .place-review-translated-box {
     border-color: #49443b;
@@ -3455,345 +2709,41 @@ body.dark .place-review-translated-text {
     margin-top: 2px;
 }
 
-.place-side-panel .cheese-transit-overview {
-    display: grid;
-    grid-template-columns:
-        minmax(0, 1fr)
-        auto
-        minmax(0, 1fr);
-    align-items: center;
-    gap: 9px;
-
-    margin-bottom: 10px;
-    padding: 10px 11px;
-
-    border: 1px solid rgba(216, 174, 55, 0.24);
-    border-radius: 12px;
-
-    background:
-        linear-gradient(
-            135deg,
-            #fff7d7,
-            #fffdf7
-        );
-}
-
-.place-side-panel .cheese-transit-overview > div {
-    min-width: 0;
-}
-
-.place-side-panel .cheese-transit-overview > div:nth-child(3) {
-    text-align: right;
-}
-
-.place-side-panel .cheese-transit-overview span {
-    display: block;
-    margin-bottom: 2px;
-
-    color: #9a855b;
-    font-size: 8px;
-    font-weight: 800;
-}
 
-.place-side-panel .cheese-transit-overview strong {
-    display: block;
 
-    color: #332b1f;
-    font-size: 14px;
-    font-weight: 900;
-    letter-spacing: -0.02em;
-}
 
-.place-side-panel .cheese-transit-overview > i {
-    color: #b79442;
-    font-size: 13px;
-}
-
-.place-side-panel .cheese-transit-overview .cheese-transit-overview-fare {
-    grid-column: 1 / -1;
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
 
-    margin-top: 3px;
-    padding-top: 8px;
 
-    border-top: 1px dashed rgba(171, 139, 68, 0.24);
-
-    text-align: left;
-}
 
-.place-side-panel .cheese-transit-overview .cheese-transit-overview-fare span {
-    margin: 0;
-}
 
-.place-side-panel .cheese-transit-overview .cheese-transit-overview-fare strong {
-    color: #a87600;
-    font-size: 13px;
-}
-
-.place-side-panel .cheese-transit-walk-total {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-
-    margin-bottom: 11px;
-    padding: 6px 9px;
-
-    border-radius: 9px;
-
-    background: #f6f2e8;
-    color: #796d59;
-
-    font-size: 9px;
-    font-weight: 750;
-}
-
-.place-side-panel .cheese-transit-walk-total i {
-    color: #a1834b;
-    font-size: 12px;
-}
 
-.place-side-panel .cheese-transit-timeline {
-    display: block;
-}
 
-.place-side-panel .cheese-transit-section {
-    display: grid;
-    grid-template-columns: 28px minmax(0, 1fr);
-    gap: 8px;
 
-    position: relative;
-}
 
-.place-side-panel .cheese-transit-section + .cheese-transit-section {
-    margin-top: 3px;
-}
 
-.place-side-panel .cheese-transit-rail {
-    position: relative;
-    min-height: 100%;
-}
 
-.place-side-panel .cheese-transit-node {
-    position: relative;
-    z-index: 2;
 
-    display: grid;
-    place-items: center;
 
-    width: 24px;
-    height: 24px;
 
-    border: 2px solid #d7ac38;
-    border-radius: 50%;
 
-    background: #fffdf7;
-    color: #8c6b1f;
 
-    font-size: 11px;
 
-    box-shadow: 0 2px 6px rgba(82, 62, 24, 0.08);
-}
 
-.place-side-panel .cheese-transit-section.walk .cheese-transit-node {
-    border-color: #b8aea0;
-    color: #756c60;
-}
 
-.place-side-panel .cheese-transit-rail-line {
-    position: absolute;
-    z-index: 1;
 
-    top: 24px;
-    bottom: -8px;
-    left: 11px;
 
-    width: 2px;
 
-    border-radius: 999px;
-    background: #d8b651;
-}
 
-.place-side-panel .cheese-transit-rail-line.dotted {
-    width: 0;
-    border-left: 2px dotted #b8aea0;
-    background: transparent;
-}
 
-.place-side-panel .cheese-transit-section-body {
-    min-width: 0;
-    padding-bottom: 13px;
-}
 
-.place-side-panel .cheese-transit-point {
-    display: flex;
-    align-items: center;
-    gap: 6px;
 
-    min-width: 0;
-    min-height: 24px;
-}
 
-.place-side-panel .cheese-transit-point strong {
-    min-width: 0;
 
-    color: #302a20;
-    font-size: 11px;
-    font-weight: 900;
 
-    overflow-wrap: anywhere;
-}
 
-.place-side-panel .cheese-transit-point em {
-    display: inline-grid;
-    place-items: center;
 
-    min-width: 24px;
-    height: 20px;
-    padding: 0 5px;
 
-    border: 1px solid #e0d8ca;
-    border-radius: 6px;
-
-    background: #fff;
-    color: #564c3e;
-
-    font-size: 8px;
-    font-style: normal;
-    font-weight: 900;
-}
-
-.place-side-panel .cheese-transit-clock {
-    flex: 0 0 34px;
-
-    color: #9c885e;
-    font-size: 9px;
-    font-weight: 900;
-}
-
-.place-side-panel .cheese-transit-move-card {
-    margin: 5px 0 7px;
-    padding: 9px 10px;
-
-    border: 1px solid #ece4d5;
-    border-left: 4px solid #e2b942;
-    border-radius: 11px;
-
-    background: #fff;
-
-    box-shadow: 0 3px 10px rgba(69, 56, 35, 0.04);
-}
-
-.place-side-panel .cheese-transit-section.walk .cheese-transit-move-card {
-    border-left-style: dashed;
-    border-left-color: #a99f90;
-    background: #fbfaf7;
-}
-
-.place-side-panel .cheese-transit-move-main {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.place-side-panel .cheese-transit-mode {
-    display: grid;
-    place-items: center;
-
-    flex: 0 0 28px;
-    width: 28px;
-    height: 28px;
-
-    border-radius: 8px;
-
-    background: #fff2bd;
-    color: #7d5d13;
-
-    font-size: 14px;
-}
-
-.place-side-panel .cheese-transit-section.walk .cheese-transit-mode {
-    background: #efede8;
-    color: #71695d;
-}
-
-.place-side-panel .cheese-transit-move-main > div {
-    min-width: 0;
-}
-
-.place-side-panel .cheese-transit-move-main strong {
-    display: block;
-
-    color: #342c20;
-    font-size: 11px;
-    font-weight: 900;
-    line-height: 1.4;
-
-    overflow-wrap: anywhere;
-}
-
-.place-side-panel .cheese-transit-move-main span,
-.place-side-panel .cheese-transit-move-main small {
-    display: block;
-
-    margin-top: 2px;
-
-    color: #7f7566;
-    font-size: 9px;
-    font-weight: 650;
-    line-height: 1.4;
-}
-
-.place-side-panel .cheese-transit-move-meta {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    flex-wrap: wrap;
-
-    margin-top: 8px;
-}
-
-.place-side-panel .cheese-transit-move-meta span,
-.place-side-panel .cheese-transit-move-meta b {
-    display: inline-flex;
-    align-items: center;
-
-    min-height: 21px;
-    padding: 0 7px;
-
-    border-radius: 999px;
-
-    background: #f5f1e8;
-    color: #6e6252;
-
-    font-size: 8px;
-    font-weight: 800;
-}
-
-.place-side-panel .cheese-transit-move-meta b {
-    background: #fff0ad;
-    color: #875f00;
-}
-
-.place-side-panel .cheese-transit-transfer {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-
-    margin: 4px 0 2px;
-    padding: 4px 7px;
-
-    border: 1px solid rgba(215, 172, 56, 0.3);
-    border-radius: 999px;
-
-    background: #fff8dc;
-    color: #886917;
-
-    font-size: 8px;
-    font-weight: 900;
-}
 
 :is(.place-side-panel, .schedule-panel) .transit-fare {
     display: flex;
@@ -3844,43 +2794,18 @@ body.dark .place-side-panel .simple-route-option .route-line {
     background: #393329;
 }
 
-body.dark .place-side-panel .simple-route-option .route-line-chips > span,
-body.dark .place-side-panel .cheese-transit-point strong,
-body.dark .place-side-panel .cheese-transit-move-main strong,
-body.dark .place-side-panel .cheese-transit-overview strong {
+body.dark .place-side-panel .simple-route-option .route-line-chips > span {
     color: #f2ebdd;
 }
 
-body.dark .place-side-panel .cheese-transit-overview,
-body.dark .place-side-panel .cheese-transit-move-card,
 body.dark :is(.place-side-panel, .schedule-panel) .transit-fare {
     border-color: #504a40;
     background: #302d27;
 }
 
-body.dark .place-side-panel .cheese-transit-node {
-    border-color: #a7873c;
-    background: #2e2b25;
-    color: #e3c574;
-}
 
-body.dark .place-side-panel .cheese-transit-point em {
-    border-color: #555047;
-    background: #292722;
-    color: #ddd5c7;
-}
 
-body.dark .place-side-panel .cheese-transit-move-main span,
-body.dark .place-side-panel .cheese-transit-move-main small,
-body.dark .place-side-panel .cheese-transit-clock {
-    color: #bdb4a5;
-}
 
-body.dark .place-side-panel .cheese-transit-walk-total,
-body.dark .place-side-panel .cheese-transit-move-meta span {
-    background: #39362f;
-    color: #c8bfae;
-}
 
 
 /* =====================================================
@@ -3892,229 +2817,38 @@ body.dark .place-side-panel .cheese-transit-move-meta span {
     margin-top: 4px;
 }
 
-.place-side-panel .cheese-transit-overview.compact {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
 
-    margin: 0 0 10px;
-    padding: 8px 10px;
 
-    border: 0;
-    border-radius: 10px;
 
-    background: rgba(255, 248, 220, 0.72);
-}
 
-.place-side-panel .cheese-transit-timepair {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-}
 
-.place-side-panel .cheese-transit-timepair strong {
-    color: #302a20;
-    font-size: 12px;
-    font-weight: 900;
-}
 
-.place-side-panel .cheese-transit-timepair span {
-    color: #aa8a3b;
-    font-size: 11px;
-    font-weight: 900;
-}
 
-.place-side-panel .cheese-transit-walk-summary {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
 
-    color: #7b705f;
-    font-size: 8px;
-    font-weight: 800;
-    white-space: nowrap;
-}
 
-.place-side-panel .cheese-transit-walk-summary i {
-    font-size: 11px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike {
-    display: block;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-section {
-    grid-template-columns: 24px minmax(0, 1fr);
-    gap: 7px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-node {
-    width: 20px;
-    height: 20px;
 
-    border-width: 1.5px;
-    font-size: 9px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-rail-line {
-    top: 20px;
-    left: 9px;
-    bottom: -4px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-section-body {
-    padding-bottom: 9px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-point {
-    min-height: 20px;
-    gap: 5px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-clock {
-    flex-basis: 32px;
-    font-size: 8px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-point strong {
-    font-size: 10px;
-}
 
-.place-side-panel .cheese-transit-timeline.googlelike .cheese-transit-point em {
-    min-width: 22px;
-    height: 18px;
-    padding: 0 4px;
 
-    font-size: 7px;
-}
 
-.place-side-panel .cheese-transit-walk-row,
-.place-side-panel .cheese-transit-ride-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
 
-    margin: 4px 0 6px;
-    padding: 7px 9px;
 
-    border-radius: 9px;
-}
 
-.place-side-panel .cheese-transit-walk-row {
-    justify-content: flex-start;
 
-    border: 0;
-    background: #f5f2ec;
-    color: #71685b;
-}
 
-.place-side-panel .cheese-transit-walk-row i {
-    font-size: 11px;
-}
 
-.place-side-panel .cheese-transit-walk-row strong {
-    font-size: 9px;
-    font-weight: 900;
-}
 
-.place-side-panel .cheese-transit-walk-row span {
-    color: #847a6c;
-    font-size: 8px;
-    font-weight: 750;
-}
 
-.place-side-panel .cheese-transit-ride-row {
-    border: 1px solid #e9e1d2;
-    background: #fff;
-}
 
-.place-side-panel .cheese-transit-ride-main {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-
-    min-width: 0;
-}
-
-.place-side-panel .cheese-transit-ride-main > div {
-    min-width: 0;
-}
-
-.place-side-panel .cheese-transit-ride-main strong {
-    display: block;
-
-    color: #342d22;
-    font-size: 10px;
-    font-weight: 900;
-    line-height: 1.35;
-
-    overflow-wrap: anywhere;
-}
-
-.place-side-panel .cheese-transit-ride-main span,
-.place-side-panel .cheese-transit-ride-main small {
-    display: block;
-
-    margin-top: 2px;
-
-    color: #807568;
-    font-size: 8px;
-    font-weight: 650;
-    line-height: 1.35;
-}
-
-.place-side-panel .cheese-transit-ride-row .cheese-transit-mode {
-    flex-basis: 24px;
-    width: 24px;
-    height: 24px;
-
-    border-radius: 7px;
-    font-size: 12px;
-}
-
-.place-side-panel .cheese-transit-ride-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-
-    flex: 0 0 auto;
-}
-
-.place-side-panel .cheese-transit-ride-meta span,
-.place-side-panel .cheese-transit-ride-meta b {
-    display: inline-flex;
-    align-items: center;
-
-    min-height: 20px;
-    padding: 0 6px;
-
-    border-radius: 999px;
-
-    font-size: 8px;
-    font-weight: 850;
-}
-
-.place-side-panel .cheese-transit-ride-meta span {
-    background: #f3efe7;
-    color: #6f6557;
-}
-
-.place-side-panel .cheese-transit-ride-meta b {
-    background: #fff0ae;
-    color: #8b6500;
-}
-
-.place-side-panel .cheese-transit-transfer {
-    margin: 2px 0 4px;
-    padding: 3px 6px;
-
-    font-size: 7px;
-}
 
 :is(.place-side-panel, .schedule-panel) .transit-fare.total-only {
-    margin-top: 10px;
     padding: 9px 10px;
 
     border: 0;
@@ -4124,57 +2858,16 @@ body.dark .place-side-panel .cheese-transit-move-meta span {
     background: transparent;
 }
 
-:is(.place-side-panel, .schedule-panel) .transit-fare.total-only .transit-fare-label {
-    font-size: 9px;
-}
 
-:is(.place-side-panel, .schedule-panel) .transit-fare.total-only .transit-fare-price {
-    font-size: 13px;
-}
 
-/* 기존 과한 카드형 레이아웃 숨김/무력화 */
-:is(.place-side-panel, .schedule-panel) .cheese-transit-detail.googlelike .cheese-transit-move-card,
-:is(.place-side-panel, .schedule-panel) .cheese-transit-detail.googlelike .cheese-transit-overview-fare,
-:is(.place-side-panel, .schedule-panel) .cheese-transit-detail.googlelike .cheese-transit-walk-total {
-    display: none;
-}
 
-/* Dark */
-body.dark .place-side-panel .cheese-transit-overview.compact {
-    background: #353128;
-}
 
-body.dark .place-side-panel .cheese-transit-timepair strong {
-    color: #f0e9dc;
-}
 
-body.dark .place-side-panel .cheese-transit-walk-summary,
-body.dark .place-side-panel .cheese-transit-walk-row {
-    color: #c1b7a7;
-}
 
-body.dark .place-side-panel .cheese-transit-walk-row {
-    background: #37342e;
-}
 
-body.dark .place-side-panel .cheese-transit-ride-row {
-    border-color: #4b463e;
-    background: #2d2a25;
-}
 
-body.dark .place-side-panel .cheese-transit-ride-main strong {
-    color: #f1eadf;
-}
 
-body.dark .place-side-panel .cheese-transit-ride-main span,
-body.dark .place-side-panel .cheese-transit-ride-main small {
-    color: #bbb1a1;
-}
 
-body.dark .place-side-panel .cheese-transit-ride-meta span {
-    background: #3a362f;
-    color: #d0c6b5;
-}
 
 
 /* =====================================================
@@ -4195,7 +2888,6 @@ body.dark .place-side-panel .cheese-transit-ride-meta span {
     max-width: 100%;
 
     color: #342d22;
-    font-size: 10px;
     font-weight: 900;
     line-height: 1.35;
 
@@ -4209,7 +2901,6 @@ body.dark .place-side-panel .cheese-transit-ride-meta span {
     max-width: 100%;
 
     color: #877b68;
-    font-size: 8px;
     font-weight: 750;
     line-height: 1.35;
 
@@ -4236,7 +2927,6 @@ body.dark .place-side-panel .route-line-secondary {
     align-items: center;
     gap: 7px;
 
-    padding: 7px 0 10px;
     margin-bottom: 4px;
 
     border-bottom: 1px solid #eee7da;
@@ -4244,7 +2934,6 @@ body.dark .place-side-panel .route-line-secondary {
 
 :is(.place-side-panel, .schedule-panel) .navitime-route-head strong {
     color: #302a20;
-    font-size: 12px;
     font-weight: 900;
 }
 
@@ -4258,7 +2947,6 @@ body.dark .place-side-panel .route-line-secondary {
     margin-left: auto;
 
     color: #807564;
-    font-size: 8px;
     font-weight: 800;
 }
 
@@ -4268,11 +2956,6 @@ body.dark .place-side-panel .route-line-secondary {
 
 :is(.place-side-panel, .schedule-panel) .navitime-step {
     display: grid;
-    grid-template-columns:
-        34px
-        24px
-        minmax(0, 1fr);
-    gap: 5px;
 
     position: relative;
 }
@@ -4282,10 +2965,8 @@ body.dark .place-side-panel .route-line-secondary {
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-step-time {
-    padding-top: 2px;
 
     color: #877b69;
-    font-size: 8px;
     font-weight: 850;
     text-align: right;
 }
@@ -4302,13 +2983,10 @@ body.dark .place-side-panel .route-line-secondary {
     display: grid;
     place-items: center;
 
-    width: 20px;
-    height: 20px;
 
     border-radius: 50%;
 
     background: #fff;
-    font-size: 9px;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-step-dot.transit {
@@ -4324,13 +3002,10 @@ body.dark .place-side-panel .route-line-secondary {
 :is(.place-side-panel, .schedule-panel) .navitime-step-connector {
     position: absolute;
 
-    top: 20px;
     bottom: -7px;
-    left: 9px;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-step-connector.transit {
-    width: 3px;
 
     border-radius: 999px;
     background:
@@ -4345,14 +3020,12 @@ body.dark .place-side-panel .route-line-secondary {
 
 :is(.place-side-panel, .schedule-panel) .navitime-step-content {
     min-width: 0;
-    padding-bottom: 12px;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-step-place,
 :is(.place-side-panel, .schedule-panel) .navitime-station-row strong,
 :is(.place-side-panel, .schedule-panel) .navitime-arrival strong {
     color: #312b21;
-    font-size: 10px;
     font-weight: 900;
 }
 
@@ -4361,7 +3034,6 @@ body.dark .place-side-panel .route-line-secondary {
     align-items: center;
     gap: 5px;
 
-    min-height: 20px;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-station-row em,
@@ -4369,8 +3041,6 @@ body.dark .place-side-panel .route-line-secondary {
     display: inline-grid;
     place-items: center;
 
-    min-width: 22px;
-    height: 18px;
     padding: 0 4px;
 
     border: 1px solid #ded6c8;
@@ -4379,35 +3049,22 @@ body.dark .place-side-panel .route-line-secondary {
     background: #fff;
 
     color: #62594d;
-    font-size: 7px;
     font-style: normal;
     font-weight: 900;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-line-card {
     display: grid;
-    grid-template-columns:
-        5px
-        minmax(0, 1fr)
-        auto;
-    gap: 8px;
 
     align-items: stretch;
 
-    margin: 5px 0 6px;
-    padding: 8px 9px 8px 7px;
 
-    border: 1px solid #e7dfd2;
-    border-radius: 9px;
 
-    background: #fff;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-line-swatch {
-    width: 5px;
     min-height: 100%;
 
-    border-radius: 999px;
 
     background:
         var(--navitime-line-color, #5B8DEF);
@@ -4421,9 +3078,7 @@ body.dark .place-side-panel .route-line-secondary {
     display: block;
 
     color: #322c22;
-    font-size: 10px;
     font-weight: 900;
-    line-height: 1.35;
 
     overflow-wrap: anywhere;
 }
@@ -4432,10 +3087,8 @@ body.dark .place-side-panel .route-line-secondary {
 :is(.place-side-panel, .schedule-panel) .navitime-line-main small {
     display: block;
 
-    margin-top: 2px;
 
     color: #7e7466;
-    font-size: 8px;
     font-weight: 650;
     line-height: 1.3;
 }
@@ -4443,7 +3096,6 @@ body.dark .place-side-panel .route-line-secondary {
 :is(.place-side-panel, .schedule-panel) .navitime-line-meta {
     display: flex;
     align-items: center;
-    gap: 4px;
 
     align-self: center;
 }
@@ -4453,35 +3105,25 @@ body.dark .place-side-panel .route-line-secondary {
     display: inline-flex;
     align-items: center;
 
-    min-height: 19px;
-    padding: 0 6px;
 
     border-radius: 999px;
 
-    font-size: 8px;
     font-weight: 850;
     white-space: nowrap;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-line-meta span {
-    background: #f2eee7;
     color: #6f665a;
 }
 
-:is(.place-side-panel, .schedule-panel) .navitime-line-meta b {
-    background: #fff0ab;
-    color: #8a6200;
-}
 
 :is(.place-side-panel, .schedule-panel) .navitime-arrival {
     display: flex;
     align-items: center;
     gap: 5px;
 
-    min-height: 20px;
 
     color: #867a69;
-    font-size: 8px;
     font-weight: 800;
 }
 
@@ -4494,39 +3136,23 @@ body.dark .place-side-panel .route-line-secondary {
     align-items: center;
     gap: 4px;
 
-    margin: 3px 0 0;
-    padding: 3px 6px;
 
-    border: 1px solid #e3d9c7;
-    border-radius: 999px;
 
-    background: #faf6ee;
 
-    color: #746958;
-    font-size: 7px;
     font-weight: 900;
 }
 
 :is(.place-side-panel, .schedule-panel) .navitime-walk-summary {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
 
-    margin: 5px 0 6px;
-    padding: 5px 7px;
 
-    border-radius: 8px;
 
-    background: #f4f1eb;
     color: #746b5e;
 
-    font-size: 8px;
     font-weight: 800;
 }
 
-:is(.place-side-panel, .schedule-panel) .navitime-walk-summary i {
-    font-size: 10px;
-}
 
 :is(.place-side-panel, .schedule-panel) .navitime-walk-summary span + span {
     color: #948979;
@@ -4547,7 +3173,6 @@ body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-main strong {
 
 body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-card {
     border-color: #4c463d;
-    background: #2e2b26;
 }
 
 body.dark :is(.place-side-panel, .schedule-panel) .navitime-line-main span,
@@ -4567,7 +3192,6 @@ body.dark :is(.place-side-panel, .schedule-panel) .navitime-arrival em {
 body.dark :is(.place-side-panel, .schedule-panel) .navitime-transfer-row,
 body.dark :is(.place-side-panel, .schedule-panel) .navitime-walk-summary {
     border-color: #4d473f;
-    background: #38342e;
     color: #c5bbab;
 }
 
@@ -4824,14 +3448,7 @@ body.dark :is(.place-side-panel, .schedule-panel) .navitime-walk-summary {
     color: #8b6500;
 }
 
-:is(.place-side-panel, .schedule-panel) .navitime-station-assist.numbering {
-    padding: 0 6px;
-    background: transparent;
-}
 
-:is(.place-side-panel, .schedule-panel) .navitime-station-assist.numbering small {
-    display: none;
-}
 
 body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist {
     border-color: #504a42;
@@ -4965,11 +3582,6 @@ body.dark :is(.place-side-panel, .schedule-panel) .navitime-station-assist.exit 
     margin-left: auto;
 }
 
-/* 드롭다운은 버튼 오른쪽 기준 */
-.place-side-panel .place-review-translate-menu {
-    left: auto !important;
-    right: 0 !important;
-}
 
 /* 번역 결과 박스는 다시 전체 폭 사용 */
 .place-side-panel .place-review-translated-box {
@@ -5165,23 +3777,20 @@ body.dark .place-side-panel .place-review-translate-toggle {
     grid-template-columns:
         repeat(3, minmax(0, 1fr));
 
-    gap: 10px;
 
     margin-top: 18px;
+    gap: 12px;
 }
 
 .place-share-option {
     min-width: 0;
-    min-height: 84px;
 
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
 
-    gap: 8px;
 
-    padding: 10px 6px;
 
     border: 1px solid #ebe1d0;
     border-radius: 15px;
@@ -5230,17 +3839,7 @@ body.dark .place-side-panel .place-review-translate-toggle {
     fill: #06c755;
 }
 
-.place-share-option.line .line-bubble {
-    fill: #ffffff;
-}
 
-.place-share-option.line .line-wordmark {
-    fill: #06c755;
-    font-size: 7px;
-    font-weight: 900;
-    font-family: Arial, Helvetica, sans-serif;
-    letter-spacing: -0.2px;
-}
 
 /* X */
 .place-share-option.x .share-brand-svg > rect {
@@ -5256,20 +3855,8 @@ body.dark .place-side-panel .place-review-translate-toggle {
     fill: #fee500;
 }
 
-.place-share-option.kakao .kakao-bubble {
-    fill: #3c1e1e;
-}
 
-/* Instagram */
-.place-share-option.instagram .instagram-outline {
-    fill: none;
-    stroke: #ffffff;
-    stroke-width: 2.5;
-}
 
-.place-share-option.instagram .instagram-dot {
-    fill: #ffffff;
-}
 
 /* Utility */
 .place-share-option.native .utility-svg > rect,
@@ -5291,11 +3878,12 @@ body.dark .place-side-panel .place-review-translate-toggle {
 
     overflow: hidden;
 
-    font-size: 10px;
     font-weight: 850;
 
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-size: 10.5px;
+    letter-spacing: -0.01em;
 }
 
 
@@ -5399,9 +3987,6 @@ body.dark .place-share-option:hover {
 
 
 /* 장소 공유 모달 - 아이콘/간격 최종 보정 */
-.place-share-options {
-    gap: 12px;
-}
 
 .place-share-option {
     min-height: 92px;
@@ -5409,10 +3994,6 @@ body.dark .place-share-option:hover {
     gap: 9px;
 }
 
-.place-share-option b {
-    font-size: 10.5px;
-    letter-spacing: -0.01em;
-}
 
 
 
@@ -5422,12 +4003,6 @@ body.dark .place-share-option:hover {
 ===================================================== */
 
 
-/* 실제 이미지 아이콘을 쓰는 브랜드는 기존 SVG 색상 규칙 무효화 */
-.place-share-option.line .place-share-brand,
-.place-share-option.kakao .place-share-brand,
-.place-share-option.instagram .place-share-brand {
-    background: transparent !important;
-}
 
 /* 맨 아래 설명 문구는 표시하지 않음 */
 
@@ -5453,10 +4028,6 @@ body.dark .place-share-option:hover {
     background: transparent !important;
 }
 
-/* 설명 문구는 완전히 숨김 */
-.place-share-note {
-    display: none !important;
-}
 
 
 /* LINE 아이콘 비율 보정 */

@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { useApp } from "./AppContext.jsx";
 import { getBackendPlace } from "./places.js";
 import {
-    LOADING_NAME, fetchPoiDetails, findStationPhotos, firstRealName, getAutoPlace, normalizeGooglePlaceId, toLatLng
+    LOADING_NAME, categoryLabel, fetchPoiDetails, findStationPhotos, firstRealName, getAutoPlace, normalizeGooglePlaceId, toLatLng
 } from "./googlePlaces.js";
 
 // 장소 상세 패널의 상태. 검색 / 지도 클릭 / 추천 / 마이페이지 / 공유 링크가 모두 여기로 장소를 연다.
@@ -85,13 +85,16 @@ export default function usePlacePanel(mapRef, onOpen) {
             name: row?.placeName || `장소 #${placeId}`,
             position,
             forceTransport: false,
-            poi: { formattedAddress: row?.placeAddress || "", primaryTypeDisplayName: row?.placeCategory || "", photos: [] },
+            poi: {
+                formattedAddress: row?.placeAddress || "", primaryType: row?.placeCategory || "",
+                primaryTypeDisplayName: categoryLabel(row?.placeCategory, language), photos: []
+            },
             autoPlace: row,
             loading: false
         });
         setOpen(true);
         focus(position, Math.max(mapRef.current?.getZoom() || 0, 15));
-    }, [openGooglePlace, mapRef, onOpen]);
+    }, [openGooglePlace, mapRef, onOpen, language]);
 
     const closePlace = useCallback(() => setOpen(false), []);
     const togglePlace = useCallback(() => setOpen(value => (place ? !value : false)), [place]);

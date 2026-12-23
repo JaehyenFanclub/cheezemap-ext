@@ -57,14 +57,15 @@ export default function ScheduleModal({ onResult }) {
             onResult(detail);
             closeModal();
         } catch (error) {
-            showToast(error.message);
+            // Gemini 과부하(503)·사용량 초과(429)는 원문 대신 다시 시도하라는 안내
+            showToast(/HTTP (429|5\d\d)/.test(error.message) ? t("schedule.busy") : error.message);
         } finally {
             setBusy(false);
         }
     };
 
     return (
-        <Modal name="schedule" className="shared-group-modal schedule-modal" labelledBy="scheduleTitle">
+        <Modal draft name="schedule" className="shared-group-modal schedule-modal" labelledBy="scheduleTitle">
             <span className="group-eyebrow">AI SCHEDULE</span>
             <h2 id="scheduleTitle">{t("schedule.title")}</h2>
             {groups && !groups.length ? <p>{t("schedule.noGroup")}</p> : (

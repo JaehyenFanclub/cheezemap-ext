@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useApp } from "../AppContext.jsx";
+import { LOCALES, rt } from "../routes.js";
 
 const WEATHER_URL =
     "https://api.open-meteo.com/v1/forecast?latitude=35.6762&longitude=139.6503" +
@@ -36,13 +37,9 @@ function WeatherIcon({ name }) {
     );
 }
 
-const LOCALES = { ko: "ko-KR", ja: "ja-JP", en: "en-US" };
 const tokyoTime = language =>
     new Intl.DateTimeFormat(LOCALES[language], { timeZone: "Asia/Tokyo", hour: "2-digit", minute: "2-digit", hour12: false })
         .format(new Date());
-
-// 예전 코드처럼 체감/습도/풍속 라벨은 한국어, 그 외는 일본어로 보여 준다.
-const label = (language, ko, ja) => (language === "ko" ? ko : ja);
 
 export default function WeatherButton() {
     const { language, t, showToast } = useApp();
@@ -98,7 +95,7 @@ export default function WeatherButton() {
     const info = weather && weatherInfo(weather.weatherCode);
     const condition = info
         ? t(info.key)
-        : status === "failed" ? label(language, "조회 실패", "取得失敗") : label(language, "날씨 확인 중", "天気を確認中");
+        : status === "failed" ? rt(language, "조회 실패", "取得失敗", "Unavailable") : rt(language, "날씨 확인 중", "天気を確認中", "Checking weather");
     const temperature = weather ? `${Math.round(weather.temperature)}℃` : "--℃";
 
     return (
@@ -106,9 +103,9 @@ export default function WeatherButton() {
             ref={buttonRef}
             type="button"
             className={`weather-button${open ? " open" : ""}${status === "loading" ? " is-loading" : ""}`}
-            aria-label="도쿄 현재 날씨"
+            aria-label={rt(language, "도쿄 현재 날씨", "東京の現在の天気", "Current weather in Tokyo")}
             aria-expanded={open}
-            title={info ? `${label(language, "도쿄", "東京")} · ${condition} · ${temperature} · ${time}` : undefined}
+            title={info ? `${rt(language, "도쿄", "東京", "Tokyo")} · ${condition} · ${temperature} · ${time}` : undefined}
             onClick={() => (weather ? setOpen(prev => !prev) : load())}
         >
             <span className="weather-icon" aria-label={info ? condition : undefined}>
@@ -121,17 +118,17 @@ export default function WeatherButton() {
                 <span className="weather-condition">{condition}</span>
                 <span className="weather-detail-item">
                     <i className="ti ti-temperature" aria-hidden="true"></i>
-                    <span>{label(language, "체감", "体感")}</span>
+                    <span>{rt(language, "체감", "体感", "Feels")}</span>
                     <strong>{weather ? `${Math.round(weather.apparentTemperature)}℃` : "--℃"}</strong>
                 </span>
                 <span className="weather-detail-item">
                     <i className="ti ti-droplet" aria-hidden="true"></i>
-                    <span id="weatherHumidityLabel">{label(language, "습도", "湿度")}</span>
+                    <span id="weatherHumidityLabel">{rt(language, "습도", "湿度", "Humidity")}</span>
                     <strong id="weatherHumidity">{weather ? `${weather.humidity}%` : "--%"}</strong>
                 </span>
                 <span className="weather-detail-item">
                     <i className="ti ti-wind" aria-hidden="true"></i>
-                    <span id="weatherWindLabel">{label(language, "풍속", "風速")}</span>
+                    <span id="weatherWindLabel">{rt(language, "풍속", "風速", "Wind")}</span>
                     <strong id="weatherWind">{weather ? `${weather.windSpeed}km/h` : "--km/h"}</strong>
                 </span>
             </span>

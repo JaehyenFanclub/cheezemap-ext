@@ -1,6 +1,7 @@
 // 길찾기 계산과 표시용 도우미 (예전 routes.js에서 옮김).
 // 도보/자동차는 Google Routes, 대중교통은 백엔드 /api/route/transit(NAVITIME)을 쓴다.
-import { TOKYO_STATION, toLatLng } from "./googlePlaces.js";
+import { getCurrentPosition, reverseGeocodeArea } from "./googleMaps.js";
+import { TOKYO_STATION, searchPlaces, toLatLng } from "./googlePlaces.js";
 import { cachedTranslate } from "./translate.js";
 
 export const TRAVEL_MODES = [["TRANSIT", "ti-train", "route.transit"], ["WALKING", "ti-walk", "route.walking"], ["DRIVING", "ti-car", "route.driving"]];
@@ -19,11 +20,17 @@ export const clockText = value => {
 const isCurrentLocationText = value =>
     ["현재위치", "현재지", "currentlocation", "現在地"].includes(String(value || "").replace(/\s+/g, "").toLowerCase());
 
-// 출발지 글자를 경로 계산용 값으로. 비었거나 "현재 위치"/"도쿄역"이면 도쿄역 좌표.
-// shortcut: 예전 페이지처럼 "현재 위치"도 도쿄역으로 계산한다. 실제 위치가 필요하면 getCurrentPosition을 쓴다.
-export function resolveOrigin(text) {
-    if (!text || isCurrentLocationText(text) || text === "도쿄역" || text === "東京駅") return { ...TOKYO_STATION };
-    return text;
+// 출발지 글자를 경로 계산용 값으로. 비었거나 "현재 위치"면 실제 위치, 권한이 없거나 일본 밖이면 null.
+export async function resolveOrigin(text) {
+    if (text === "도쿄역" || text === "東京駅") return { ...TOKYO_STATION };
+    if (text && !isCurrentLocationText(text)) return text;
+    try {
+        const position = await getCurrentPosition({ enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 });
+        return (await reverseGeocodeArea(position))?.inJapan ? position : null;
+    } catch (error) {
+        console.warn("현재 위치를 출발지로 쓸 수 없습니다:", error);
+        return null;
+    }
 }
 
 // 짧은 장소명은 Google이 다른 나라로 해석할 수 있어 일본 힌트를 붙인다.
@@ -121,8 +128,11 @@ const lineColor = (value, fallback = "#5B8DEF") => {
     return /^[0-9a-f]{6}$/i.test(raw) ? `#${raw}` : fallback;
 };
 const pointCoord = point => toLatLng({ lat: point?.coord?.lat, lng: point?.coord?.lon });
-const navitimePoint = location => {
-    const point = toLatLng(location);
+// NAVITIME은 좌표만 받으므로 직접 입력한 글자는 장소 검색으로 좌표를 찾는다.
+const navitimePoint = async (location, language) => {
+    const point = toLatLng(typeof location === "string"
+        ? (await searchPlaces(location, TOKYO_STATION, language, ["location"], 1))[0]?.location
+        : location);
     return point ? `${point.lat},${point.lng}` : "";
 };
 const localTime = (date = new Date()) => {
@@ -230,11 +240,10 @@ async function localizeSections(routes, language, labels) {
 }
 
 export async function fetchTransitRoutes(origin, destination, language, labels, startTime) {
-    const start = navitimePoint(origin);
-    const goal = navitimePoint(destination);
+    const [start, goal] = await Promise.all([origin, destination].map(location => navitimePoint(location, language)));
     if (!start || !goal) {
-        throw new Error(rt(language, "대중교통 출발지/도착지 좌표가 올바르지 않습니다.", "公共交通の出発地/目的地の座標が正しくありません。",
-            "Transit origin/destination coordinates are invalid."));
+        throw new Error(rt(language, "출발지 또는 도착지를 찾지 못했습니다. 역 이름이나 정확한 장소명을 입력해주세요.", "出発地または目的地が見つかりませんでした。駅名や正確な場所名を入力してください。",
+            "Could not find the origin or destination. Enter a station or exact place name."));
     }
     const query = new URLSearchParams({ start, goal, startTime: startTime || localTime() });
     const response = await fetch(`/api/route/transit?${query}`, { headers: { Accept: "application/json" } });
@@ -255,9 +264,11 @@ export async function fetchTransitRoutes(origin, destination, language, labels, 
 export const transitLineSummary = route =>
     [...new Set(route.sections.filter(section => !section.walk).map(section => section.lineName || section.companyName).filter(Boolean))].join(" → ");
 
-// 플랫폼 이름 정리 (번역 API에 태우지 않는다). 예: 1番線 → 1번, 3番ホーム → 3번
-export const platformText = value => String(value || "").trim().replace(/\s+/g, " ")
-    .replace(/ホーム$/u, "").replace(/番線$/u, "번").replace(/番$/u, "번").trim();
+// 플랫폼 이름 정리 (번역 API에 태우지 않는다). 예: 1番線 → 1번(ko) / 1番線(ja) / 1(en), 3番ホーム → 3번 / 3番 / 3
+export const platformText = (value, language) => {
+    const text = String(value || "").trim().replace(/\s+/g, " ").replace(/ホーム$/u, "");
+    return (language === "ja" ? text : text.replace(/番線?$/u, language === "ko" ? "번" : "")).trim();
+};
 
 const GATE_KO = {
     "東口": "동쪽", "西口": "서쪽", "南口": "남쪽", "北口": "북쪽", "中央口": "중앙", "東改札口": "동쪽 개찰구", "西改札口": "서쪽 개찰구",
@@ -281,7 +292,7 @@ export function gatewayText(value, language) {
 // 역 이름 옆 안내: 플랫폼, 그리고 도보와 이어지는 곳에서만 입구/출구.
 export function stationAssist({ platform, gateway, role }, language) {
     const items = [];
-    const platformLabel = platformText(platform);
+    const platformLabel = platformText(platform, language);
     if (platformLabel) items.push({ type: "platform", label: rt(language, "플랫폼", "ホーム", "Platform"), text: platformLabel });
     const gatewayLabel = role ? gatewayText(gateway, language) : "";
     if (gatewayLabel) {

@@ -61,14 +61,32 @@ export function AppProvider({ children }) {
     }, []);
     useEffect(() => {
         if (!loaded || !pendingToast) return;
-        // 지도 로드 토스트가 먼저 뜨므로 조금 늦춰서 이 메시지가 보이게 한다.
+        // 로딩 화면이 사라지는 동안(0.5초)은 가려지므로 조금 늦춘다.
         // 상태를 비우면 이 effect가 다시 돌기 때문에 타이머는 cleanup으로 취소하지 않는다.
         setTimeout(() => showToast(pendingToast.messageOrKey, pendingToast.durationMs), 450);
         setPendingToast(null);
     }, [loaded, pendingToast, showToast]);
 
     const closeModal = useCallback(() => setModal(null), []);
-    useEscapeKey(closeModal);
+
+    // 휴대폰 뒤로 가기는 페이지를 떠나지 않고 맨 위 창을 닫는다 (ESC와 같은 동작). 닫기를 취소했으면 기록을 다시 쌓는다.
+    const modalRef = useRef(modal);
+    modalRef.current = modal;
+    const modalOpen = !!modal;
+    useEffect(() => {
+        if (!modalOpen) return;
+        const push = () => history.pushState({ modal: true }, "");
+        const onPop = () => {
+            document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+            setTimeout(() => modalRef.current && push());
+        };
+        push();
+        window.addEventListener("popstate", onPop);
+        return () => {
+            window.removeEventListener("popstate", onPop);
+            if (history.state?.modal) history.back();
+        };
+    }, [modalOpen]);
 
     useEffect(() => {
         document.documentElement.lang = language;
@@ -91,12 +109,31 @@ export function AppProvider({ children }) {
 
 export const useApp = () => useContext(AppContext);
 
-// 열려 있는 동안 ESC 키로 닫는다 (모달, 공유창, 사진 보기).
+// 열려 있는 동안 ESC 키로 닫는다 (모달, 공유창, 사진 보기). 겹쳐 있으면 맨 위 것만 닫는다.
+const escapeStack = [];
 export function useEscapeKey(onEscape, active = true) {
+    const latest = useRef(onEscape);
+    latest.current = onEscape;
     useEffect(() => {
         if (!active) return;
-        const onKey = event => event.key === "Escape" && onEscape();
+        const onKey = event => event.key === "Escape" && escapeStack.at(-1) === onKey && latest.current();
+        escapeStack.push(onKey);
         document.addEventListener("keydown", onKey);
-        return () => document.removeEventListener("keydown", onKey);
-    }, [onEscape, active]);
+        return () => {
+            escapeStack.splice(escapeStack.indexOf(onKey), 1);
+            document.removeEventListener("keydown", onKey);
+        };
+    }, [active]);
+}
+
+// 바깥 클릭/ESC로 닫을 때, 입력한 내용이 있으면(touch) 먼저 확인한다.
+export function useLeave(close, open = true) {
+    const { t } = useApp();
+    const dirty = useRef(false);
+    useEffect(() => {
+        dirty.current = false;
+    }, [open]);
+    const leave = () => (!dirty.current || window.confirm(t("modal.discardConfirm"))) && close();
+    useEscapeKey(leave, open);
+    return { leave, touch: () => { dirty.current = true; } };
 }

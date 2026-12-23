@@ -12,6 +12,8 @@ import org.example.place.repository.PlaceRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
+
 @Service
 @RequiredArgsConstructor
 public class MenuService {
@@ -35,6 +37,11 @@ public class MenuService {
 
         return MenuResponse.from(saveMenu);
 
+    }
+
+    @Transactional(readOnly = true)
+    public List<MenuResponse> getMenus(Long placeId){
+        return menuRepository.findByPlace_PlaceId(placeId).stream().map(MenuResponse::from).toList();
     }
 
     public MenuResponse getMenu(Long menuId){

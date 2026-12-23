@@ -4,8 +4,8 @@ import {
     SHINJUKU, createMapOptions, formatAreaName, getCurrentPosition, loadGoogleMaps, redrawMap, reverseGeocodeArea
 } from "../googleMaps.js";
 
-export default function MapArea({ mapRef, category, traffic, onTrafficUnavailable, onLoaded, onMapClick, onMapIdle, children }) {
-    const { language, t, darkMode, toast, showToast } = useApp();
+export default function MapArea({ mapRef, category, traffic, onTrafficUnavailable, onMap, onLoaded, onMapClick, onMapIdle, children }) {
+    const { language, t, darkMode, showToast } = useApp();
     const elementRef = useRef(null);
     const trafficLayerRef = useRef(null);
     const locationMarkerRef = useRef(null);
@@ -32,7 +32,7 @@ export default function MapArea({ mapRef, category, traffic, onTrafficUnavailabl
             .then(() => setMapsReady(true))
             .catch(error => {
                 console.error("Google Maps API를 불러오지 못했습니다.", error);
-                showToast("Google Maps API 키를 확인해주세요.");
+                showToast("toast.mapFailed");
                 onLoaded();
             });
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -48,6 +48,7 @@ export default function MapArea({ mapRef, category, traffic, onTrafficUnavailabl
 
         const map = new maps.Map(elementRef.current, createMapOptions(center, zoom, category, darkMode));
         mapRef.current = map;
+        onMap(map);
         trafficLayerRef.current = new maps.TrafficLayer();
         if (traffic) trafficLayerRef.current.setMap(map);
         if (locationMarkerRef.current) locationMarkerRef.current.setMap(map);
@@ -63,7 +64,6 @@ export default function MapArea({ mapRef, category, traffic, onTrafficUnavailabl
                 maps.event.trigger(map, "resize");
                 map.setCenter(center);
                 onLoaded();
-                showToast("toast.mapLoaded");
             });
             getCurrentPosition({ enableHighAccuracy: true, timeout: 8000, maximumAge: 300000 })
                 .then(updateArea)
@@ -139,7 +139,7 @@ export default function MapArea({ mapRef, category, traffic, onTrafficUnavailabl
 
     return (
         <section className="map-area">
-            <div id="googleMap" ref={elementRef} aria-label="Google 지도"></div>
+            <div id="googleMap" ref={elementRef} aria-label="Google Maps"></div>
 
             <div className="map-status-card">
                 <div>
@@ -150,16 +150,16 @@ export default function MapArea({ mapRef, category, traffic, onTrafficUnavailabl
             </div>
 
             <div className="map-controls">
-                <button type="button" id="zoomInButton" title="확대" onClick={withMap(map => map.setZoom((map.getZoom() || 13) + 1))}>
+                <button type="button" id="zoomInButton" title={t("map.zoomIn")} onClick={withMap(map => map.setZoom((map.getZoom() || 13) + 1))}>
                     <i className="ti ti-plus"></i>
                 </button>
-                <button type="button" id="zoomOutButton" title="축소" onClick={withMap(map => map.setZoom((map.getZoom() || 13) - 1))}>
+                <button type="button" id="zoomOutButton" title={t("map.zoomOut")} onClick={withMap(map => map.setZoom((map.getZoom() || 13) - 1))}>
                     <i className="ti ti-minus"></i>
                 </button>
-                <button type="button" title="현재 위치" onClick={goToCurrentLocation}>
+                <button type="button" title={t("route.currentLocation")} onClick={goToCurrentLocation}>
                     <i className="ti ti-current-location"></i>
                 </button>
-                <button type="button" title="지도 종류" onClick={toggleMapType}>
+                <button type="button" title={t("map.type")} onClick={toggleMapType}>
                     <i className="ti ti-layers-subtract"></i>
                 </button>
             </div>
@@ -173,8 +173,6 @@ export default function MapArea({ mapRef, category, traffic, onTrafficUnavailabl
             </div>
 
             {children}
-
-            <div className={`toast${toast.visible ? " show" : ""}`} role="status" aria-live="polite">{toast.message}</div>
         </section>
     );
 }

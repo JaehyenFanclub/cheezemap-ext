@@ -22,12 +22,13 @@ import MessageModals from "../map/components/MessageModals.jsx";
 import SettingsModal from "../map/components/SettingsModal.jsx";
 import PlacePanel from "../map/components/PlacePanel.jsx";
 import RecommendPanel from "../map/components/RecommendPanel.jsx";
+import SearchResults from "../map/components/SearchResults.jsx";
 import ShareSheet, { SHARE_QUERY_KEY } from "../map/components/ShareSheet.jsx";
 import RoutePanel from "../map/components/RoutePanel.jsx";
 import usePlacePanel from "../map/usePlacePanel.js";
 import useRoutePlanner from "../map/useRoutePlanner.js";
 import useWheelchairLayer from "../map/useWheelchairLayer.js";
-import { findNearbyStation, isTransitIconClick, searchBestPlace, stationDisplayName, toLatLng } from "../map/googlePlaces.js";
+import { findNearbyStation, isTransitIconClick, searchRankedPlaces, stationBase, stationDisplayName } from "../map/googlePlaces.js";
 
 const NO_SHARE_PLACE = { ko: "공유할 장소 정보가 없습니다.", ja: "共有する場所情報がありません。", en: "There is no place to share." };
 
@@ -50,12 +51,13 @@ function LoadingScreen({ hidden }) {
 function MapApp() {
     const mapRef = useRef(null);
     const sidebarRef = useRef(null);
-    const { language, loaded, setLoaded, showToast, openModal } = useApp();
+    const { language, loaded, setLoaded, toast, showToast, openModal } = useApp();
     const { requireLogin } = useAuth();
-    const placeMarkerRef = useRef(null);
+    const [map, setMap] = useState(null); // 지금 지도 (카테고리/다크 모드가 바뀌면 새로 만들어진다)
+    const [results, setResults] = useState(null); // 검색 결과 목록
     const [mapReady, setMapReady] = useState(false);
     const [shareInfo, setShareInfo] = useState(null);
-    const route = useRoutePlanner(mapRef);
+    const route = useRoutePlanner(mapRef, map);
     const { place, open: placeOpen, openGooglePlace, openBackendPlace, closePlace, togglePlace } = usePlacePanel(mapRef, route.close);
     const [loadingGone, setLoadingGone] = useState(false);
     const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -83,7 +85,7 @@ function MapApp() {
         if (!sidebarOpen) return;
         const close = event => {
             if (window.innerWidth > 850) return;
-            if (sidebarRef.current?.contains(event.target) || event.target.closest(".menu-button")) return;
+            if (sidebarRef.current?.contains(event.target) || event.target.closest(".menu-button, .weather-button")) return;
             setSidebarOpen(false);
         };
         document.addEventListener("click", close);
@@ -92,33 +94,31 @@ function MapApp() {
 
     const goHome = () => {
         route.close();
+        setResults(null);
         setPanel("home");
         setCategory("all");
         mapRef.current?.panTo(SHINJUKU);
         mapRef.current?.setZoom(13);
     };
 
-    const clearPlaceMarker = () => {
-        placeMarkerRef.current?.setMap(null);
-        placeMarkerRef.current = null;
-    };
+    // 연 장소의 위치에 핀을 찍고, 패널을 닫으면 지운다. 길찾기 중에는 출발/도착 핀이 따로 있다.
+    const pin = placeOpen && !route.view ? place?.position : null;
+    useEffect(() => {
+        if (!map || !pin) return;
+        const marker = new window.google.maps.Marker({ map, position: pin, zIndex: 1000 });
+        return () => marker.setMap(null);
+    }, [map, pin]);
 
-    // 마이페이지에서 고른 장소: 상세 패널을 열고 위치에 마커를 하나 찍는다 (지도를 누르면 지운다).
+    // 마이페이지와 그룹에서 고른 장소
     const showMyPagePlace = row => {
-        const map = mapRef.current;
-        const position = toLatLng({ lat: row?.placeLatitude, lng: row?.placeLongitude });
-        if (!map || !window.google?.maps) return;
+        if (!mapRef.current) return;
         openBackendPlace(row.placeId).catch(error => console.error("장소 열기 실패:", error));
-        if (!position) return;
-        clearPlaceMarker();
-        placeMarkerRef.current = new window.google.maps.Marker({ map, position, title: row.placeName || "" });
     };
 
     // 지도 클릭: Google 장소를 누르면 상세를 열고, placeId 없는 JR/전철 아이콘은 근처 역을 찾아 연다. 빈 곳이면 패널을 닫는다.
     const handleMapClick = async event => {
         // 길찾기 중이면 지도 클릭으로 출발지/도착지를 고른다.
         if (await route.handleMapClick(event)) return;
-        clearPlaceMarker();
         if (event.placeId) {
             await openGooglePlace(event.placeId, {
                 position: event.latLng?.toJSON(),
@@ -139,19 +139,40 @@ function MapApp() {
         });
     };
 
+    const openResult = item => openGooglePlace(item.id, {
+        position: item.position, name: item.name, displayNameOverride: item.name, photoSearchNames: [item.name], focusMap: true, focusZoom: 16
+    });
+
+    // 이름이 딱 맞는 곳이 있으면 바로 열고, 아니면 목록과 핀으로 보여 준다.
     const search = async query => {
         const center = mapRef.current?.getCenter()?.toJSON() || null;
         try {
-            const best = await searchBestPlace(query, center, language);
-            if (!best) return false;
-            await openGooglePlace(best.id, {
-                position: best.position, name: best.name, displayNameOverride: best.name, photoSearchNames: [best.name], focusMap: true, focusZoom: 16
-            });
+            const found = await searchRankedPlaces(query, center, language);
+            if (!found.length) return false;
+            // "신주쿠역"과 "신주쿠"처럼 역 표기만 다른 이름도 같은 곳으로 본다
+            const exact = found.length === 1 ? found[0] : found.find(item => stationBase(item.name) === stationBase(query));
+            if (exact) {
+                setResults(null);
+                await openResult(exact);
+                return true;
+            }
+            route.close();
+            closePlace();
+            setSchedule(null);
+            setResults(found.slice(0, 10));
             return true;
         } catch (error) {
             console.warn("Google Places 검색 실패:", error);
             return false;
         }
+    };
+
+    // 일정이 장소 패널에 가려지지 않게 장소와 길찾기를 닫고 보여 준다.
+    const showSchedule = next => {
+        route.close();
+        closePlace();
+        setResults(null);
+        setSchedule(next);
     };
 
     const openRecommendation = item => {
@@ -199,7 +220,7 @@ function MapApp() {
         <>
             {!loadingGone && <LoadingScreen hidden={loaded} />}
             <div className="app">
-                <Header onToggleSidebar={() => setSidebarOpen(open => !open)} onHome={goHome} onSearch={search} />
+                <Header menuOpen={sidebarOpen} onToggleSidebar={() => setSidebarOpen(open => !open)} onHome={goHome} onSearch={search} />
                 <main className="main">
                     <Sidebar
                         ref={sidebarRef}
@@ -227,6 +248,7 @@ function MapApp() {
                         category={category}
                         traffic={traffic}
                         onTrafficUnavailable={() => setTraffic(false)}
+                        onMap={setMap}
                         onLoaded={() => {
                             setLoaded(true);
                             setMapReady(Boolean(mapRef.current));
@@ -235,21 +257,24 @@ function MapApp() {
                         onMapIdle={onMapIdle}
                     >
                         <PlacePanel place={place} open={placeOpen} onToggle={togglePlace} onShare={sharePlace} onGroupSave={() => openModal("groupSave")} mapRef={mapRef}
-                            routeFocus={route.view === "focus"} onRoute={() => route.startFromPlace(place)}>
+                            routeFocus={route.view === "focus"} onRoute={() => route.routeToPlace(place)}>
                             <RoutePanel route={route} onExit={closePlace} />
                         </PlacePanel>
-                        {schedule && <SchedulePanel key={schedule.scheduleId} schedule={schedule} mapRef={mapRef} route={route} onClose={() => setSchedule(null)} />}
-                        {!schedule && <RecommendPanel mapReady={mapReady} category={category} onOpenPlace={openRecommendation} />}
+                        {schedule && <SchedulePanel key={schedule.scheduleId} schedule={schedule} mapRef={mapRef} map={map} route={route} onClose={() => setSchedule(null)} />}
+                        {!schedule && results && <SearchResults results={results} map={map} onOpen={openResult} onClose={() => setResults(null)} />}
+                        {!schedule && !results && <RecommendPanel mapRef={mapRef} mapReady={mapReady} category={category} onOpenPlace={openRecommendation} />}
                     </MapArea>
                 </main>
             </div>
             <LoginModal />
-            <MyPageModal onShowPlace={showMyPagePlace} onShowSchedule={setSchedule} onDeleteSchedule={id => setSchedule(s => (s?.scheduleId === id ? null : s))} />
+            <MyPageModal onShowPlace={showMyPagePlace} onShowSchedule={showSchedule} onDeleteSchedule={id => setSchedule(s => (s?.scheduleId === id ? null : s))} />
             <SettingsModal />
             <GroupModals place={place} mapRef={mapRef} onShowPlace={showMyPagePlace} />
-            <ScheduleModal onResult={setSchedule} />
+            <ScheduleModal onResult={showSchedule} />
             <MessageModals />
             <ShareSheet info={shareInfo} onClose={closeShare} />
+            {/* 창(모달)보다 뒤에 두어야 안내 문구가 흐려지지 않는다 */}
+            <div className={`toast${toast.visible ? " show" : ""}`} role="status" aria-live="polite">{toast.message}</div>
         </>
     );
 }

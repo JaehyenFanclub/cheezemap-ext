@@ -11,7 +11,7 @@ const messages = {
         name: "이름", nickname: "닉네임", email: "이메일", password: "비밀번호",
         passwordConfirm: "비밀번호 확인", phone: "전화번호", birth: "생년월일", gender: "성별",
         male: "남성", female: "여성", required: "필수",
-        termsAgreement: "이용약관과 개인정보 처리방침에 동의합니다.",
+        termsAgreement: "이용약관과 개인정보 처리방침에 동의합니다.", termsView: "내용 보기",
         signupButton: "회원가입", alreadyAccount: "이미 계정이 있나요?", login: "로그인",
         backHome: "치즈맵으로 돌아가기", namePlaceholder: "이름을 입력하세요",
         nicknamePlaceholder: "닉네임을 입력하세요", passwordPlaceholder: "8자 이상 입력하세요",
@@ -42,7 +42,7 @@ const messages = {
         name: "名前", nickname: "ニックネーム", email: "メールアドレス", password: "パスワード",
         passwordConfirm: "パスワード確認", phone: "電話番号", birth: "生年月日", gender: "性別",
         male: "男性", female: "女性", required: "必須",
-        termsAgreement: "利用規約とプライバシーポリシーに同意します。",
+        termsAgreement: "利用規約とプライバシーポリシーに同意します。", termsView: "内容を見る",
         signupButton: "会員登録", alreadyAccount: "すでにアカウントをお持ちですか？", login: "ログイン",
         backHome: "CHEESE MAPに戻る", namePlaceholder: "名前を入力してください",
         nicknamePlaceholder: "ニックネームを入力してください", passwordPlaceholder: "8文字以上入力してください",
@@ -72,7 +72,7 @@ const messages = {
         name: "Name", nickname: "Nickname", email: "Email", password: "Password",
         passwordConfirm: "Confirm password", phone: "Phone", birth: "Date of birth", gender: "Gender",
         male: "Male", female: "Female", required: "Required",
-        termsAgreement: "I agree to the Terms of Use and Privacy Policy.",
+        termsAgreement: "I agree to the Terms of Use and Privacy Policy.", termsView: "Read",
         signupButton: "Create account", alreadyAccount: "Already have an account?", login: "Log in",
         backHome: "Back to CHEESE MAP", namePlaceholder: "Enter your name",
         nicknamePlaceholder: "Enter your nickname", passwordPlaceholder: "Enter at least 8 characters",
@@ -185,6 +185,9 @@ export default function Signup() {
             ...prev,
             [name]: type === "checkbox" ? checked : name === "phone" ? formatPhone(value) : value
         }));
+        // 고친 칸의 오류는 바로 지운다 (비밀번호를 바꾸면 "일치하지 않습니다"도 다시 확인한다)
+        setErrors(prev => ({ ...prev, [name]: "", ...(name === "password" && { passwordConfirm: "" }) }));
+        setMessage({ text: "", type: "" });
     };
 
     const changeLanguage = next => {
@@ -392,7 +395,10 @@ export default function Signup() {
                         <label className="agree-row">
                             <input type="checkbox" id="agreeTerms" name="agreeTerms" checked={form.agreeTerms} onChange={update} required />
                             <span className="custom-check"><i className="ti ti-check"></i></span>
-                            <span><b>{t("required")}</b> <span>{t("termsAgreement")}</span></span>
+                            <span>
+                                <b>{t("required")}</b> <span>{t("termsAgreement")}</span>{" "}
+                                <a href={`/terms.html#${language}`} target="_blank" rel="noreferrer">{t("termsView")}</a>
+                            </span>
                         </label>
                         <small className="field-error terms-error">{errors.agreeTerms || ""}</small>
 

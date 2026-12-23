@@ -77,6 +77,7 @@ export default function SearchBox({ onSearch }) {
                 type="search"
                 placeholder={t("search.placeholder")}
                 autoComplete="off"
+                spellCheck={false}
                 value={query}
                 onChange={event => setQuery(event.target.value)}
                 onFocus={openRecent}

@@ -18,6 +18,7 @@ import org.example.user.entity.User;
 import org.example.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 @Service
 @RequiredArgsConstructor
@@ -43,12 +44,19 @@ public class PlaceGroupService {
         }
         Place place = placeRepository.findById(request.placeId())
                 .orElseThrow(() -> new IllegalArgumentException("해당 장소가 존재하지 않습니다."));
-        if(placeGroupRepository.findByGroupIdAndPlaceId(request.groupId(), request.placeId()) != null){
-            throw new IllegalArgumentException("그룹에 이미 장소가 추가되어 있습니다.");
+        PlaceGroup existing = placeGroupRepository.findByGroupIdAndPlaceId(request.groupId(), request.placeId());
+        String memo = StringUtils.hasText(request.memo()) ? request.memo() : null;
+        if(existing != null){
+            if(memo == null){
+                throw new IllegalArgumentException("그룹에 이미 장소가 추가되어 있습니다.");
+            }
+            existing.updateMemo(memo);
+            return new MsgResponse(place.getPlaceName()+"의 메모를 저장했습니다!", "201");
         }
         PlaceGroup placeGroup = PlaceGroup.builder()
                 .place(place)
                 .group(group)
+                .memo(memo)
                 .build();
         String message = group.getGroupName()+"에 "+ place.getPlaceName()+"가 추가되었습니다!";
         placeGroupRepository.save(placeGroup);

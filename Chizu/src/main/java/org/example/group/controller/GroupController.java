@@ -81,7 +81,7 @@ public class GroupController {
 
     @Operation(
             summary = "그룹에서 장소 추가",
-            description = "토큰을 받아서 유저를 확인 후 본인 소유그룹에 장소를 추가합니다."
+            description = "토큰을 받아서 유저를 확인 후 본인 소유그룹에 장소를 추가합니다. 이미 있는 장소면 메모만 바꿉니다."
     )
     @PostMapping("/{groupId}/addPlace")
     @ResponseStatus(HttpStatus.CREATED)
@@ -108,7 +108,7 @@ public class GroupController {
 
     @Operation(
             summary = "그룹 수정",
-            description = "토큰을 받아서 유저를 확인 후 그룹의 이름, 내용, 생성일(수정시 현재 시각)을 수정합니다."
+            description = "토큰을 받아서 유저를 확인 후 그룹의 이름, 메모, 날짜를 수정합니다."
     )
     @PutMapping("/{groupId}/update")
     @ResponseStatus(HttpStatus.OK)

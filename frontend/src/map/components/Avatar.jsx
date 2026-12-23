@@ -20,7 +20,7 @@ export default function Avatar({ photoUrl, className, imageClassName }) {
     return (
         <span className={`${className}${showPhoto ? " has-photo" : ""}`}>
             {showPhoto
-                ? <img src={src} alt="프로필 사진" className={imageClassName} onError={() => setFailedSrc(src)} />
+                ? <img src={src} alt="" className={imageClassName} onError={() => setFailedSrc(src)} />
                 : <i className="ti ti-user"></i>}
         </span>
     );

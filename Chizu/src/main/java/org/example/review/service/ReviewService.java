@@ -113,6 +113,10 @@ public class ReviewService {
     public void createReview(long placeId, String token, CreateReviewRequest request) {
         User user = findUserByToken(token);
         Place place = findPlaceById(placeId);
+        // shortcut: 동시에 두 번 보내면 둘 다 통과할 수 있다. 문제가 되면 기존 중복을 정리하고 (user_id, place_id) 유니크 제약을 건다
+        if (reviewRepository.existsByPlace_PlaceIdAndUser_Id(placeId, user.getId())) {
+            throw new IllegalArgumentException("이미 이 장소에 리뷰를 작성했습니다. 기존 리뷰를 수정해주세요.");
+        }
 
         Review review = Review.builder()
                 .contents(request.getContent())

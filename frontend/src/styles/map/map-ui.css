@@ -2,7 +2,6 @@
    지도 위 공통 UI
 ===================================================== */
 
-.top-filter-bar,
 .map-status-card,
 .map-controls,
 .legend-card,
@@ -12,6 +11,7 @@
 .toast {
     position: absolute;
     z-index: 10;
+    word-break: keep-all;
 }
 
 
@@ -91,8 +91,6 @@
 
     backdrop-filter: blur(10px);
 
-    /* MR.EUM 수정: 마우스 오버 시 부드럽게 투명해지도록 설정 */
-    transition: opacity 0.2s ease;
 }
 
 /* MR.EUM 추가: 마우스를 올리면 카드가 살짝 반투명해짐 */
@@ -327,25 +325,17 @@
 }
 
 #hideRecommendButton {
-    display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 34px;
-    height: 34px;
     flex-shrink: 0;
 
-    padding: 0;
 
-    border: none;
-    border-radius: 11px;
 
     background-color: #f2ead8;
-    color: #584a37;
 
     font-size: 19px;
 
-    cursor: pointer;
 }
 
 #hideRecommendButton:hover {
@@ -412,38 +402,21 @@
     box-shadow: 0 8px 15px rgba(72, 51, 19, 0.09);
 }
 
-.mini-place.hidden {
-    display: none;
-}
 
 
 /* 추천 장소 이미지 */
 
 .mini-image {
-    display: flex;
     align-items: center;
     justify-content: center;
 
-    width: 48px;
-    height: 48px;
     flex-shrink: 0;
 
-    border-radius: 14px;
 
-    font-size: 23px;
 }
 
-.ramen-bg {
-    background-color: #ffe2a9;
-}
 
-.cafe-bg {
-    background-color: #ead2bd;
-}
 
-.park-bg {
-    background-color: #cfe6c7;
-}
 
 
 /* 추천 장소 글자 */
@@ -452,21 +425,12 @@
     min-width: 0;
 }
 
-.mini-place strong,
-.mini-place span,
-.mini-place small {
-    display: block;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-}
 
 .mini-place strong {
     margin-bottom: 4px;
 
     color: #43382b;
 
-    font-size: 13px;
 }
 
 .mini-place span {
@@ -474,28 +438,20 @@
 
     color: #887b68;
 
-    font-size: 11px;
 }
 
 .mini-place small {
     color: #c47831;
-    font-size: 10px;
 }
 
 
 /* 추천 패널 접힌 상태 */
 
-.recommend-panel.collapsed {
-    width: 230px;
-}
 
 .recommend-panel.collapsed .recommend-header {
     margin-bottom: 0;
 }
 
-.recommend-panel.collapsed .place-list {
-    display: none;
-}
 
 
 /* =====================================================
@@ -503,35 +459,16 @@
 ===================================================== */
 
 .toast {
-    left: 50%;
-    bottom: 24px;
 
-    visibility: hidden;
-    opacity: 0;
 
-    padding: 12px 18px;
 
-    border-radius: 14px;
 
     background-color: rgba(55, 46, 34, 0.92);
-    color: #ffffff;
 
-    font-size: 13px;
 
-    transform: translateX(-50%) translateY(10px);
 
-    transition:
-        opacity 0.2s ease,
-        transform 0.2s ease,
-        visibility 0.2s ease;
 }
 
-.toast.show {
-    visibility: visible;
-    opacity: 1;
-
-    transform: translateX(-50%) translateY(0);
-}
 
 
 /* =====================================================
@@ -539,19 +476,7 @@
 ===================================================== */
 
 @media (max-width: 850px) {
-    .top-filter-bar {
-        top: 12px;
-        left: 12px;
-        right: 12px;
 
-        flex-wrap: nowrap;
-
-        overflow-x: auto;
-    }
-
-    .filter-chip {
-        flex-shrink: 0;
-    }
 
     .map-status-card {
         top: 68px;
@@ -575,13 +500,11 @@
         bottom: 12px;
         left: 12px;
 
-        width: auto;
         max-width: none;
     }
 
     .recommend-panel.collapsed {
         right: auto;
-        width: 225px;
     }
 
     .map-controls {
@@ -614,17 +537,8 @@
     font-size: 23px;
 }
 
-.ramen-bg {
-    background: #ffe0a8;
-}
 
-.cafe-bg {
-    background: #efc591;
-}
 
-.park-bg {
-    background: #b8dbad;
-}
 
 .mini-place strong,
 .mini-place span,
@@ -652,10 +566,6 @@
 }
 
 .toast {
-    position: absolute;
-    z-index: 120;
-    left: 50%;
-    bottom: 35px;
     padding: 11px 17px;
     border-radius: 12px;
     color: white;
@@ -663,16 +573,9 @@
     box-shadow: var(--small-shadow);
     font-size: 12px;
     font-weight: 700;
-    opacity: 0;
     pointer-events: none;
-    transform: translate(-50%, 20px);
-    transition: 0.25s;
 }
 
-.toast.show {
-    opacity: 1;
-    transform: translate(-50%, 0);
-}
 
 .modal-backdrop {
     position: fixed;
@@ -681,7 +584,6 @@
     display: none;
     align-items: center;
     justify-content: center;
-    padding: 20px;
     background: rgba(40, 31, 22, 0.52);
     backdrop-filter: blur(6px);
 }
@@ -699,11 +601,6 @@
     box-shadow: var(--shadow);
 }
 
-.modal-close {
-    position: absolute;
-    right: 14px;
-    top: 10px;
-}
 
 .modal-logo {
     font-size: 42px;
@@ -729,9 +626,6 @@
     font-weight: 700;
 }
 
-.map-area.satellite {
-    filter: none;
-}
 
 
 @media (max-width: 980px) {
@@ -813,11 +707,7 @@
         max-width: none;
     }
 
-    .search-area button {
-        display: none;
-    }
-
-    .login-button {
+    .search-area > button {
         display: none;
     }
 
@@ -859,10 +749,6 @@
         display: none;
     }
 
-    .logo-mark {
-        width: 39px;
-        height: 35px;
-    }
 
     .icon-button {
         width: 40px;
@@ -878,17 +764,7 @@
         font-size: 12px;
     }
 
-    .top-filter-bar {
-        left: 13px;
-        right: 13px;
-        top: 13px;
-    }
 
-    .filter-chip {
-        height: 37px;
-        padding: 0 13px;
-        font-size: 11px;
-    }
 
     .map-status-card {
         left: 13px;
@@ -928,9 +804,6 @@
         bottom: 225px;
     }
 
-    .district-label {
-        font-size: 22px;
-    }
 }
 
 
@@ -943,11 +816,6 @@
     object-fit: contain;
 }
 
-/* 기존 도형 로고 숨김 */
-.logo-mark,
-.cheese-hole {
-    display: none;
-}
 
 /* 주요 메뉴 영역 */
 .menu-section {
@@ -959,10 +827,6 @@
     box-shadow: none;
 }
 
-/* MENU / 치즈 맵 둘러보기 제목 숨김 */
-.menu-heading {
-    display: none;
-}
 
 .side-menu {
     display: flex;
@@ -1071,10 +935,6 @@
     display: none;
 }
 
-/* 오른쪽 화살표 숨김 */
-.side-arrow {
-    display: none;
-}
 
 /* 기존 아이콘 배경색 제거 */
 .side-item:not(.active) .explore-icon,
@@ -1396,8 +1256,7 @@ body.dark .side-item.active {
     margin-bottom: 4px;
 }
 
-.mini-place-category,
-.mini-place-fit {
+.mini-place-category {
     display: inline-flex !important;
     align-items: center;
     gap: 3px;
@@ -1414,17 +1273,11 @@ body.dark .side-item.active {
     font-weight: 900;
 
     line-height: 1;
-}
-
-.mini-place-category {
     color: #775e38 !important;
     background: #f4eee1;
 }
 
-.mini-place-fit {
-    color: #805714 !important;
-    background: #ffe99a;
-}
+
 
 .recommend-panel .mini-place strong {
     display: block;
@@ -1574,10 +1427,6 @@ body.dark .mini-place-category {
     background: #3c3831;
 }
 
-body.dark .mini-place-fit {
-    color: #f4d775 !important;
-    background: #4b3f1b;
-}
 
 body.dark #recommendRefreshButton,
 body.dark #hideRecommendButton {
@@ -1592,9 +1441,6 @@ body.dark .side-copy strong {
     color: inherit;
 }
 
-body.dark .side-item:not(.active) .side-icon {
-    color: var(--gray-600) !important;
-}
 
 
 /* 모바일 */
@@ -1614,7 +1460,7 @@ body.dark .side-item:not(.active) .side-icon {
 
 
 /* 추천 패널 가시성 보정 */
-.recommend-panel { min-height: 108px; }
+.recommend-panel:not(.collapsed) { min-height: 108px; }
 .recommend-panel:not(.collapsed) { height: auto !important; max-height: min(470px, calc(100vh - 110px)); }
 .recommend-panel:not(.collapsed) .recommend-context { display: block !important; }
 .recommend-panel:not(.collapsed) .recommend-mode { display: inline-flex; }
@@ -1658,14 +1504,17 @@ body.dark .sidebar .side-menu .side-item.active .side-icon svg {
    AI 일정 결과 패널
 ===================================================== */
 .recommend-panel.schedule-panel {
-    top: 80px;
+    top: 94px;
     bottom: auto;
     z-index: 5;
     width: 390px;
-    max-height: calc(100% - 120px) !important;
+    max-height: calc(100% - 134px) !important;
     padding: 18px;
+    display: flex;
+    flex-direction: column;
     overflow-y: auto;
 }
+.schedule-panel::before, .schedule-panel > * { flex: none; }
 
 .schedule-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .schedule-head small { color: var(--cheese-deep, #dfa818); font-size: 10px; font-weight: 900; letter-spacing: .16em; }
@@ -1689,10 +1538,10 @@ body.dark .sidebar .side-menu .side-item.active .side-icon svg {
 }
 .schedule-close:hover { border-color: #dfa818; background: #fff6d8; }
 
-.schedule-days { display: flex; gap: 6px; margin: 14px 0 4px; padding: 4px; border-radius: 13px; background: #f4eddf; overflow-x: auto; }
+.schedule-days { display: flex; gap: 2px; margin: 14px 0 4px; padding: 4px; border-radius: 13px; background: #f4eddf; overflow-x: auto; }
 .schedule-days button {
     flex: 1 0 auto;
-    padding: 7px 12px;
+    padding: 7px 6px; /* 최대 7일차까지 한 줄에 */
     border: 0;
     border-radius: 10px;
     color: #7a6c57;
@@ -1703,7 +1552,21 @@ body.dark .sidebar .side-menu .side-item.active .side-icon svg {
 }
 .schedule-days button.active { color: #40372c; background: #f6c945; box-shadow: 0 2px 6px rgba(120, 90, 20, .18); }
 
-.schedule-timeline { list-style: none; margin: 12px 0 0; padding: 0; }
+/* 제목과 일차 탭은 고정하고 장소만 스크롤 */
+.schedule-panel > .schedule-timeline { flex: 0 1 auto; list-style: none; margin: 12px -12px 0 0; padding: 0 12px 0 0; overflow-y: auto; overscroll-behavior: contain; } /* 스크롤바는 카드 밖 패널 여백에 */
+.schedule-panel, .schedule-timeline { scrollbar-width: thin; scrollbar-color: #d8b85c transparent; } /* 터치 화면, Firefox */
+@media (hover: hover) {
+    .schedule-panel > .schedule-timeline { padding-right: 6px; scrollbar-gutter: stable; }
+    @supports selector(::-webkit-scrollbar) {
+        .schedule-panel, .schedule-timeline { scrollbar-width: auto; scrollbar-color: auto; } /* 값이 있으면 아래 모양이 무시된다 */
+    }
+    :is(.schedule-panel, .schedule-timeline)::-webkit-scrollbar { width: 6px; }
+    :is(.schedule-panel, .schedule-timeline)::-webkit-scrollbar-thumb { border-radius: 999px; background: #d8b85c; }
+    :is(.schedule-panel, .schedule-timeline)::-webkit-scrollbar-thumb:hover { background: #c99f35; }
+}
+@media (max-height: 500px) {
+    .schedule-panel > .schedule-timeline { flex: none; } /* 가로로 눕힌 휴대폰: 목록 자리가 거의 없어 패널째 스크롤 */
+}
 .schedule-stop {
     display: flex;
     align-items: center;
@@ -1774,3 +1637,9 @@ body.dark .schedule-stay input { color: #f3ead8; border-color: #4a4740; backgrou
 .schedule-stop small.schedule-wait { color: #9a7b2f; }
 .schedule-head p span.schedule-theme-badge { padding: 2px 8px; border-radius: 999px; background: #fff1c7; color: #9a6a00; }
 body.dark .schedule-head p span.schedule-theme-badge { background: #3a3220; color: #f2c45a; }
+
+/* 검색 결과 목록 (추천 장소 패널 모양을 그대로 쓴다) */
+.recommend-panel.search-results .place-list { grid-template-columns: minmax(0, 1fr) !important; }
+.search-results .mini-place { width: 100% !important; min-width: 0 !important; font: inherit; text-align: left; cursor: pointer; }
+.search-results .mini-place-copy > * { display: block; }
+.search-results .mini-place-stats span { display: block !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
