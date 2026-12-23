@@ -55,7 +55,6 @@
     font-size: 17px;
 }
 
-.settings-select-row,
 .settings-toggle-row,
 .settings-action-row {
     width: 100%;
@@ -71,27 +70,21 @@
     background: var(--white);
 }
 
-.settings-select-row > span,
 .settings-toggle-row > span,
-.settings-action-row > span,
-.settings-radio-row > span:last-child {
+.settings-action-row > span {
     min-width: 0;
     flex: 1;
 }
 
-.settings-select-row strong,
 .settings-toggle-row strong,
-.settings-action-row strong,
-.settings-radio-row strong {
+.settings-action-row strong {
     display: block;
     font-size: 13px;
     font-weight: 800;
 }
 
-.settings-select-row small,
 .settings-toggle-row small,
 .settings-action-row small,
-.settings-radio-row small,
 .settings-choice-copy small {
     display: block;
     margin-top: 4px;
@@ -100,24 +93,7 @@
     line-height: 1.45;
 }
 
-.settings-select-row select {
-    min-width: 120px;
-    height: 38px;
-    padding: 0 34px 0 12px;
-    border: 1px solid var(--gray-200);
-    border-radius: 11px;
-    outline: none;
-    color: var(--text);
-    background: var(--gray-50);
-    font-size: 12px;
-    font-weight: 700;
-    cursor: pointer;
-}
 
-.settings-select-row select:focus {
-    border-color: var(--yellow-dark);
-    box-shadow: 0 0 0 3px rgba(246, 201, 69, 0.18);
-}
 
 /* 추천 */
 
@@ -242,34 +218,19 @@
 
 /* 다크 모드 */
 
-body.dark .settings-select-row select,
-body.dark .settings-choice-block,
-body.dark .settings-radio-row,
-body.dark .settings-select-row,
 body.dark .settings-toggle-row,
 body.dark .settings-action-row {
     color: var(--text);
     background: var(--white);
 }
 
-body.dark .settings-select-row select {
-    border-color: var(--gray-200);
-    background: var(--gray-50);
-}
 
 @media (max-width: 560px) {
     .settings-modal {
         padding: 26px 18px 20px;
     }
 
-    .settings-select-row {
-        align-items: flex-start;
-        flex-direction: column;
-    }
 
-    .settings-select-row select {
-        width: 100%;
-    }
 }
 
 
@@ -442,10 +403,7 @@ body.dark #searchButton:hover {
 /* 장소 상세 액션 버튼 4개를 동일한 톤으로 통일
    길찾기만 흰색으로 튀는 현상 방지 */
 body.dark .place-side-panel .place-actions > button,
-body.dark .place-side-panel #placeRouteButton,
-body.dark .place-side-panel #placeSaveButton,
-body.dark .place-side-panel #placeShareButton,
-body.dark .place-side-panel #placeGroupSaveButton {
+body.dark .place-side-panel #placeRouteButton {
     border-color: #625b4e !important;
     color: #ece5d8 !important;
     background: #34312b !important;
@@ -453,18 +411,12 @@ body.dark .place-side-panel #placeGroupSaveButton {
 }
 
 body.dark .place-side-panel .place-actions > button i,
-body.dark .place-side-panel #placeRouteButton i,
-body.dark .place-side-panel #placeSaveButton i,
-body.dark .place-side-panel #placeShareButton i,
-body.dark .place-side-panel #placeGroupSaveButton i {
+body.dark .place-side-panel #placeRouteButton i {
     color: #e3b22e !important;
 }
 
 body.dark .place-side-panel .place-actions > button:hover,
-body.dark .place-side-panel #placeRouteButton:hover,
-body.dark .place-side-panel #placeSaveButton:hover,
-body.dark .place-side-panel #placeShareButton:hover,
-body.dark .place-side-panel #placeGroupSaveButton:hover {
+body.dark .place-side-panel #placeRouteButton:hover {
     border-color: #d6ad43 !important;
     color: #fff6dc !important;
     background: #403b31 !important;

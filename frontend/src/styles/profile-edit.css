@@ -28,7 +28,6 @@ body {
     padding:32px 16px
 }
 .profile-edit-card {
-    position:relative;
     width:min(620px,100%);
     padding:34px;
     border:1px solid rgba(223,168,24,.24);
@@ -57,7 +56,6 @@ body {
     display:flex;
     align-items:center;
     gap:16px;
-    padding-right:52px;
     margin-bottom:25px
 }
 .profile-edit-avatar {
@@ -69,7 +67,8 @@ body {
     border-radius:50%;
     color:var(--brown);
     background:var(--yellow);
-    font-size:29px
+    font-size:29px;
+    overflow: hidden;
 }
 .page-heading h1 {
     margin:0 0 5px;
@@ -78,7 +77,8 @@ body {
 .page-heading p {
     margin:0;
     color:var(--muted);
-    font-size:13px
+    font-size:13px;
+    word-break:keep-all
 }
 form {
     display: grid;
@@ -102,7 +102,8 @@ input {
     border-radius:11px;
     outline:none;
     color:var(--text);
-    background:var(--white)
+    background:var(--white);
+    font:inherit
 }
 input:focus {
     border-color:var(--yellow-dark);
@@ -115,7 +116,7 @@ input:focus {
     display:flex;
     align-items:center;
     gap:10px;
-    margin-top:6px;
+    margin:6px 0 14px;
     color:var(--muted);
     font-size:12px;
     font-weight:800
@@ -192,9 +193,6 @@ input:focus {
 
 
 /* 현재 저장된 프로필 사진 / 새 사진 미리보기 */
-.profile-edit-avatar {
-    overflow: hidden;
-}
 
 .profile-edit-avatar.has-photo {
     padding: 0;
@@ -210,52 +208,11 @@ input:focus {
 }
 
 
-/* 소셜 계정 프로필 수정 안내 */
-.social-account-badge {
-    width: fit-content;
-    margin-top: 7px;
-    padding: 4px 8px;
-    border: 1px solid #e4c451;
-    border-radius: 999px;
-    color: #76580a;
-    background: #fffaf0;
-    font-size: 10px;
-    font-weight: 800;
-}
 
-.social-password-guide {
-    margin-top: 18px;
-    padding: 14px 15px;
-    border: 1px solid #eadba9;
-    border-radius: 14px;
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    color: #554b3d;
-    background: #fffdf7;
-}
 
-.social-password-guide > i {
-    margin-top: 1px;
-    color: #c79210;
-    font-size: 20px;
-}
 
-.social-password-guide div {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-}
 
-.social-password-guide strong {
-    font-size: 12px;
-}
 
-.social-password-guide span {
-    color: #8a8175;
-    font-size: 11px;
-    line-height: 1.5;
-}
 
 
 /* =====================================================
@@ -598,5 +555,14 @@ input:focus {
 
     .password-confirm-field {
         grid-column: auto;
+    }
+}
+
+/* iOS는 16px보다 작은 입력칸에 포커스하면 화면을 확대한다 */
+@media (max-width: 768px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+        font-size: 16px !important;
     }
 }

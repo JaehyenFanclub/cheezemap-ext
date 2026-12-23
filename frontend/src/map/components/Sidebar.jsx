@@ -26,7 +26,7 @@ const Sidebar = forwardRef(function Sidebar(
     return (
         <aside className={`sidebar${open ? " open" : ""}`} ref={ref}>
             <div className="sidebar-section menu-section">
-                <nav className="side-menu" aria-label="주요 메뉴">
+                <nav className="side-menu" aria-label={t("menu.main")}>
                     {MENU.map(([key, icon, label]) => (
                         <button
                             key={key}

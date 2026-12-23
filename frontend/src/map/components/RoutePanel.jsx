@@ -235,7 +235,14 @@ export default function RoutePanel({ route, onExit }) {
 
     const back = () => {
         route.close();
-        document.querySelector(".place-side-panel .place-content")?.scrollTo({ top: 0, behavior: "smooth" });
+        document.querySelectorAll(".place-side-panel, .place-side-panel .place-content").forEach(el => el.scrollTo({ top: 0, behavior: "smooth" }));
+    };
+
+    const searchOnEnter = event => {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            route.search();
+        }
     };
 
     return (
@@ -246,7 +253,7 @@ export default function RoutePanel({ route, onExit }) {
                     <h2>{t("route.title")}</h2>
                 </div>
                 <div style={{ display: "flex", gap: 6 }}>
-                <button type="button" className="close-panel route-back-button" aria-label="장소 상세로 돌아가기" onClick={back}>
+                <button type="button" className="close-panel route-back-button" aria-label={t("route.back")} onClick={back}>
                     <i className="ti ti-arrow-left" aria-hidden="true"></i>
                     <span>{t("route.back")}</span>
                 </button>
@@ -258,19 +265,15 @@ export default function RoutePanel({ route, onExit }) {
 
             <label htmlFor="startPoint">
                 <span>{t("route.start")}</span>
-                <input type="text" id="startPoint" value={route.start} onChange={event => route.setStart(event.target.value)} />
+                <input type="text" id="startPoint" value={route.start} onKeyDown={searchOnEnter}
+                    placeholder={rt(language, "출발지를 입력하세요", "出発地を入力してください", "Enter a start point")}
+                    onChange={event => route.setStart(event.target.value)} />
             </label>
             <label htmlFor="endPoint">
                 <span>{t("route.end")}</span>
                 <input type="text" id="endPoint" value={route.end}
-                    placeholder={route.picking ? rt(language, "지도에서 도착 POI를 선택하세요", "地図で目的地のPOIを選択してください", "Choose a destination on the map") : t("route.endPlaceholder")}
-                    onChange={event => route.setEnd(event.target.value)}
-                    onKeyDown={event => {
-                        if (event.key === "Enter") {
-                            event.preventDefault();
-                            route.search();
-                        }
-                    }} />
+                    placeholder={t("route.endPlaceholder")}
+                    onChange={event => route.setEnd(event.target.value)} onKeyDown={searchOnEnter} />
             </label>
 
             <div className="transport-tabs">
@@ -292,7 +295,8 @@ export default function RoutePanel({ route, onExit }) {
                         <RouteCard key={index} route={item} index={index} result={result} language={language}
                             selected={active.index === index} expanded={active.index === index && active.expanded} onSelect={route.selectRoute} />
                     ))
-                    : <p className="route-empty-message">지도에서 출발지와 도착지 아이콘을 차례로 누르거나 직접 입력해주세요.</p>}
+                    : <p className="route-empty-message">{rt(language, "출발지를 입력하거나 지도에서 눌러주세요.",
+                        "出発地を入力するか、地図で選択してください。", "Enter a start point or choose it on the map.")}</p>}
             </div>
         </section>
     );

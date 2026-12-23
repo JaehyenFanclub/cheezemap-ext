@@ -435,6 +435,11 @@ a {
     outline-offset: 2px;
 }
 
+.agree-row a {
+    color: var(--yellow-deep);
+    white-space: nowrap;
+}
+
 .agree-row b {
     color: var(--yellow-deep);
 }
@@ -776,4 +781,13 @@ a {
 .sex-error {
     display: block;
     margin-top: 6px;
+}
+
+/* iOS는 16px보다 작은 입력칸에 포커스하면 화면을 확대한다 */
+@media (max-width: 768px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
 }

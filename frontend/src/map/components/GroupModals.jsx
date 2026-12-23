@@ -2,22 +2,24 @@ import { useCallback, useEffect, useState } from "react";
 import { useApp } from "../AppContext.jsx";
 import { useAuth } from "../AuthContext.jsx";
 import Modal from "./Modal.jsx";
-import { getAutoPlace, poiCategoryLabel, searchPlaces } from "../googlePlaces.js";
+import { copyText } from "./ShareSheet.jsx";
+import { categoryLabel, getAutoPlace, poiCategoryLabel, searchPlaces } from "../googlePlaces.js";
+import { groupText, useGroupText } from "../groupText.js";
 import {
-    addGroupPlace, categoryPreset, cloneGroup, deleteGroup, formatGroupDate, getPlaceMemo, groupDateNow, groupShareUrl,
-    inputToGroupDate, loadGroups, saveGroup, savePlaceMemo, sharedGroupId, syncGroupPlaces
+    addGroupPlace, categoryPreset, cloneGroup, deleteGroup, formatGroupDate, groupDateNow, groupDateToInput, groupShareUrl,
+    inputToGroupDate, loadGroups, saveGroup, sharedGroupId, syncGroupPlaces
 } from "../groups.js";
 
-// 그룹 관리(예전 groups.js). 문구는 예전 페이지처럼 한국어만 있다.
-// shortcut: 그룹 화면 문구는 한국어 고정 (예전과 같음). 일본어/영어 사용자가 생기면 translations로 옮긴다.
+// 그룹 관리(예전 groups.js). 문구는 groupText.js에 있다.
 
-const rowItem = (placeId, row) => ({
-    key: `place:${placeId}`, placeId, row,
-    name: row?.placeName || `장소 #${placeId}`, category: row?.placeCategory || "", address: row?.placeAddress || ""
+const rowItem = (placeId, row, language) => ({
+    key: `place:${placeId}`, placeId,
+    name: row?.placeName || `${groupText(language).place} #${placeId}`, category: categoryLabel(row?.placeCategory, language), address: row?.placeAddress || ""
 });
 
 // 지금 열린 장소 → 그룹 저장 화면에 쓸 정보.
 function placeView(place, language) {
+    const text = groupText(language);
     const poi = place?.poi;
     const auto = place?.autoPlace;
     const label = poiCategoryLabel(poi, language, place?.forceTransport);
@@ -27,14 +29,14 @@ function placeView(place, language) {
     const reviewCount = Number(auto?.reviewCount);
     const info = [];
     const address = poi?.formattedAddress || auto?.placeAddress || "";
-    if (address) info.push({ icon: "ti-map-pin", label: "주소", value: address, wide: true });
-    const ratingText = [rating > 0 ? `★ ${rating.toFixed(1)}` : "", reviewCount > 0 ? `리뷰 ${reviewCount.toLocaleString()}개` : ""].filter(Boolean).join(" · ");
-    if (ratingText) info.push({ icon: "ti-star", label: "평점", value: ratingText });
-    info.push({ icon: preset.icon, label: "분류", value: preset.detail });
+    if (address) info.push({ icon: "ti-map-pin", label: text.address, value: address, wide: true });
+    const ratingText = [rating > 0 ? `★ ${rating.toFixed(1)}` : "", reviewCount > 0 ? text.reviews(reviewCount.toLocaleString()) : ""].filter(Boolean).join(" · ");
+    if (ratingText) info.push({ icon: "ti-star", label: text.rating, value: ratingText });
+    info.push({ icon: preset.icon, label: text.category, value: label });
     return {
-        name: place?.name || "장소", preset, info, row: auto, googlePlaceId: place?.googlePlaceId || "",
+        name: place?.name || text.place, preset, label, info, googlePlaceId: place?.googlePlaceId || "",
         placeId: Number(auto?.placeId) > 0 ? Number(auto.placeId) : null,
-        rating: rating > 0 ? rating.toFixed(1) : "", reviews: reviewCount > 0 ? `리뷰 ${reviewCount.toLocaleString()}개` : ""
+        rating: rating > 0 ? rating.toFixed(1) : "", reviews: reviewCount > 0 ? text.reviews(reviewCount.toLocaleString()) : ""
     };
 }
 
@@ -42,13 +44,14 @@ function placeView(place, language) {
 const resolvePlaceId = async item => item.placeId || Number((await getAutoPlace(item.googlePlaceId)).placeId);
 
 function PlaceOption({ item, checked, onToggle, className = "" }) {
+    const text = useGroupText();
     return (
         <label className={`group-place-option ${className}${checked ? " selected" : ""}`}>
             <input type="checkbox" name="groupPlace" checked={checked} onChange={() => onToggle(item)} />
             <span className="group-place-check"><i className="ti ti-check"></i></span>
             <span className="group-picker-place-copy">
                 <strong>{item.name}</strong>
-                <small>{item.category || "장소"}{item.address ? ` · ${item.address}` : ""}</small>
+                <small>{item.category || text.place}{item.address ? ` · ${item.address}` : ""}</small>
             </span>
         </label>
     );
@@ -67,6 +70,8 @@ function InfoGrid({ items, itemClass, iconWrap }) {
 
 // 장소 선택: 지금 그룹 장소 / 다른 그룹에서 가져오기(팝업) / Google 검색.
 function PlacePicker({ groups, editing, selected, onToggle, results, onSearch }) {
+    const { language } = useApp();
+    const text = groupText(language);
     const [query, setQuery] = useState("");
     const [popup, setPopup] = useState(null);
     const has = item => selected.has(item.key);
@@ -80,51 +85,51 @@ function PlacePicker({ groups, editing, selected, onToggle, results, onSearch })
                 <section className="group-picker-section group-picker-current-section">
                     <div className="group-picker-section-heading">
                         <div>
-                            <strong>현재 저장된 장소</strong>
-                            <small>체크를 해제하면 저장할 때 그룹에서 삭제됩니다.</small>
+                            <strong>{text.current}</strong>
+                            <small>{text.currentHint}</small>
                         </div>
-                        <span className="group-picker-current-count">{editing.places.length}곳</span>
+                        <span className="group-picker-current-count">{text.count(editing.places.length)}</span>
                     </div>
                     <div className="group-picker-current-places">
                         {editing.places.length
                             ? editing.places.map(({ placeId, row }) => {
-                                const item = rowItem(placeId, row);
+                                const item = rowItem(placeId, row, language);
                                 return <PlaceOption key={item.key} item={item} checked={has(item)} onToggle={onToggle} className="group-picker-current-place" />;
                             })
-                            : <div className="group-picker-current-empty">현재 저장된 장소가 없습니다.</div>}
+                            : <div className="group-picker-current-empty">{text.currentEmpty}</div>}
                     </div>
                 </section>
             )}
 
             <section className="group-picker-section">
-                <div className="group-picker-section-heading"><div><strong>기존 그룹에서 가져오기</strong></div></div>
+                <div className="group-picker-section-heading"><div><strong>{text.fromGroups}</strong></div></div>
                 <div className="group-picker-existing-groups">
                     {others.length ? others.map(group => (
                         <button key={group.groupId} type="button" className="group-picker-existing-group" onClick={() => setPopup(group)}>
                             <span className="group-picker-existing-group-icon"><i className="ti ti-users-group"></i></span>
                             <span className="group-picker-existing-group-copy">
                                 <strong>{group.groupName}</strong>
-                                <small>{group.places.length}곳</small>
+                                <small>{text.count(group.places.length)}</small>
                             </span>
                             <i className="ti ti-chevron-right group-picker-chevron"></i>
                         </button>
-                    )) : <div className="group-picker-empty-groups">기존 그룹이 없습니다.</div>}
+                    )) : <div className="group-picker-empty-groups">{text.noGroups}</div>}
                 </div>
             </section>
 
             <section className="group-picker-section">
-                <div className="group-picker-section-heading"><div><strong>장소 검색</strong></div></div>
+                <div className="group-picker-section-heading"><div><strong>{text.searchTitle}</strong></div></div>
                 <div className="group-picker-search-bar">
                     <i className="ti ti-search"></i>
-                    <input type="search" placeholder="예: 신주쿠 카페, 도쿄역" autoComplete="off" value={query}
+                    <input type="search" placeholder={text.searchHint} autoComplete="off" value={query}
                         onChange={event => setQuery(event.target.value)}
                         onKeyDown={event => { if (event.key === "Enter") { event.preventDefault(); search(); } }} />
-                    <button type="button" onClick={search}>검색</button>
+                    <button type="button" onClick={search}>{text.search}</button>
                 </div>
                 <div className="group-picker-search-results">
-                    {results.status === "loading" && <div className="group-picker-search-empty"><i className="ti ti-loader-2"></i>검색 중...</div>}
+                    {results.status === "loading" && <div className="group-picker-search-empty"><i className="ti ti-loader-2"></i>{text.searching}</div>}
                     {results.status === "error" && <div className="group-picker-search-empty error">{results.message}</div>}
-                    {results.status === "done" && !results.items.length && <div className="group-picker-search-empty">검색 결과가 없습니다.</div>}
+                    {results.status === "done" && !results.items.length && <div className="group-picker-search-empty">{text.noResult}</div>}
                     {results.items.map(item => (
                         <PlaceOption key={item.key} item={item} checked={has(item)} onToggle={onToggle} className="group-picker-search-option" />
                     ))}
@@ -134,20 +139,20 @@ function PlacePicker({ groups, editing, selected, onToggle, results, onSearch })
             <div className="group-picker-place-modal-backdrop" hidden={!popup} onClick={event => event.target === event.currentTarget && setPopup(null)}>
                 {popup && (
                     <div className="group-picker-place-modal" role="dialog" aria-modal="true" aria-labelledby="groupPickerPlaceModalTitle">
-                        <button type="button" className="group-picker-place-modal-close" aria-label="닫기" onClick={() => setPopup(null)}>×</button>
+                        <button type="button" className="group-picker-place-modal-close" aria-label={text.close} onClick={() => setPopup(null)}>×</button>
                         <div className="group-picker-place-modal-heading">
                             <span className="group-eyebrow">GROUP PLACES</span>
-                            <h3 id="groupPickerPlaceModalTitle">{popup.groupName} · 저장된 장소</h3>
-                            <p>{popup.places.length}곳</p>
+                            <h3 id="groupPickerPlaceModalTitle">{text.placesOf(popup.groupName)}</h3>
+                            <p>{text.count(popup.places.length)}</p>
                         </div>
                         <div className="group-picker-place-modal-list">
                             {popup.places.length ? popup.places.map(({ placeId, row }) => {
-                                const item = rowItem(placeId, row);
+                                const item = rowItem(placeId, row, language);
                                 return <PlaceOption key={item.key} item={item} checked={has(item)} onToggle={onToggle} className="group-picker-existing-place" />;
-                            }) : <div className="group-picker-empty-groups">저장된 장소가 없습니다.</div>}
+                            }) : <div className="group-picker-empty-groups">{text.noPlaces}</div>}
                         </div>
                         <div className="group-picker-place-modal-actions">
-                            <button type="button" className="primary-button" id="groupPickerPlaceModalDone" onClick={() => setPopup(null)}>선택 완료</button>
+                            <button type="button" className="primary-button" id="groupPickerPlaceModalDone" onClick={() => setPopup(null)}>{text.pickDone}</button>
                         </div>
                     </div>
                 )}
@@ -161,10 +166,12 @@ const NO_RESULTS = { status: "idle", items: [], message: "" };
 // 그룹 만들기/수정. locked: 장소 상세 → 그룹 저장 → 새 그룹 만들기로 들어오면 그 장소 하나로 고정.
 function GroupFormModal({ groups, editor, onSaved, mapRef }) {
     const { language, showToast, modal, closeModal } = useApp();
+    const text = groupText(language);
     const open = modal === "groupForm";
     const editing = editor?.group || null;
     const locked = editor?.locked || null;
     const [name, setName] = useState("");
+    const [date, setDate] = useState("");
     const [memo, setMemo] = useState("");
     const [selected, setSelected] = useState(new Map());
     const [results, setResults] = useState(NO_RESULTS);
@@ -173,11 +180,12 @@ function GroupFormModal({ groups, editor, onSaved, mapRef }) {
     useEffect(() => {
         if (!open) return;
         setName(editing?.groupName || "");
+        setDate(groupDateToInput(editing?.groupDate || groupDateNow()));
         setMemo(editing?.groupMemo || "");
         setResults(NO_RESULTS);
-        const initial = editing ? editing.places.map(({ placeId, row }) => rowItem(placeId, row)) : [];
+        const initial = editing ? editing.places.map(({ placeId, row }) => rowItem(placeId, row, language)) : [];
         setSelected(new Map(initial.map(item => [item.key, item])));
-    }, [open, editing]);
+    }, [open, editing, language]);
 
     const toggle = useCallback(item => setSelected(prev => {
         const next = new Map(prev);
@@ -195,28 +203,29 @@ function GroupFormModal({ groups, editor, onSaved, mapRef }) {
             setResults({
                 status: "done", message: "",
                 items: found.filter(p => p.id).map(p => ({
-                    key: `google:${p.id}`, googlePlaceId: p.id, name: p.displayName || "장소",
+                    key: `google:${p.id}`, googlePlaceId: p.id, name: p.displayName || text.place,
                     category: p.primaryTypeDisplayName || "", address: p.formattedAddress || ""
                 }))
             });
         } catch (error) {
             console.warn("그룹 장소 검색 실패:", error);
-            setResults({ status: "error", items: [], message: "장소를 검색하지 못했습니다." });
+            setResults({ status: "error", items: [], message: text.searchFailed });
         }
     };
 
     const submit = async event => {
         event.preventDefault();
         const groupName = name.trim();
-        if (!groupName) return showToast("그룹 이름을 입력해 주세요.");
+        if (!groupName) return showToast(text.nameRequired);
         setBusy(true);
+        let done = editing ? text.edited : text.created;
         try {
             // 그룹을 먼저 저장한다. 장소 연결이 실패해도 그룹은 남는다 (예전과 같음).
             const created = await saveGroup(editing?.groupId, {
-                groupName, groupMemo: memo.trim(), groupDate: editing?.groupDate || groupDateNow()
+                groupName, groupMemo: memo.trim(), groupDate: inputToGroupDate(date)
             });
             const groupId = editing?.groupId || Number(created?.groupId);
-            if (!groupId) throw new Error("그룹은 요청됐지만 groupId를 받지 못했습니다.");
+            if (!groupId) throw new Error(text.noGroupId);
             try {
                 const picked = locked ? [locked] : [...selected.values()];
                 const ids = await Promise.all(picked.map(resolvePlaceId));
@@ -224,46 +233,50 @@ function GroupFormModal({ groups, editor, onSaved, mapRef }) {
                 const loaded = new Set(editing?.places.map(p => p.placeId) || []);
                 const unresolved = (editing?.placeIds || []).filter(id => !loaded.has(id));
                 await syncGroupPlaces(groupId, editing?.placeIds || [], [...new Set([...ids, ...unresolved])]);
-                if (locked) savePlaceMemo(groupId, locked.row, ids[0], locked.memo);
+                if (locked?.memo.trim()) await addGroupPlace(groupId, ids[0], locked.memo.trim());
             } catch (placeError) {
                 console.error("그룹 장소 연결 실패:", placeError);
-                showToast(editing ? "그룹은 수정됐지만 일부 장소 저장에 실패했습니다." : "그룹은 생성됐지만 일부 장소 저장에 실패했습니다.");
+                done = editing ? text.editedPartly : text.createdPartly;
             }
             await onSaved(groupId);
-            showToast(editing ? "그룹을 수정했습니다." : "새 그룹을 만들었습니다.");
+            showToast(done);
         } catch (error) {
             console.error("그룹 저장 실패:", error);
-            showToast(error?.message || "그룹 저장에 실패했습니다.");
+            showToast(error?.message || text.saveFailed);
         } finally {
             setBusy(false);
         }
     };
 
     return (
-        <Modal name="groupForm" className={`group-form-modal${results.items.length ? " has-search-results" : ""}`} labelledBy="groupFormTitle">
+        <Modal draft name="groupForm" className={`group-form-modal${results.items.length ? " has-search-results" : ""}`} labelledBy="groupFormTitle">
             <div className="group-form-heading">
                 <span className="group-eyebrow">GROUP EDITOR</span>
-                <h2 id="groupFormTitle">{editing ? "그룹 수정" : "새 그룹 만들기"}</h2>
-                <p>날짜와 장소를 묶어 나만의 여행 그룹을 만들어 보세요.</p>
+                <h2 id="groupFormTitle">{editing ? text.editTitle : text.createTitle}</h2>
+                <p>{text.formHint}</p>
             </div>
             <form id="groupForm" onSubmit={submit}>
                 <label>
-                    그룹 이름 <em>*</em>
-                    <input type="text" id="groupName" maxLength={30} placeholder="예: 도쿄 여행 1일차" required value={name} onChange={event => setName(event.target.value)} />
+                    {text.name} <em>*</em>
+                    <input type="text" id="groupName" maxLength={30} placeholder={text.nameHint} required value={name} onChange={event => setName(event.target.value)} />
                 </label>
                 <label>
-                    그룹 메모
-                    <textarea id="groupMemo" rows={3} maxLength={120} placeholder="일정이나 만날 장소를 적어보세요." value={memo} onChange={event => setMemo(event.target.value)}></textarea>
+                    {text.date} <em>*</em>
+                    <input type="datetime-local" required value={date} onChange={event => setDate(event.target.value)} />
+                </label>
+                <label>
+                    {text.memo}
+                    <textarea id="groupMemo" rows={3} maxLength={120} placeholder={text.memoHint} value={memo} onChange={event => setMemo(event.target.value)}></textarea>
                 </label>
                 <fieldset className="group-place-fieldset">
-                    <legend>장소 선택</legend>
+                    <legend>{text.pickPlaces}</legend>
                     <div className={`group-place-options${locked ? " group-place-options--single" : ""}`}>
                         {open && (locked ? (
                             <div className="group-create-selected-place">
                                 <div className="group-create-place-hero">
                                     <span className={`group-create-place-icon category-${locked.preset.key}`}><i className={`ti ${locked.preset.icon}`}></i></span>
                                     <div className="group-create-place-copy">
-                                        <span className="group-create-place-category">{locked.preset.detail || locked.preset.label}</span>
+                                        <span className="group-create-place-category">{locked.label}</span>
                                         <strong>{locked.name}</strong>
                                     </div>
                                 </div>
@@ -277,8 +290,8 @@ function GroupFormModal({ groups, editor, onSaved, mapRef }) {
                     </div>
                 </fieldset>
                 <div className="group-form-actions">
-                    <button type="button" className="secondary-button" onClick={closeModal}>취소</button>
-                    <button type="submit" className="primary-button" disabled={busy}>저장</button>
+                    <button type="button" className="secondary-button" onClick={closeModal}>{text.cancel}</button>
+                    <button type="submit" className="primary-button" disabled={busy}>{text.save}</button>
                 </div>
             </form>
         </Modal>
@@ -287,7 +300,8 @@ function GroupFormModal({ groups, editor, onSaved, mapRef }) {
 
 // 장소 상세 → 그룹 저장: 1단계 장소 확인 + 메모, 2단계 그룹 선택.
 function GroupSaveModal({ target, groups, reloadGroups, onCreateGroup, onSaved }) {
-    const { showToast, modal, closeModal } = useApp();
+    const { language, showToast, modal, closeModal } = useApp();
+    const text = groupText(language);
     const open = modal === "groupSave";
     const [step, setStep] = useState("place");
     const [memo, setMemo] = useState("");
@@ -314,19 +328,19 @@ function GroupSaveModal({ target, groups, reloadGroups, onCreateGroup, onSaved }
     };
 
     const confirm = async () => {
-        if (!groupId || !target) return showToast("저장할 그룹을 선택해 주세요.");
+        if (!groupId || !target) return showToast(text.pickGroup);
         setBusy(true);
         try {
             const placeId = await resolvePlaceId(target);
-            if (!(placeId > 0)) throw new Error("장소를 서버에 연결하지 못했습니다. 다시 시도해 주세요.");
+            if (!(placeId > 0)) throw new Error(text.linkFailed);
             const already = groups?.find(g => g.groupId === groupId)?.placeIds.includes(placeId);
-            if (!already) await addGroupPlace(groupId, placeId);
-            savePlaceMemo(groupId, target.row, placeId, memo);
+            const cleaned = memo.trim();
+            if (!already || cleaned) await addGroupPlace(groupId, placeId, cleaned);
             await onSaved(groupId);
-            showToast(already ? "이미 저장된 장소입니다. 메모를 업데이트했습니다." : "내 그룹에 장소를 저장했습니다.");
+            showToast(!already ? text.placeSaved : cleaned ? text.memoUpdated : text.alreadySaved);
         } catch (error) {
             console.error("그룹 장소 저장 실패:", error);
-            showToast(error?.message || "장소를 그룹에 저장하지 못했습니다.");
+            showToast(error?.message || text.placeSaveFailed);
         } finally {
             setBusy(false);
         }
@@ -335,24 +349,24 @@ function GroupSaveModal({ target, groups, reloadGroups, onCreateGroup, onSaved }
     const mini = target && (
         <>
             <span className="group-save-mini-icon" data-category={target.preset.key}><i className={`ti ${target.preset.icon}`}></i></span>
-            <div><small>{target.preset.label}</small><strong>{target.name}</strong></div>
+            <div><small>{target.label}</small><strong>{target.name}</strong></div>
         </>
     );
 
     return (
-        <Modal name="groupSave" className="group-place-save-modal" labelledBy="groupPlaceSaveTitle">
+        <Modal draft name="groupSave" className="group-place-save-modal" labelledBy="groupPlaceSaveTitle">
             <section className={`group-save-step${step === "place" ? " active" : ""}`} hidden={step !== "place"}>
                 <header className="group-save-heading">
                     <span className="group-eyebrow">SAVE TO GROUP</span>
-                    <h2 id="groupPlaceSaveTitle">그룹에 장소 저장</h2>
-                    <p>장소를 확인하고 메모를 남긴 뒤 저장할 내 그룹을 선택하세요.</p>
+                    <h2 id="groupPlaceSaveTitle">{text.saveTitle}</h2>
+                    <p>{text.saveHint}</p>
                 </header>
                 {target && (
                     <>
                         <article className="group-save-place-preview">
                             <div className="group-save-place-icon" data-category={target.preset.key} aria-hidden="true"><i className={`ti ${target.preset.icon}`}></i></div>
                             <div className="group-save-place-copy">
-                                <span className="group-save-category">{target.preset.label}</span>
+                                <span className="group-save-category">{target.label}</span>
                                 <h3>{target.name}</h3>
                                 <div className="group-save-place-meta">
                                     {target.rating && <span><i className="ti ti-star-filled"></i>{target.rating}</span>}
@@ -364,37 +378,37 @@ function GroupSaveModal({ target, groups, reloadGroups, onCreateGroup, onSaved }
                     </>
                 )}
                 <label className="group-save-memo-field">
-                    <span>메모</span>
-                    <textarea maxLength={200} rows={4} placeholder="이 장소를 왜 저장하는지 간단히 적어두세요." value={memo} onChange={event => setMemo(event.target.value)}></textarea>
+                    <span>{text.placeMemo}</span>
+                    <textarea maxLength={200} rows={4} placeholder={text.placeMemoHint} value={memo} onChange={event => setMemo(event.target.value)}></textarea>
                     <small><span>{memo.length}</span>/200</small>
                 </label>
                 <div className="group-save-footer">
-                    <button type="button" className="group-save-secondary" onClick={closeModal}>취소</button>
-                    <button type="button" className="group-save-primary" onClick={next}>내 그룹에서 저장할 곳 선택 <i className="ti ti-arrow-right"></i></button>
+                    <button type="button" className="group-save-secondary" onClick={closeModal}>{text.cancel}</button>
+                    <button type="button" className="group-save-primary" onClick={next}>{text.next} <i className="ti ti-arrow-right"></i></button>
                 </div>
             </section>
 
             <section className={`group-save-step${step === "group" ? " active" : ""}`} hidden={step !== "group"}>
                 <header className="group-save-heading group-save-heading-row">
-                    <button type="button" className="group-save-back" aria-label="이전" onClick={() => setStep("place")}><i className="ti ti-arrow-left"></i></button>
+                    <button type="button" className="group-save-back" aria-label={text.back} onClick={() => setStep("place")}><i className="ti ti-arrow-left"></i></button>
                     <div>
                         <span className="group-eyebrow">MY GROUP</span>
-                        <h2>내 그룹에 저장</h2>
-                        <p>이 장소를 넣을 그룹 하나를 선택하세요.</p>
+                        <h2>{text.toGroupTitle}</h2>
+                        <p>{text.toGroupHint}</p>
                     </div>
                 </header>
                 <div className="group-save-selected-place">{mini}</div>
                 <div className="group-save-group-toolbar">
-                    <strong>내 그룹</strong>
-                    <button type="button" onClick={() => onCreateGroup({ ...target, memo })}><i className="ti ti-plus"></i> 새 그룹 만들기</button>
+                    <strong>{text.mine}</strong>
+                    <button type="button" onClick={() => onCreateGroup({ ...target, memo })}><i className="ti ti-plus"></i> {text.createTitle}</button>
                 </div>
                 <div className="group-save-group-list">
                     {loadError ? (
-                        <div className="group-save-empty"><i className="ti ti-alert-circle"></i><strong>그룹을 불러오지 못했습니다.</strong><p>{loadError}</p></div>
+                        <div className="group-save-empty"><i className="ti ti-alert-circle"></i><strong>{text.loadFailed}</strong><p>{loadError}</p></div>
                     ) : !groups ? (
-                        <div className="group-save-loading">그룹을 불러오는 중...</div>
+                        <div className="group-save-loading">{text.loading}</div>
                     ) : !groups.length ? (
-                        <div className="group-save-empty"><i className="ti ti-users-group"></i><strong>아직 만든 그룹이 없어요.</strong><p>새 그룹을 만든 뒤 이 장소를 바로 추가할 수 있어요.</p></div>
+                        <div className="group-save-empty"><i className="ti ti-users-group"></i><strong>{text.empty}</strong><p>{text.emptyHint}</p></div>
                     ) : groups.map(group => (
                         <label key={group.groupId} className={`group-save-group-option${group.groupId === groupId ? " active" : ""}`}>
                             <input type="radio" name="groupSaveTarget" checked={group.groupId === groupId} onChange={() => setGroupId(group.groupId)} />
@@ -402,15 +416,15 @@ function GroupSaveModal({ target, groups, reloadGroups, onCreateGroup, onSaved }
                             <span className="group-save-group-icon"><i className="ti ti-users-group"></i></span>
                             <span className="group-save-group-copy">
                                 <strong>{group.groupName}</strong>
-                                <small>{formatGroupDate(group.groupDate, "ko")} · {group.placeIds.length}곳</small>
+                                <small>{formatGroupDate(group.groupDate, language)} · {text.count(group.placeIds.length)}</small>
                             </span>
                         </label>
                     ))}
                 </div>
                 <div className="group-save-footer">
-                    <button type="button" className="group-save-secondary" onClick={() => setStep("place")}>이전</button>
+                    <button type="button" className="group-save-secondary" onClick={() => setStep("place")}>{text.back}</button>
                     <button type="button" className="group-save-primary" disabled={!groupId || busy} onClick={confirm}>
-                        {busy ? <><span className="group-save-button-spinner"></span> 저장 중...</> : "선택한 그룹에 저장"}
+                        {busy ? <><span className="group-save-button-spinner"></span> {text.saving}</> : text.saveToPicked}
                     </button>
                 </div>
             </section>
@@ -418,59 +432,66 @@ function GroupSaveModal({ target, groups, reloadGroups, onCreateGroup, onSaved }
     );
 }
 
-// 공유받은 링크(/group/{id})를 내 그룹으로 복제한다. 비워 둔 칸은 서버가 원본 값을 쓴다.
+// 공유받은 링크(?sharedGroup=ID)를 내 그룹으로 복제한다. 비워 둔 칸은 서버가 원본 값을 쓴다.
+const SHARED_GROUP_KEY = "cheeseMapSharedGroup"; // 로그인/가입하는 동안 받은 링크를 이 탭에 보관
+
 function SharedGroupModal({ onSaved }) {
     const { showToast, modal } = useApp();
+    const text = useGroupText();
     const [form, setForm] = useState({ url: "", name: "", date: "", memo: "" });
     const set = key => event => setForm(prev => ({ ...prev, [key]: event.target.value }));
 
     useEffect(() => {
-        if (modal === "sharedGroup") setForm({ url: "", name: "", date: "", memo: "" });
+        if (modal !== "sharedGroup") return;
+        setForm({ url: sessionStorage.getItem(SHARED_GROUP_KEY) || "", name: "", date: "", memo: "" });
+        sessionStorage.removeItem(SHARED_GROUP_KEY);
     }, [modal]);
 
     const submit = async event => {
         event.preventDefault();
         const id = sharedGroupId(form.url.trim());
-        if (!id) return showToast("그룹 ID를 찾을 수 없습니다.");
+        if (!id) return showToast(text.badLink);
         try {
-            await cloneGroup(id, { groupDate: inputToGroupDate(form.date), groupMemo: form.memo.trim(), groupName: form.name.trim() });
+            await cloneGroup(id, { groupDate: form.date ? inputToGroupDate(form.date) : null, groupMemo: form.memo.trim(), groupName: form.name.trim() });
             await onSaved(null);
-            showToast("공유 그룹을 내 그룹으로 저장했습니다.");
+            showToast(text.cloned);
         } catch (error) {
             showToast(error.message);
         }
     };
 
     return (
-        <Modal name="sharedGroup" className="shared-group-modal" labelledBy="sharedGroupTitle">
+        <Modal draft name="sharedGroup" className="shared-group-modal" labelledBy="sharedGroupTitle">
             <span className="group-eyebrow">SHARED GROUP</span>
-            <h2 id="sharedGroupTitle">공유받은 그룹 저장</h2>
-            <p className="shared-group-description">전달받은 그룹 링크를 붙여넣으면 내 그룹으로 복사됩니다.</p>
+            <h2 id="sharedGroupTitle">{text.sharedTitle}</h2>
+            <p className="shared-group-description">{text.sharedHint}</p>
             <form onSubmit={submit}>
-                <label>공유 링크 <em>*</em><input type="url" placeholder="https://example.com/group/1" required value={form.url} onChange={set("url")} /></label>
-                <label>새 그룹 이름<input type="text" maxLength={30} placeholder="비워두면 기존 이름 사용" value={form.name} onChange={set("name")} /></label>
-                <label>새 날짜<input type="datetime-local" value={form.date} onChange={set("date")} /></label>
-                <label>새 메모<textarea rows={3} maxLength={120} placeholder="비워두면 기존 메모 사용" value={form.memo} onChange={set("memo")}></textarea></label>
-                <button type="submit" className="primary-button shared-group-submit">내 그룹으로 저장</button>
+                <label>{text.link} <em>*</em><input type="url" placeholder="https://example.com/?sharedGroup=1" required value={form.url} onChange={set("url")} /></label>
+                <label>{text.newName}<input type="text" maxLength={30} placeholder={text.keepName} value={form.name} onChange={set("name")} /></label>
+                <label>{text.newDate}<input type="datetime-local" value={form.date} onChange={set("date")} /></label>
+                <label>{text.newMemo}<textarea rows={3} maxLength={120} placeholder={text.keepMemo} value={form.memo} onChange={set("memo")}></textarea></label>
+                <button type="submit" className="primary-button shared-group-submit">{text.saveShared}</button>
             </form>
         </Modal>
     );
 }
 
-function EmptyDetail({ title = "새 그룹을 만들어 보세요" }) {
+function EmptyDetail({ title }) {
+    const text = useGroupText();
     return (
         <div className="group-empty-state">
             <div className="group-empty-icon"><i className="ti ti-users-group"></i></div>
-            <strong>{title}</strong>
-            <p>날짜와 장소를 묶어서 여행 계획을 관리할 수 있어요.</p>
+            <strong>{title || text.start}</strong>
+            <p>{text.startHint}</p>
         </div>
     );
 }
 
 // 그룹 모달 4개(목록, 만들기/수정, 공유받은 그룹, 장소 → 그룹 저장)와 그 사이에서 공유하는 그룹 목록.
 export default function GroupModals({ place, mapRef, onShowPlace }) {
-    const { language, showToast, modal, openModal, closeModal } = useApp();
-    const { user } = useAuth();
+    const { language, showToast, modal, openModal, closeModal, loaded } = useApp();
+    const { user, requireLogin } = useAuth();
+    const text = groupText(language);
     const [groups, setGroups] = useState(null);
     const [error, setError] = useState("");
     const [selectedId, setSelectedId] = useState(null);
@@ -489,6 +510,23 @@ export default function GroupModals({ place, mapRef, onShowPlace }) {
             throw err;
         }
     }, []);
+
+    // 공유 링크로 들어오면 링크를 보관하고 로그인부터 받는다.
+    useEffect(() => {
+        const url = new URL(window.location.href);
+        if (sharedGroupId(url)) {
+            sessionStorage.setItem(SHARED_GROUP_KEY, url);
+            url.searchParams.delete("sharedGroup");
+            history.replaceState(history.state, "", url);
+        }
+        if (loaded && sessionStorage.getItem(SHARED_GROUP_KEY)) requireLogin(text.sharedLogin);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loaded]);
+
+    // 로그인돼 있고 다른 창이 없으면 보관한 링크로 저장 창을 연다.
+    useEffect(() => {
+        if (loaded && user && !modal && sessionStorage.getItem(SHARED_GROUP_KEY)) openModal("sharedGroup");
+    }, [loaded, user, modal, openModal]);
 
     // 그룹 목록을 열 때마다 서버에서 다시 받는다.
     useEffect(() => {
@@ -517,19 +555,20 @@ export default function GroupModals({ place, mapRef, onShowPlace }) {
 
     const share = async group => {
         try {
-            await navigator.clipboard.writeText(await groupShareUrl(group.groupId));
-            showToast("공유 링크를 복사했습니다.");
+            await copyText(await groupShareUrl(group.groupId));
+            showToast(text.copied);
         } catch (err) {
-            showToast(err.message);
+            console.error("그룹 공유 실패:", err);
+            showToast("toast.linkFailed");
         }
     };
 
     const remove = async group => {
-        if (!window.confirm(`"${group.groupName}" 그룹을 삭제할까요?`)) return;
+        if (!window.confirm(text.removeConfirm(group.groupName))) return;
         try {
             await deleteGroup(group.groupId);
             await reloadGroups();
-            showToast("그룹을 삭제했습니다.");
+            showToast(text.removed);
         } catch (err) {
             showToast(err.message);
         }
@@ -543,15 +582,15 @@ export default function GroupModals({ place, mapRef, onShowPlace }) {
     const group = groups?.find(g => g.groupId === selectedId);
 
     let list;
-    if (!user) list = <div className="group-list-empty"><i className="ti ti-lock"></i><p>로그인 후 그룹을 사용할 수 있어요.</p></div>;
+    if (!user) list = <div className="group-list-empty"><i className="ti ti-lock"></i><p>{text.loginHint}</p></div>;
     else if (error) list = <div className="group-list-empty"><p>{error}</p></div>;
-    else if (!groups) list = <div className="group-list-empty"><p>그룹을 불러오는 중...</p></div>;
-    else if (!groups.length) list = <div className="group-list-empty"><i className="ti ti-users-group"></i><p>아직 만든 그룹이 없어요.</p></div>;
+    else if (!groups) list = <div className="group-list-empty"><p>{text.loading}</p></div>;
+    else if (!groups.length) list = <div className="group-list-empty"><i className="ti ti-users-group"></i><p>{text.empty}</p></div>;
     else list = groups.map(item => (
         <button key={item.groupId} type="button" className={`group-list-item${item.groupId === selectedId ? " active" : ""}`} onClick={() => setSelectedId(item.groupId)}>
             <span className="group-list-icon"><i className="ti ti-users-group"></i></span>
             <span className="group-list-copy"><strong>{item.groupName}</strong><small>{formatGroupDate(item.groupDate, language)}</small></span>
-            <span className="group-list-count" title={`저장된 장소 ${item.placeIds.length}곳`} aria-label={`저장된 장소 ${item.placeIds.length}곳`}>
+            <span className="group-list-count" title={text.savedCount(item.placeIds.length)} aria-label={text.savedCount(item.placeIds.length)}>
                 <i className="ti ti-map-pin"></i><span>{item.placeIds.length}</span>
             </span>
         </button>
@@ -563,60 +602,59 @@ export default function GroupModals({ place, mapRef, onShowPlace }) {
                 <header className="group-modal-header">
                     <div>
                         <span className="group-eyebrow">CHEESE GROUP</span>
-                        <h2 id="groupModalTitle">내 그룹</h2>
-                        <p>여행 날짜별로 장소를 묶고 공유할 수 있어요.</p>
+                        <h2 id="groupModalTitle">{text.mine}</h2>
+                        <p>{text.listHint}</p>
                     </div>
                     <div className="group-header-actions">
                         <button type="button" className="primary-button group-create-open" onClick={() => user ? openEditor(null) : openModal("login")}>
-                            <i className="ti ti-plus"></i> 새 그룹
+                            <i className="ti ti-plus"></i> {text.newGroup}
                         </button>
                     </div>
                 </header>
                 <div className="group-layout">
                     <aside className="group-list-panel">
-                        <div className="group-panel-title"><strong>그룹 목록</strong><span>{groups?.length || 0}</span></div>
+                        <div className="group-panel-title"><strong>{text.list}</strong><span>{groups?.length || 0}</span></div>
                         <div className="group-list">{list}</div>
                         <button type="button" className="group-share-save-open" onClick={() => user ? openModal("sharedGroup") : openModal("login")}>
-                            <i className="ti ti-link"></i> 공유받은 그룹 저장
+                            <i className="ti ti-link"></i> {text.sharedTitle}
                         </button>
                     </aside>
                     <section className="group-detail-panel">
-                        {!user ? <EmptyDetail title="로그인이 필요합니다" /> : !group ? <EmptyDetail /> : (
+                        {!user ? <EmptyDetail title={text.loginRequired} /> : !group ? <EmptyDetail /> : (
                             <>
                                 <div className="group-detail-header">
                                     <div>
                                         <span className="group-detail-date"><i className="ti ti-calendar-event"></i>{formatGroupDate(group.groupDate, language)}</span>
                                         <h3>{group.groupName}</h3>
-                                        <p>{group.groupMemo || "작성된 메모가 없습니다."}</p>
+                                        <p>{group.groupMemo || text.noMemo}</p>
                                     </div>
                                     <div className="group-detail-actions">
-                                        <button type="button" onClick={() => openEditor(group)}><i className="ti ti-edit"></i>수정</button>
-                                        <button type="button" onClick={() => share(group)}><i className="ti ti-link"></i>공유</button>
-                                        <button type="button" className="danger" onClick={() => remove(group)}><i className="ti ti-trash"></i>삭제</button>
+                                        <button type="button" onClick={() => openEditor(group)}><i className="ti ti-edit"></i>{text.edit}</button>
+                                        <button type="button" onClick={() => share(group)}><i className="ti ti-link"></i>{text.share}</button>
+                                        <button type="button" className="danger" onClick={() => remove(group)}><i className="ti ti-trash"></i>{text.remove}</button>
                                     </div>
                                 </div>
                                 <div className="group-detail-meta">
-                                    <span className="group-detail-meta-chip group-clone-count" title="다른 사용자가 공유 링크를 통해 이 그룹을 저장한 횟수">
-                                        <i className="ti ti-download"></i> 공유 저장 {group.cloneCount}회
+                                    <span className="group-detail-meta-chip group-clone-count" title={text.clonesHint}>
+                                        <i className="ti ti-download"></i> {text.clones(group.cloneCount)}
                                     </span>
                                 </div>
-                                <div className="group-place-summary"><strong>저장된 장소</strong><span>{group.places.length}곳</span></div>
+                                <div className="group-place-summary"><strong>{text.saved}</strong><span>{text.count(group.places.length)}</span></div>
                                 <div className="group-place-list">
-                                    {group.places.length ? group.places.map(({ placeId, row }) => {
+                                    {group.places.length ? group.places.map(({ placeId, row, memo }) => {
                                         const preset = categoryPreset(row?.placeCategory);
-                                        const memo = getPlaceMemo(group.groupId, row, placeId);
                                         return (
                                             <article key={placeId} className="group-place-card">
                                                 <div className={`group-place-card-icon category-${preset.key}`} data-category={preset.key}><i className={`ti ${preset.icon}`}></i></div>
                                                 <div>
-                                                    <strong>{row?.placeName || `장소 #${placeId}`}</strong>
-                                                    <span>{preset.label}</span>
+                                                    <strong>{row?.placeName || `${text.place} #${placeId}`}</strong>
+                                                    <span>{categoryLabel(row?.placeCategory, language)}</span>
                                                     {memo && <small className="group-place-card-memo"><i className="ti ti-note"></i>{memo}</small>}
                                                 </div>
-                                                <button type="button" data-group-place={placeId} onClick={() => showPlace(row)}>지도 보기</button>
+                                                <button type="button" data-group-place={placeId} onClick={() => showPlace(row)}>{text.showMap}</button>
                                             </article>
                                         );
-                                    }) : <div className="group-place-empty"><i className="ti ti-map-pin-off"></i><p>저장된 장소가 없습니다.</p></div>}
+                                    }) : <div className="group-place-empty"><i className="ti ti-map-pin-off"></i><p>{text.noPlaces}</p></div>}
                                 </div>
                             </>
                         )}

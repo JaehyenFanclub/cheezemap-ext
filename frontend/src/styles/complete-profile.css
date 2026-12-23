@@ -18,7 +18,8 @@ body {
     min-height: 100vh;
     color: var(--text);
     background: #f7f1e5;
-    font-family: Arial, "Noto Sans KR", "Noto Sans JP", sans-serif;
+    font-family: "Noto Sans KR", "Noto Sans JP", sans-serif;
+    word-break: keep-all;
 }
 
 .complete-profile-page {
@@ -215,4 +216,13 @@ body {
     .complete-profile-card { padding: 22px 18px; }
     .form-grid { grid-template-columns: 1fr; }
     .complete-profile-top { align-items: flex-start; }
+}
+
+/* iOS는 16px보다 작은 입력칸에 포커스하면 화면을 확대한다 */
+@media (max-width: 768px) {
+    input:not([type="checkbox"]):not([type="radio"]),
+    textarea,
+    select {
+        font-size: 16px !important;
+    }
 }

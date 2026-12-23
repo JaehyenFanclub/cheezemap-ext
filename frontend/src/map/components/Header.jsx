@@ -7,7 +7,7 @@ import WeatherButton from "./WeatherButton.jsx";
 import { MessageButton } from "./MessageModals.jsx";
 import { LANGUAGES } from "../../i18n.js";
 
-export default function Header({ onToggleSidebar, onHome, onSearch }) {
+export default function Header({ menuOpen, onToggleSidebar, onHome, onSearch }) {
     const { language, setLanguage, t, darkMode, toggleDarkMode, openModal } = useApp();
     const { user, refreshUser, resetLocalSession } = useAuth();
 
@@ -39,12 +39,12 @@ export default function Header({ onToggleSidebar, onHome, onSearch }) {
 
     return (
         <header className="header">
-            <button type="button" className="menu-button" aria-label="메뉴 열기" onClick={onToggleSidebar}>
-                ☰
+            <button type="button" className="menu-button" aria-label={t(menuOpen ? "menu.close" : "menu.open")} aria-expanded={!!menuOpen} onClick={onToggleSidebar}>
+                <i className={`ti ${menuOpen ? "ti-x" : "ti-menu-2"}`} aria-hidden="true"></i>
             </button>
 
-            <a href="/" className="brand" aria-label="CHEESE MAP 홈" onClick={event => { event.preventDefault(); onHome(); }}>
-                <img src="/png/cheese-map-logo.png" className="brand-logo" alt="CHEESE MAP 로고" />
+            <a href="/" className="brand" aria-label="CHEESE MAP" onClick={event => { event.preventDefault(); onHome(); }}>
+                <img src="/png/cheese-map-logo.png" className="brand-logo" alt="" />
                 <span>
                     <strong>CHEESE MAP</strong>
                     <small>チーズマップ</small>
@@ -74,8 +74,8 @@ export default function Header({ onToggleSidebar, onHome, onSearch }) {
                 <button
                     type="button"
                     className="icon-button"
-                    aria-label={darkMode ? "라이트 모드" : "다크 모드"}
-                    title={darkMode ? "라이트 모드로 전환" : "다크 모드로 전환"}
+                    aria-label={t(darkMode ? "common.light" : "common.dark")}
+                    title={t(darkMode ? "common.light" : "common.dark")}
                     onClick={toggleDarkMode}
                 >
                     <i className={`ti ${darkMode ? "ti-sun" : "ti-moon"}`}></i>
@@ -84,7 +84,7 @@ export default function Header({ onToggleSidebar, onHome, onSearch }) {
                 <MessageButton />
 
                 {user ? (
-                    <button type="button" className="profile-button" onClick={openMyPage}>
+                    <button type="button" className="profile-button" aria-label={user.nickname} onClick={openMyPage}>
                         <Avatar photoUrl={user.photoUrl} className="profile-avatar" imageClassName="header-profile-avatar-image" />
                         <span className="profile-name">{user.nickname}</span>
                     </button>

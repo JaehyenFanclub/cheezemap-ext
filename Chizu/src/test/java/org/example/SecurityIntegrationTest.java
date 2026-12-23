@@ -201,4 +201,53 @@ class SecurityIntegrationTest {
         assertThat(call("GET", path, null).statusCode()).isEqualTo(401);
         assertThat(call("GET", path, null, "token", token(u)).body()).isEqualTo(String.valueOf(u.getId()));
     }
+
+    @Test
+    void 그룹_날짜와_메모를_저장하고_공유하면_장소_메모까지_복제한다() throws Exception {
+        String owner = token(user(false));
+        String other = token(user(false));
+        long place = place();
+        String created = call("POST", "/group/create", "{\"groupDate\":\"2027-01-01 09:00:00\",\"groupMemo\":\"m\",\"groupName\":\"g\"}", "token", owner).body();
+        String path = "/group/" + created.replaceAll("\\D*201\\D*(\\d+)\\D*", "$1");
+        String add = "{\"groupId\":" + path.substring(7) + ",\"placeId\":" + place + "%s}";
+
+        // 메모 없이 다시 추가하면 막고, 메모가 있으면 메모만 바꾼다
+        assertThat(call("POST", path + "/addPlace", add.formatted(""), "token", owner).statusCode()).isEqualTo(201);
+        assertThat(call("POST", path + "/addPlace", add.formatted(""), "token", owner).statusCode()).isEqualTo(400);
+        assertThat(call("POST", path + "/addPlace", add.formatted(",\"memo\":\"창가 자리\""), "token", owner).statusCode()).isEqualTo(201);
+        assertThat(call("POST", path + "/addPlace", add.formatted(",\"memo\":\"x\""), "token", other).statusCode()).isEqualTo(400);
+        assertThat(call("POST", path + "/addPlace", add.formatted(",\"memo\":\"" + "a".repeat(201) + "\""), "token", owner).statusCode()).isEqualTo(400);
+
+        // 고른 날짜를 그대로 쓰고, 비운 메모는 지운다
+        call("PUT", path + "/update", "{\"groupDate\":\"2027-02-03 10:30:00\",\"groupMemo\":\"\",\"groupName\":\"g2\"}", "token", owner);
+        assertThat(call("GET", path, null, "token", owner).body())
+                .contains("2027-02-03 10:30:00", "\"groupMemo\":\"\"", "g2", "\"placeMemos\":{\"" + place + "\":\"창가 자리\"}");
+
+        // 복제할 때 비운 칸은 원본 값을 쓴다
+        call("GET", path + "/share", null, "token", owner);
+        assertThat(call("POST", path + "/clone", "{}", "token", other).statusCode()).isEqualTo(201);
+        String copy = call("GET", "/group/my", null, "token", other).body().replaceAll("\\D", "");
+        assertThat(call("GET", "/group/" + copy, null, "token", other).body()).contains("2027-02-03 10:30:00", "g2", "창가 자리");
+    }
+
+    @Test
+    void 메뉴_목록은_누구나_본다() throws Exception {
+        String path = "/place/" + place() + "/menu";
+        assertThat(call("GET", path, null).body()).isEqualTo("[]");
+        assertThat(call("POST", path, "{\"menuName\":\"라멘\",\"menuValue\":\"900\"}", "token", token(user(true))).statusCode()).isEqualTo(201);
+        assertThat(call("GET", path, null).body()).contains("라멘", "900");
+    }
+
+    @Test
+    void 리뷰는_장소마다_한_번만() throws Exception {
+        String member = token(user(false));
+        String path = "/place/" + place() + "/review";
+        String form = "--B\r\nContent-Disposition: form-data; name=\"rating\"\r\n\r\n5\r\n--B\r\nContent-Disposition: form-data; name=\"content\"\r\n\r\nc\r\n--B--\r\n";
+        String type = "multipart/form-data; boundary=B";
+        assertThat(call("POST", path, form, "token", member, "Content-Type", type).statusCode()).isEqualTo(201);
+        var again = call("POST", path, form, "token", member, "Content-Type", type);
+        assertThat(again.statusCode()).isEqualTo(400);
+        assertThat(again.body()).contains("이미 이 장소에 리뷰를 작성했습니다");
+        assertThat(call("POST", path, form, "token", token(user(false)), "Content-Type", type).statusCode()).isEqualTo(201);
+    }
 }

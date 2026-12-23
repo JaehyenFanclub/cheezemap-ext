@@ -4,7 +4,7 @@ import { useApp } from "../AppContext.jsx";
 import { useAuth } from "../AuthContext.jsx";
 import { placeKey } from "../places.js";
 import PlaceReviews from "./PlaceReviews.jsx";
-import { openingSummary, photoUrls, poiCategoryLabel, poiVisual } from "../googlePlaces.js";
+import { categoryLabel, openingSummary, photoUrls, poiCategoryLabel, poiVisual } from "../googlePlaces.js";
 import { redrawMap } from "../googleMaps.js";
 
 const TEXT = {
@@ -22,7 +22,7 @@ const TEXT = {
     },
     en: {
         noAddress: "Address unavailable", open: "Open", closed: "Closed", saved: "Saved", photo: "photo", photos: "Place photos",
-        prev: "Previous photo", next: "Next photo", like: "Like", unlike: "Unlike", reviews: n => `${n} reviews`,
+        prev: "Previous photo", next: "Next photo", like: "Like", unlike: "Unlike", reviews: n => `${n} review${n === "1" ? "" : "s"}`,
         noPlace: "Could not load place information.", likeFailed: "Could not update like.", saveFailed: "Could not update saved place.",
         saveOn: "Saved to favorites.", saveOff: "Removed from favorites.", collapse: "Collapse place panel"
     }
@@ -97,6 +97,12 @@ export default function PlacePanel({ place, open, onToggle, onShare, onGroupSave
     const text = TEXT[language] || TEXT.ko;
     const [busy, setBusy] = useState(false);
     const [photosFailed, setPhotosFailed] = useState(false);
+    const [menus, setMenus] = useState([]);
+    const panelRef = useRef(null);
+    const dragStart = useRef(0);
+
+    // 모바일은 시트 전체가 스크롤되므로 다른 장소를 열면 맨 위부터 보여 준다.
+    useEffect(() => { panelRef.current.scrollTop = 0; }, [place?.googlePlaceId, place?.name]);
 
     // 지도 영역 폭이 바뀌므로 중심을 유지한 채 다시 그린다.
     useEffect(() => {
@@ -113,6 +119,15 @@ export default function PlacePanel({ place, open, onToggle, onShare, onGroupSave
 
     const placeId = Number(autoPlace?.placeId);
     const key = placeId > 0 ? placeKey(placeId) : "";
+
+    useEffect(() => {
+        setMenus([]);
+        if (!(placeId > 0)) return;
+        let stale = false;
+        apiRequest(`/place/${placeId}/menu`).then(list => stale || setMenus(list)).catch(error => console.warn("메뉴 조회 실패:", error));
+        return () => { stale = true; };
+    }, [placeId]);
+
     const liked = Boolean(key && likedPlaces.includes(key));
     const saved = Boolean(key && favoritePlaces.includes(key));
 
@@ -152,19 +167,21 @@ export default function PlacePanel({ place, open, onToggle, onShare, onGroupSave
 
     const label = poiCategoryLabel(poi, language, place?.forceTransport);
     const category = poi || place?.forceTransport
-        ? (GENERIC_CATEGORIES.includes(label.toLowerCase()) ? autoPlace?.placeCategory || autoPlace?.category || label : label)
+        ? (GENERIC_CATEGORIES.includes(label.toLowerCase()) ? categoryLabel(autoPlace?.placeCategory || autoPlace?.category, language) : label)
         : "";
     const address = poi?.formattedAddress || autoPlace?.placeAddress || autoPlace?.address || (place?.loading ? "" : text.noAddress);
     const hours = openingSummary(poi?.currentOpeningHours);
     const visual = poiVisual(poi?.primaryType);
     const showPhotos = urls.length > 0 && !photosFailed;
-    const poiType = String(poi?.primaryType || "").toLowerCase();
-    // 메뉴는 음식점에서만 보인다. 예전 페이지도 메뉴 데이터를 불러오지 않아 항상 "등록된 메뉴가 없습니다"였다.
-    const showMenu = poiType.includes("restaurant") || poiType.includes("food");
 
     return (
-        <section className={`place-card place-side-panel${open ? " show" : ""}${routeFocus ? " route-focus" : ""}`} aria-hidden={!open}>
-            <button type="button" className="place-side-toggle" aria-label={text.collapse} aria-expanded={open} onClick={onToggle}>
+        <section className={`place-card place-side-panel${open ? " show" : ""}${routeFocus ? " route-focus" : ""}${showPhotos || place?.loading ? "" : " no-photo"}`} ref={panelRef} aria-hidden={!open}>
+            <button type="button" className="place-side-toggle" aria-label={text.collapse} aria-expanded={open} onClick={onToggle}
+                onTouchStart={event => { dragStart.current = event.touches[0].clientY; }}
+                onTouchEnd={event => {
+                    const moved = event.changedTouches[0].clientY - dragStart.current;
+                    if (Math.abs(moved) > 30 && moved > 0 === open) onToggle();
+                }}>
                 <i className="ti ti-chevron-left"></i>
             </button>
 
@@ -202,7 +219,7 @@ export default function PlacePanel({ place, open, onToggle, onShare, onGroupSave
                 </div>
 
                 <div className="place-actions">
-                    <button type="button" id="placeRouteButton" title="이 장소까지 길찾기" onClick={onRoute}>
+                    <button type="button" id="placeRouteButton" onClick={onRoute}>
                         <i className="ti ti-route"></i>
                         <span>{t("menu.route")}</span>
                     </button>
@@ -221,17 +238,23 @@ export default function PlacePanel({ place, open, onToggle, onShare, onGroupSave
 
                     {/* 예전 마크업처럼 버튼 줄 안에 두어야 CSS가 전체 폭으로 펼친다. */}
                     <div className="place-detail-sections">
-                        {showMenu && (
+                        {menus.length > 0 && (
                             <section className="place-detail-section">
                                 <div className="place-section-header">
                                     <div>
                                         <span className="place-section-eyebrow">MENU</span>
                                         <h3>{t("place.menu")}</h3>
                                     </div>
-                                    <span className="place-section-count">0{t("place.menuCount")}</span>
+                                    <span className="place-section-count">{menus.length}{t("place.menuCount")}</span>
                                 </div>
                                 <div className="place-menu-list">
-                                    <p className="place-empty-text">{t("place.menuEmpty")}</p>
+                                    {menus.map(menu => (
+                                        <div key={menu.menuId} className="place-menu-item">
+                                            <span className="place-menu-thumb"><i className="ti ti-bowl-chopsticks" aria-hidden="true"></i></span>
+                                            <div className="place-menu-info"><strong>{menu.menuName}</strong>{menu.menuInfo && <p>{menu.menuInfo}</p>}</div>
+                                            <span className="place-menu-price">{menu.menuValue}</span>
+                                        </div>
+                                    ))}
                                 </div>
                             </section>
                         )}

@@ -53,10 +53,17 @@ export function createMapOptions(center, zoom, category, darkMode) {
         streetViewControl: false,
         fullscreenControl: false,
         zoomControl: false,
+        cameraControl: false,
         clickableIcons: true,
         gestureHandling: "greedy",
         backgroundColor: darkMode ? "#1d1c19" : "#f5f1e8"
     };
+}
+
+// 지도 위 패널에 핀이 가리지 않게 비울 여백: 패널이 좁으면 왼쪽, 넓으면(모바일 시트) 아래쪽.
+export function panelPadding(map, { offsetWidth: width, offsetHeight: height }) {
+    const wide = width > map.getDiv().clientWidth / 2;
+    return { top: wide ? 130 : 60, right: 60, bottom: wide ? height + 60 : 60, left: wide ? 60 : width + 60 };
 }
 
 // 지도 영역 크기가 바뀐 뒤 중심을 유지한 채 다시 그린다.
@@ -67,7 +74,16 @@ export function redrawMap(map) {
     if (center) map.setCenter(center);
 }
 
-const TOKYO_WARD_KO = {
+// 지도 언어가 한국어여도 Google은 일본 주소를 영어("Shinjuku City")나 일본어("新宿区")로 준다.
+const AREA_KO = {
+    Tokyo: "도쿄도", Hokkaido: "홋카이도", Osaka: "오사카부", Kyoto: "교토부",
+    "東京都": "도쿄도", "北海道": "홋카이도", "大阪府": "오사카부", "京都府": "교토부",
+    Chiyoda: "지요다구", Chuo: "주오구", Minato: "미나토구", Shinjuku: "신주쿠구",
+    Bunkyo: "분쿄구", Taito: "다이토구", Sumida: "스미다구", Koto: "고토구",
+    Shinagawa: "시나가와구", Meguro: "메구로구", Ota: "오타구", Setagaya: "세타가야구",
+    Shibuya: "시부야구", Nakano: "나카노구", Suginami: "스기나미구", Toshima: "도시마구",
+    Kita: "기타구", Arakawa: "아라카와구", Itabashi: "이타바시구", Nerima: "네리마구",
+    Adachi: "아다치구", Katsushika: "가쓰시카구", Edogawa: "에도가와구",
     "千代田区": "지요다구", "中央区": "주오구", "港区": "미나토구", "新宿区": "신주쿠구",
     "文京区": "분쿄구", "台東区": "다이토구", "墨田区": "스미다구", "江東区": "고토구",
     "品川区": "시나가와구", "目黒区": "메구로구", "大田区": "오타구", "世田谷区": "세타가야구",
@@ -75,10 +91,8 @@ const TOKYO_WARD_KO = {
     "北区": "기타구", "荒川区": "아라카와구", "板橋区": "이타바시구", "練馬区": "네리마구",
     "足立区": "아다치구", "葛飾区": "가쓰시카구", "江戸川区": "에도가와구"
 };
-
-const PREFECTURE_KO = {
-    "東京都": "도쿄도", "北海道": "홋카이도", "大阪府": "오사카부", "京都府": "교토부"
-};
+// "Kōtō City" → "Koto" → "고토구"
+const areaKo = name => AREA_KO[name.replace(/ (City|Ward)$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")] || name;
 
 const component = (components, types) =>
     components.find(c => types.some(type => c.types?.includes(type)))?.long_name || "";
@@ -92,8 +106,9 @@ export async function reverseGeocodeArea(position) {
     return {
         prefecture: component(components, ["administrative_area_level_1"]),
         city: component(components, ["locality", "administrative_area_level_2"]),
-        ward: component(components, ["sublocality_level_1", "sublocality"]),
-        formattedAddress: result.formatted_address || ""
+        ward: component(components, ["sublocality_level_1"]),
+        formattedAddress: result.formatted_address || "",
+        inJapan: components.some(c => c.short_name === "JP")
     };
 }
 
@@ -105,7 +120,7 @@ export function formatAreaName(parts, state, language) {
     }
     const district = parts.ward || parts.city;
     if (language === "ko") {
-        const value = [PREFECTURE_KO[parts.prefecture] || parts.prefecture, TOKYO_WARD_KO[district] || district]
+        const value = [areaKo(parts.prefecture), areaKo(district)]
             .filter(Boolean).join(" ");
         return value || parts.formattedAddress || "현재 위치";
     }
