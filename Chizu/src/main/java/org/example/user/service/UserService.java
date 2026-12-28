@@ -34,9 +34,12 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final TokenBlacklist tokenBlacklist;
+    private final LoginAttemptLimiter loginAttemptLimiter;
+    private final EmailVerificationService emailVerificationService;
 
     @Transactional
     public void signup(SignupRequest request) {
+        emailVerificationService.requireVerified(request.email());
         if (userRepository.existsByEmailAndDeletedFalse(request.email())) {
             throw new IllegalArgumentException("이미 사용 중인 이메일입니다.");
         }
@@ -55,24 +58,26 @@ public class UserService {
                 .phone(request.phone())
                 .birth(request.birth())
                 .sex(request.sex())
-                .isAdmin(request.isAdmin())
+                .isAdmin(false) // 관리자 권한은 가입 요청으로 받지 않는다
                 .provider(SocialProvider.LOCAL)
                 .build();
 
         user.markCreated(null);
         userRepository.save(user);
+        emailVerificationService.clear(request.email());
     }
 
     @Transactional(readOnly = true)
-    public LoginResponse login(LoginRequest request) {
-        User user = userRepository.findByEmailAndDeletedFalse(request.userEmail())
-                .orElseThrow(() -> new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다."));
-
-        if (!passwordEncoder.matches(request.password(), user.getPassword())) {
+    public LoginResponse login(LoginRequest request, String ip) {
+        loginAttemptLimiter.check(request.userEmail(), ip);
+        User user = userRepository.findByEmailAndDeletedFalse(request.userEmail()).orElse(null);
+        if (user == null || !passwordEncoder.matches(request.password(), user.getPassword())) {
+            loginAttemptLimiter.fail(request.userEmail());
             throw new IllegalArgumentException("이메일 또는 비밀번호가 올바르지 않습니다.");
         }
+        loginAttemptLimiter.reset(request.userEmail());
 
-        String token = jwtTokenProvider.createToken(user.getId(), user.getEmail());
+        String token = jwtTokenProvider.createToken(user);
         return new LoginResponse("로그인에 성공했습니다.", "200", token);
     }
 
@@ -167,6 +172,10 @@ public class UserService {
 
         if (!passwordEncoder.matches(currentPassword, user.getPassword())) {
             throw new IllegalArgumentException("현재 비밀번호가 올바르지 않습니다.");
+        }
+
+        if (newPassword.length() < 8 || newPassword.length() > 64) {
+            throw new IllegalArgumentException("비밀번호는 8자 이상 64자 이하여야 합니다.");
         }
 
         if (!newPassword.equals(newPasswordConfirm)) {

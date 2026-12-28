@@ -3,6 +3,7 @@ package org.example.translate.service;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import lombok.extern.slf4j.Slf4j;
 import org.example.translate.dto.TranslateResponse;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
@@ -15,6 +16,7 @@ import org.springframework.web.client.HttpStatusCodeException;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
+@Slf4j
 @Service
 public class TranslationService {
 
@@ -88,12 +90,8 @@ public class TranslationService {
                     normalizedTarget
             );
         } catch (HttpStatusCodeException ex) {
-            String detail = extractGoogleErrorMessage(ex.getResponseBodyAsString());
-            throw new IllegalArgumentException(
-                    detail != null && !detail.isBlank()
-                            ? detail
-                            : "Google 번역 API 호출에 실패했습니다: " + ex.getStatusCode().value()
-            );
+            log.warn("Google 번역 실패: {} {}", ex.getStatusCode(), ex.getResponseBodyAsString());
+            throw new IllegalArgumentException("번역 실패 (HTTP " + ex.getStatusCode().value() + ")");
         } catch (IllegalArgumentException ex) {
             throw ex;
         } catch (Exception ex) {
@@ -106,34 +104,5 @@ public class TranslationService {
             return "";
         }
         return language.trim().toLowerCase();
-    }
-
-    @SuppressWarnings("unchecked")
-    private String extractGoogleErrorMessage(String responseBody) {
-        if (responseBody == null || responseBody.isBlank()) {
-            return null;
-        }
-        try {
-            Map<String, Object> parsed = new com.fasterxml.jackson.databind.ObjectMapper()
-                    .readValue(responseBody, Map.class);
-            Map<String, Object> error = (Map<String, Object>) parsed.get("error");
-            if (error == null) {
-                return null;
-            }
-            Object message = error.get("message");
-            if (message == null) {
-                return null;
-            }
-            String text = String.valueOf(message);
-            if (text.contains("API_KEY_SERVICE_BLOCKED")
-                    || text.toLowerCase().contains("blocked")
-                    || text.contains("PERMISSION_DENIED")) {
-                return "Cloud Translation API가 활성화되지 않았거나 API 키에서 차단되었습니다. "
-                        + "Google Cloud Console에서 Translation API를 켠 뒤 키 제한에 translate.googleapis.com을 허용해주세요.";
-            }
-            return text;
-        } catch (Exception ignored) {
-            return null;
-        }
     }
 }

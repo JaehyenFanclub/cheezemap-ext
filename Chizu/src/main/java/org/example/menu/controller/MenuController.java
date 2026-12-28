@@ -14,6 +14,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/place/{placeId}/menu")
 @RequiredArgsConstructor
@@ -32,6 +34,14 @@ public class MenuController {
             ){
         MenuResponse response = menuService.createMenu(request, token, placeId);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @Operation(
+            summary = "장소의 메뉴 목록 조회"
+    )
+    @GetMapping
+    public List<MenuResponse> getMenus(@PathVariable("placeId") Long placeId){
+        return menuService.getMenus(placeId);
     }
 
     @Operation(

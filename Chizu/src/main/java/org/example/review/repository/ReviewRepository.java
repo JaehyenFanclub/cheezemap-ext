@@ -16,6 +16,8 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
     @EntityGraph(attributePaths = {"user", "place"})
     List<Review> findByUser_IdOrderByCreatedAtDesc(Long userId);
 
+    boolean existsByPlace_PlaceIdAndUser_Id(Long placeId, Long userId);
+
     @Query("""
             select coalesce(avg(r.rating), 0.0) as avgRating, count(r) as reviewCount
             from Review r

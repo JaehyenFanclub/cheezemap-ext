@@ -1,0 +1,1645 @@
+/* =====================================================
+   지도 위 공통 UI
+===================================================== */
+
+.map-status-card,
+.map-controls,
+.legend-card,
+.route-panel,
+.place-card,
+.recommend-panel,
+.toast {
+    position: absolute;
+    z-index: 10;
+    word-break: keep-all;
+}
+
+
+/* =====================================================
+   상단 카테고리 필터
+===================================================== */
+
+/* .top-filter-bar {
+    top: 18px;
+    left: 18px;
+    right: 18px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+
+    pointer-events: none;
+}
+
+.filter-chip {
+    min-height: 42px;
+    padding: 0 16px;
+
+    border: 1px solid rgba(190, 171, 132, 0.35);
+    border-radius: 15px;
+
+    background-color: rgba(255, 253, 247, 0.95);
+    color: #4e463b;
+
+    font-size: 14px;
+    font-weight: 700;
+
+    box-shadow: 0 7px 18px rgba(75, 57, 28, 0.09);
+
+    cursor: pointer;
+    pointer-events: auto;
+
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.filter-chip:hover {
+    transform: translateY(-2px);
+}
+
+.filter-chip.active {
+    border-color: #e6a900;
+    background-color: #ffd65a;
+    color: #3e3014;
+}
+ */
+
+/* =====================================================
+   현재 지역 카드
+===================================================== */
+
+.map-status-card {
+    top: 18px;
+    left: 18px;
+
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-width: 190px;
+    padding: 13px 16px;
+
+    border: 1px solid rgba(190, 171, 132, 0.32);
+    border-radius: 18px;
+
+    background-color: rgba(255, 253, 247, 0.96);
+
+    box-shadow: 0 10px 24px rgba(75, 57, 28, 0.1);
+
+    backdrop-filter: blur(10px);
+
+}
+
+/* MR.EUM 추가: 마우스를 올리면 카드가 살짝 반투명해짐 */
+.map-status-card:hover {
+    opacity: 0.00;
+}
+
+.map-status-card div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.map-status-card small {
+    color: #8e826f;
+    font-size: 11px;
+}
+
+.map-status-card strong {
+    color: #42392d;
+    font-size: 14px;
+}
+
+.status-dot {
+    width: 10px;
+    height: 10px;
+
+    margin-left: auto;
+
+    border-radius: 50%;
+    background-color: #e2a800;
+
+    box-shadow:
+        0 0 0 5px rgba(226, 168, 0, 0.18),
+        0 2px 6px rgba(124, 88, 0, 0.18);
+}
+
+/* =====================================================
+   커스텀 치즈 마커
+===================================================== */
+
+/* =====================================================
+   지도 컨트롤
+===================================================== */
+
+.map-controls {
+    right: 18px;
+    bottom: 22px;
+
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.map-controls button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 46px;
+    height: 46px;
+
+    padding: 0;
+
+    border: 1px solid rgba(190, 171, 132, 0.35);
+    border-radius: 14px;
+
+    background-color: rgba(255, 253, 247, 0.96);
+    color: #4a4033;
+
+    font-size: 20px;
+    font-weight: 700;
+
+    box-shadow: 0 8px 18px rgba(75, 57, 28, 0.12);
+
+    cursor: pointer;
+}
+
+.map-controls button:hover {
+    background-color: #fff1b9;
+}
+
+
+/* =====================================================
+   혼잡도 범례
+===================================================== */
+
+.legend-card {
+    right: 78px;
+    bottom: 22px;
+
+    display: none;
+    flex-direction: column;
+    gap: 9px;
+
+    min-width: 130px;
+    padding: 15px 17px;
+
+    border: 1px solid rgba(190, 171, 132, 0.35);
+    border-radius: 18px;
+
+    background-color: rgba(255, 253, 247, 0.96);
+
+    box-shadow: 0 10px 24px rgba(75, 57, 28, 0.12);
+}
+
+.legend-card.show {
+    display: flex;
+}
+
+.legend-card strong {
+    margin-bottom: 2px;
+    color: #43392c;
+    font-size: 13px;
+}
+
+.legend-card span {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    color: #6f6456;
+    font-size: 12px;
+}
+
+.legend-card i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+}
+
+.legend-card i.green {
+    background-color: #58af62;
+}
+
+.legend-card i.yellow {
+    background-color: #efbd31;
+}
+
+.legend-card i.red {
+    background-color: #df655d;
+}
+
+
+/* =====================================================
+   장소 상세 및 길찾기 패널
+===================================================== */
+
+.place-card,
+.route-panel {
+    top: 132px;
+    right: 18px;
+
+    display: none;
+
+    width: 350px;
+    max-width: calc(100% - 36px);
+    max-height: calc(100% - 155px);
+
+    border: 1px solid rgba(190, 171, 132, 0.32);
+    border-radius: 24px;
+
+    background-color: rgba(255, 253, 247, 0.98);
+
+    box-shadow: 0 20px 42px rgba(62, 46, 22, 0.17);
+
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+
+.place-card.show,
+.route-panel.show {
+    display: block;
+}
+
+
+/* =====================================================
+   왼쪽 하단 추천 장소 패널
+===================================================== */
+
+.recommend-panel {
+    left: 18px;
+    bottom: 32px;
+
+    width: 390px;
+    max-width: calc(100% - 110px);
+
+    padding: 16px;
+
+    border: 1px solid rgba(190, 171, 132, 0.34);
+    border-radius: 22px;
+
+    background-color: rgba(255, 253, 247, 0.97);
+
+    box-shadow: 0 18px 38px rgba(62, 46, 22, 0.16);
+
+    overflow: visible;
+
+    backdrop-filter: blur(12px);
+}
+
+.recommend-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    margin-bottom: 13px;
+}
+
+.recommend-header > div {
+    min-width: 0;
+}
+
+.recommend-header small {
+    display: block;
+
+    color: #9a886e;
+
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+}
+
+.recommend-header h2 {
+    margin: 3px 0 0;
+
+    color: #40372c;
+
+    font-size: 18px;
+    line-height: 1.25;
+}
+
+#hideRecommendButton {
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+
+
+    background-color: #f2ead8;
+
+    font-size: 19px;
+
+}
+
+#hideRecommendButton:hover {
+    background-color: #ffe599;
+}
+
+
+/* 추천 장소 목록 */
+
+.place-list {
+    display: flex;
+    gap: 10px;
+
+    width: 100%;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    padding-bottom: 3px;
+
+    scrollbar-width: thin;
+}
+
+.place-list::-webkit-scrollbar {
+    height: 5px;
+}
+
+.place-list::-webkit-scrollbar-thumb {
+    border-radius: 20px;
+    background-color: #d9caa9;
+}
+
+
+/* 추천 장소 하나 */
+
+.mini-place {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-width: 170px;
+    max-width: 170px;
+
+    padding: 10px;
+
+    border: 1px solid #e9dfca;
+    border-radius: 16px;
+
+    background-color: #fffdf8;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
+}
+
+.mini-place:hover {
+    transform: translateY(-2px);
+
+    border-color: #efbd38;
+
+    box-shadow: 0 8px 15px rgba(72, 51, 19, 0.09);
+}
+
+
+
+/* 추천 장소 이미지 */
+
+.mini-image {
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+
+
+}
+
+
+
+
+
+/* 추천 장소 글자 */
+
+.mini-place > div:last-child {
+    min-width: 0;
+}
+
+
+.mini-place strong {
+    margin-bottom: 4px;
+
+    color: #43382b;
+
+}
+
+.mini-place span {
+    margin-bottom: 3px;
+
+    color: #887b68;
+
+}
+
+.mini-place small {
+    color: #c47831;
+}
+
+
+/* 추천 패널 접힌 상태 */
+
+
+.recommend-panel.collapsed .recommend-header {
+    margin-bottom: 0;
+}
+
+
+
+/* =====================================================
+   토스트
+===================================================== */
+
+.toast {
+
+
+
+
+    background-color: rgba(55, 46, 34, 0.92);
+
+
+
+}
+
+
+
+/* =====================================================
+   반응형
+===================================================== */
+
+@media (max-width: 850px) {
+
+
+    .map-status-card {
+        top: 68px;
+        left: 12px;
+    }
+
+    .place-card,
+    .route-panel {
+        top: auto;
+        right: 12px;
+        bottom: 150px;
+        left: 12px;
+
+        width: auto;
+        max-width: none;
+        max-height: 55%;
+    }
+
+    .recommend-panel {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+
+        max-width: none;
+    }
+
+    .recommend-panel.collapsed {
+        right: auto;
+    }
+
+    .map-controls {
+        right: 12px;
+        bottom: 150px;
+    }
+
+    .legend-card {
+        right: 68px;
+        bottom: 150px;
+    }
+
+    .mini-place {
+        min-width: 165px;
+        max-width: 165px;
+    }
+}
+
+.mini-place.hidden {
+    display: none;
+}
+
+.mini-image {
+    flex: 0 0 auto;
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+
+
+
+.mini-place strong,
+.mini-place span,
+.mini-place small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.mini-place strong {
+    font-size: 11px;
+}
+
+.mini-place span {
+    margin-top: 2px;
+    color: var(--gray-400);
+    font-size: 9px;
+}
+
+.mini-place small {
+    margin-top: 2px;
+    color: var(--orange);
+    font-size: 9px;
+}
+
+.toast {
+    padding: 11px 17px;
+    border-radius: 12px;
+    color: white;
+    background: var(--brown-dark);
+    box-shadow: var(--small-shadow);
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+
+.modal-backdrop {
+    position: fixed;
+    z-index: 200;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(40, 31, 22, 0.52);
+    backdrop-filter: blur(6px);
+}
+
+.modal-backdrop.show {
+    display: flex;
+}
+
+.modal {
+    position: relative;
+    width: min(400px, 100%);
+    padding: 29px;
+    border-radius: 24px;
+    background: var(--white);
+    box-shadow: var(--shadow);
+}
+
+
+.modal-logo {
+    font-size: 42px;
+}
+
+.modal h2 {
+    margin: 8px 0 4px;
+}
+
+.modal p {
+    margin: 0 0 20px;
+    color: var(--gray-400);
+    font-size: 12px;
+}
+
+.text-button {
+    width: 100%;
+    margin-top: 10px;
+    border: 0;
+    color: var(--gray-600);
+    background: transparent;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+
+
+@media (max-width: 980px) {
+    .header {
+        gap: 14px;
+        padding-inline: 16px;
+    }
+
+    .brand {
+        min-width: 170px;
+    }
+
+    .weather-button > time {
+        display: none;
+    }
+
+    .weather-button.open {
+        max-width: 270px;
+    }
+
+    .weather-button.open #weatherHumidityLabel,
+    .weather-button.open #weatherHumidity,
+    .weather-button.open #weatherWindLabel,
+    .weather-button.open #weatherWind {
+        display: none;
+    }
+}
+
+@media (max-width: 1100px) {
+    :root {
+        --sidebar-width: 220px;
+    }
+
+    .weather-button {
+        max-width: 132px;
+    }
+
+    .weather-button.open {
+        max-width: 320px;
+    }
+
+    .weather-button.open #weatherWindLabel,
+    .weather-button.open #weatherWind {
+        display: none;
+    }
+
+    .recommend-panel {
+        width: 500px;
+    }
+
+    .place-card {
+        width: 330px;
+    }
+}
+
+@media (max-width: 850px) {
+    .header {
+        gap: 12px;
+        padding: 0 14px;
+    }
+
+    .menu-button {
+        display: block;
+    }
+
+    .brand {
+        min-width: auto;
+    }
+
+    .brand strong {
+        font-size: 14px;
+    }
+
+    .brand small {
+        display: none;
+    }
+
+    .search-area {
+        max-width: none;
+    }
+
+    .search-area > button {
+        display: none;
+    }
+
+    .sidebar {
+        z-index: 110;
+        transform: translateX(-100%);
+        box-shadow: var(--shadow);
+    }
+
+    .sidebar.open {
+        transform: translateX(0);
+    }
+
+    .map-area {
+        left: 0;
+        margin-left: 0;
+    }
+
+    .recommend-panel {
+        width: calc(100% - 48px);
+    }
+
+    .place-list {
+        overflow-x: auto;
+        grid-template-columns: repeat(3, 190px);
+    }
+}
+
+@media (max-width: 600px) {
+    :root {
+        --header-height: 64px;
+    }
+
+    .header {
+        padding: 0 10px;
+    }
+
+    .brand span:last-child {
+        display: none;
+    }
+
+
+    .icon-button {
+        width: 40px;
+        height: 40px;
+    }
+
+    .search-area {
+        height: 41px;
+        border-radius: 13px;
+    }
+
+    .search-area input {
+        font-size: 12px;
+    }
+
+
+
+    .map-status-card {
+        left: 13px;
+        top: 64px;
+        min-width: 180px;
+    }
+
+    .map-controls {
+        right: 13px;
+        top: 64px;
+    }
+
+    .map-controls button {
+        width: 41px;
+        height: 41px;
+    }
+
+    .recommend-panel {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+    }
+
+    .route-panel,
+    .place-card {
+        left: 12px;
+        right: 12px;
+        top: 114px;
+        width: auto;
+        max-height: calc(100vh - 140px);
+        overflow-y: auto;
+    }
+
+    .legend-card {
+        right: 13px;
+        bottom: 225px;
+    }
+
+}
+
+
+/* ===== CHEESE MAP : refined brand + main menu ===== */
+.brand-logo {
+    width: 48px;
+    height: 48px;
+    display: block;
+    flex: 0 0 auto;
+    object-fit: contain;
+}
+
+
+/* 주요 메뉴 영역 */
+.menu-section {
+    margin: 0 0 22px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+
+.side-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+/* 메뉴 한 줄 */
+.side-item {
+    position: relative;
+    width: 100%;
+    height: 43px;
+    min-height: 43px;
+
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 0 12px;
+    overflow: visible;
+
+    border: 0;
+    border-radius: 13px;
+
+    color: var(--gray-600);
+    background: transparent;
+
+    text-align: left;
+    font-weight: 700;
+
+    transition:
+        color 0.18s ease,
+        background 0.18s ease;
+}
+
+/* 기존 왼쪽 강조선 제거 */
+.side-item::before {
+    display: none;
+}
+
+/* 마우스를 올렸을 때 */
+.side-item:hover {
+    color: var(--brown-dark);
+    background: #fff8d8;
+    transform: none;
+}
+
+/* 선택된 메뉴 */
+.side-item.active {
+    color: #4a3829;
+    border: 0;
+    background: #fff0b8;
+    box-shadow: none;
+}
+
+/* 메뉴 아이콘 */
+.side-icon {
+    width: 20px !important;
+    min-width: 20px;
+    height: 20px;
+
+    display: grid;
+    place-items: center;
+
+    border: 0;
+    border-radius: 0;
+
+    color: #7a441d !important;
+    background: transparent !important;
+    box-shadow: none;
+}
+
+.side-icon svg {
+    width: 18px;
+    height: 18px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.side-item.active .side-icon {
+    border: 0;
+    color: #6c3d1c !important;
+    background: transparent !important;
+}
+
+/* 메뉴 글자 영역 */
+.side-copy {
+    min-width: 0;
+    flex: 1;
+}
+
+.side-copy strong {
+    display: block;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+}
+
+/* 가까운 장소 찾기 같은 설명 숨김 */
+.side-copy small {
+    display: none;
+}
+
+
+/* 기존 아이콘 배경색 제거 */
+.side-item:not(.active) .explore-icon,
+.side-item:not(.active) .route-icon,
+.side-item:not(.active) .favorite-icon,
+.side-item:not(.active) .schedule-icon {
+    border: 0;
+    color: #7a441d !important;
+    background: transparent !important;
+}
+
+/* 다크 모드 */
+body.dark .side-item:hover {
+    color: var(--text);
+    background: rgba(246, 201, 69, 0.12);
+}
+
+body.dark .side-item.active {
+    color: var(--gray-50);
+    background: var(--yellow-dark);
+}
+
+@media (max-width: 600px) {
+    .brand-logo {
+        width: 42px;
+        height: 42px;
+    }
+}
+
+
+/* =====================================================
+   주변 추천 장소 - 실제 800m 맞춤 추천
+===================================================== */
+
+.recommend-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+#recommendRefreshButton,
+#hideRecommendButton {
+    width: 34px;
+    height: 34px;
+
+    display: grid;
+    place-items: center;
+
+    padding: 0;
+
+    border: 0;
+    border-radius: 11px;
+
+    color: #584a37;
+    background: #f2ead8;
+
+    cursor: pointer;
+
+    transition:
+        transform 0.16s ease,
+        background-color 0.16s ease;
+}
+
+#recommendRefreshButton:hover,
+#hideRecommendButton:hover {
+    transform: translateY(-1px);
+    background: #ffe599;
+}
+
+#recommendRefreshButton {
+    font-size: 17px;
+}
+
+.recommend-context {
+    margin: 5px 0 0;
+
+    color: #8b7b64;
+
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.recommend-mode {
+    position: relative;
+    z-index: 20;
+
+    margin: -2px 0 11px;
+}
+
+.recommend-mode:empty {
+    display: none;
+}
+
+.recommend-audience-selector {
+    position: relative;
+    z-index: 25;
+}
+
+.recommend-audience-trigger {
+    min-height: 34px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+
+    padding: 7px 11px;
+
+    border: 1px solid #ead49a;
+    border-radius: 999px;
+
+    color: #5b4528;
+    background: #fff4c8;
+
+    font-size: 11px;
+    font-weight: 800;
+
+    box-shadow: 0 4px 10px rgba(103, 77, 25, 0.07);
+    cursor: pointer;
+}
+
+.recommend-audience-trigger:hover {
+    border-color: #dbb54a;
+    background: #ffedaa;
+}
+
+.recommend-audience-trigger > i:first-child {
+    color: #b77f00;
+    font-size: 14px;
+}
+
+.recommend-audience-chevron {
+    color: #8b6a2f;
+    font-size: 13px;
+    transition: transform 0.18s ease;
+}
+
+.recommend-mode.open .recommend-audience-chevron {
+    transform: rotate(180deg);
+}
+
+.recommend-audience-menu {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 7px);
+    left: 0;
+
+    width: min(260px, calc(100vw - 64px));
+
+    display: grid;
+    gap: 6px;
+
+    padding: 8px;
+
+    border: 1px solid #ead8a6;
+    border-radius: 14px;
+
+    background: #fffdf7;
+    box-shadow: 0 14px 28px rgba(83, 65, 31, 0.16);
+}
+
+.recommend-audience-menu[hidden] {
+    display: none;
+}
+
+.recommend-audience-option {
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+
+    padding: 9px 10px;
+
+    border: 1px solid transparent;
+    border-radius: 11px;
+
+    color: #4b4032;
+    background: transparent;
+
+    text-align: left;
+    cursor: pointer;
+}
+
+.recommend-audience-option:hover {
+    background: #fff6d7;
+}
+
+.recommend-audience-option.active {
+    border-color: #e1bf62;
+    background: #fff1bd;
+}
+
+.recommend-audience-option-icon {
+    width: 28px;
+    height: 28px;
+
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    border-radius: 9px;
+    background: #fff6d6;
+    color: #bd8500;
+
+    font-size: 14px;
+}
+
+.recommend-audience-option[data-audience="male"] .recommend-audience-option-icon {
+    background: #eef5ff;
+    color: #3f77c4;
+}
+
+.recommend-audience-option[data-audience="female"] .recommend-audience-option-icon {
+    background: #fff0f6;
+    color: #d45a8d;
+}
+
+.recommend-audience-option-label {
+    min-width: 0;
+    flex: 1 1 auto;
+
+    color: #4d3d28;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.35;
+}
+
+.recommend-audience-option-check {
+    width: 20px;
+    height: 20px;
+
+    display: grid;
+    place-items: center;
+    flex: 0 0 auto;
+
+    color: #b98400;
+    font-size: 12px;
+}
+
+/* 기존 가로 스크롤 카드 → 세로 추천 리스트 */
+
+.recommend-panel .place-list {
+    display: grid;
+    gap: 8px;
+
+    width: 100%;
+    max-height: 286px;
+
+    padding: 0 2px 2px 0;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+}
+
+.recommend-panel .place-list::-webkit-scrollbar {
+    width: 5px;
+    height: auto;
+}
+
+.recommend-panel .place-list::-webkit-scrollbar-thumb {
+    border-radius: 99px;
+    background: #d9caa9;
+}
+
+.recommend-panel .mini-place {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    min-height: 68px;
+
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr) 20px;
+    align-items: center;
+    gap: 10px;
+
+    padding: 9px 10px;
+
+    border: 1px solid #e9dfca;
+    border-radius: 15px;
+
+    background: #fffdf8;
+
+    box-sizing: border-box;
+}
+
+.recommend-panel .mini-place:hover {
+    transform: translateY(-1px);
+
+    border-color: #efbd38;
+
+    box-shadow:
+        0 7px 15px
+        rgba(72, 51, 19, 0.09);
+}
+
+.recommend-panel .mini-image {
+    width: 48px;
+    height: 48px;
+
+    display: grid;
+    place-items: center;
+
+    border-radius: 13px;
+
+    font-size: 22px;
+}
+
+.mini-place-copy {
+    min-width: 0;
+}
+
+.mini-place-topline {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    margin-bottom: 4px;
+}
+
+.mini-place-category {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 3px;
+
+    width: auto;
+    max-width: 120px;
+
+    margin: 0 !important;
+    padding: 3px 6px;
+
+    border-radius: 999px;
+
+    font-size: 8px !important;
+    font-weight: 900;
+
+    line-height: 1;
+    color: #775e38 !important;
+    background: #f4eee1;
+}
+
+
+
+.recommend-panel .mini-place strong {
+    display: block;
+
+    overflow: hidden;
+
+    margin: 0 0 5px;
+
+    color: #40372c;
+
+    font-size: 12px;
+    line-height: 1.3;
+
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.mini-place-stats {
+    display: flex !important;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+
+    color: #8a7b67 !important;
+
+    font-size: 9px !important;
+}
+
+.mini-place-stats span {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 3px;
+
+    width: auto;
+    margin: 0 !important;
+
+    color: inherit !important;
+
+    font-size: inherit !important;
+}
+
+.mini-place-stats .ti-star-filled {
+    color: #e3a414;
+}
+
+.mini-place-arrow {
+    justify-self: end;
+
+    color: #ad9b7e;
+
+    font-size: 17px;
+}
+
+.recommend-loading,
+.recommend-empty {
+    min-height: 126px;
+
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 8px;
+
+    padding: 18px;
+
+    color: #8a7b67;
+
+    text-align: center;
+}
+
+.recommend-loading p,
+.recommend-empty small {
+    margin: 0;
+
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.recommend-empty > i {
+    color: #a8894b;
+    font-size: 27px;
+}
+
+.recommend-empty strong {
+    color: #5c4d39;
+
+    font-size: 11px;
+}
+
+.recommend-spinner {
+    width: 20px;
+    height: 20px;
+
+    border: 2px solid #eadfc9;
+    border-top-color: #dba91c;
+    border-radius: 50%;
+
+    animation:
+        recommendSpin
+        0.75s
+        linear
+        infinite;
+}
+
+@keyframes recommendSpin {
+    to {
+        transform:
+            rotate(360deg);
+    }
+}
+
+
+/* 접힘 상태 */
+
+.recommend-panel.collapsed {
+    width: 245px;
+}
+
+.recommend-panel.collapsed .recommend-context,
+.recommend-panel.collapsed .recommend-mode,
+.recommend-panel.collapsed .place-list,
+.recommend-panel.collapsed #recommendRefreshButton {
+    display: none;
+}
+
+
+/* 다크모드 */
+
+body.dark .recommend-mode {
+    color: #f0d27a;
+    border-color: #5d5130;
+    background: #332d1d;
+}
+
+body.dark .recommend-panel .mini-place {
+    color: #f6edda;
+    border-color: #50493e;
+    background: #27241f;
+}
+
+body.dark .recommend-panel .mini-place strong,
+body.dark .recommend-empty strong {
+    color: #fff4cf;
+}
+
+body.dark .mini-place-category {
+    color: #e4d4b5 !important;
+    background: #3c3831;
+}
+
+
+body.dark #recommendRefreshButton,
+body.dark #hideRecommendButton {
+    color: #f6e8c9;
+    background: #3c382f;
+}
+body.dark .side-item {
+    color: var(--gray-600);
+}
+
+body.dark .side-copy strong {
+    color: inherit;
+}
+
+
+
+/* 모바일 */
+
+@media (max-width: 620px) {
+    .recommend-panel {
+        width: min(
+            390px,
+            calc(100vw - 36px)
+        );
+    }
+
+    .recommend-panel .place-list {
+        max-height: 245px;
+    }
+}
+
+
+/* 추천 패널 가시성 보정 */
+.recommend-panel:not(.collapsed) { min-height: 108px; }
+.recommend-panel:not(.collapsed) { height: auto !important; max-height: min(470px, calc(100vh - 110px)); }
+.recommend-panel:not(.collapsed) .recommend-context { display: block !important; }
+.recommend-panel:not(.collapsed) .recommend-mode { display: inline-flex; }
+.recommend-panel:not(.collapsed) .place-list { display: grid !important; visibility: visible !important; opacity: 1 !important; }
+.recommend-panel:not(.collapsed) #recommendRefreshButton { display: grid !important; }
+.recommend-title-area { min-width: 0; }
+
+
+
+/* =====================================================
+   다크모드 선택 상태 통일
+   - 사이드 메뉴와 카테고리의 선택 색상을 동일하게 사용
+   - 하드코딩 색상 없이 기존 테마 변수만 사용
+===================================================== */
+
+body.dark .sidebar .side-menu .side-item:not(.active),
+body.dark .sidebar .side-menu .side-item:not(.active) .side-copy strong,
+body.dark .sidebar .side-menu .side-item:not(.active) .side-icon {
+    color: var(--gray-600) !important;
+}
+
+body.dark .sidebar .side-menu .side-item.active,
+body.dark .category-item.active {
+    color: var(--gray-50) !important;
+    background: var(--yellow-dark) !important;
+}
+
+body.dark .sidebar .side-menu .side-item.active .side-copy strong,
+body.dark .sidebar .side-menu .side-item.active .side-icon,
+body.dark .category-item.active .category-icon {
+    color: var(--gray-50) !important;
+}
+
+body.dark .sidebar .side-menu .side-item.active .side-icon svg {
+    color: var(--gray-50) !important;
+    stroke: currentColor !important;
+}
+
+
+/* =====================================================
+   AI 일정 결과 패널
+===================================================== */
+.recommend-panel.schedule-panel {
+    top: 94px;
+    bottom: auto;
+    z-index: 5;
+    width: 390px;
+    max-height: calc(100% - 134px) !important;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+}
+.schedule-panel::before, .schedule-panel > * { flex: none; }
+
+.schedule-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.schedule-head small { color: var(--cheese-deep, #dfa818); font-size: 10px; font-weight: 900; letter-spacing: .16em; }
+.schedule-head h2 { margin: 3px 0 6px; color: #40372c; font-size: 19px; line-height: 1.25; }
+.schedule-head p { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; color: #8a7d6a; font-size: 12px; font-weight: 700; }
+.schedule-head p span { display: inline-flex; align-items: center; gap: 4px; }
+
+.schedule-close {
+    flex: 0 0 34px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #e6dcc8;
+    border-radius: 11px;
+    color: #6b5d48;
+    background: #fff;
+    font-size: 17px;
+    cursor: pointer;
+    transition: background .16s ease, border-color .16s ease;
+}
+.schedule-close:hover { border-color: #dfa818; background: #fff6d8; }
+
+.schedule-days { display: flex; gap: 2px; margin: 14px 0 4px; padding: 4px; border-radius: 13px; background: #f4eddf; overflow-x: auto; }
+.schedule-days button {
+    flex: 1 0 auto;
+    padding: 7px 6px; /* 최대 7일차까지 한 줄에 */
+    border: 0;
+    border-radius: 10px;
+    color: #7a6c57;
+    background: transparent;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.schedule-days button.active { color: #40372c; background: #f6c945; box-shadow: 0 2px 6px rgba(120, 90, 20, .18); }
+
+/* 제목과 일차 탭은 고정하고 장소만 스크롤 */
+.schedule-panel > .schedule-timeline { flex: 0 1 auto; list-style: none; margin: 12px -12px 0 0; padding: 0 12px 0 0; overflow-y: auto; overscroll-behavior: contain; } /* 스크롤바는 카드 밖 패널 여백에 */
+.schedule-panel, .schedule-timeline { scrollbar-width: thin; scrollbar-color: #d8b85c transparent; } /* 터치 화면, Firefox */
+@media (hover: hover) {
+    .schedule-panel > .schedule-timeline { padding-right: 6px; scrollbar-gutter: stable; }
+    @supports selector(::-webkit-scrollbar) {
+        .schedule-panel, .schedule-timeline { scrollbar-width: auto; scrollbar-color: auto; } /* 값이 있으면 아래 모양이 무시된다 */
+    }
+    :is(.schedule-panel, .schedule-timeline)::-webkit-scrollbar { width: 6px; }
+    :is(.schedule-panel, .schedule-timeline)::-webkit-scrollbar-thumb { border-radius: 999px; background: #d8b85c; }
+    :is(.schedule-panel, .schedule-timeline)::-webkit-scrollbar-thumb:hover { background: #c99f35; }
+}
+@media (max-height: 500px) {
+    .schedule-panel > .schedule-timeline { flex: none; } /* 가로로 눕힌 휴대폰: 목록 자리가 거의 없어 패널째 스크롤 */
+}
+.schedule-stop {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 11px 12px;
+    border: 1px solid #eee5d3;
+    border-radius: 14px;
+    background: #fff;
+}
+.schedule-stop span {
+    flex: 0 0 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: #e8a317;
+    font-size: 12px;
+    font-weight: 900;
+}
+.schedule-stop strong { min-width: 0; color: #40372c; font-size: 14px; line-height: 1.35; }
+
+.schedule-leg {
+    width: calc(100% - 24px);
+    margin: 0 0 0 24px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 10px 9px 16px;
+    border: 0;
+    border-left: 2px dashed #e8c773;
+    color: #8a7d6a;
+    background: none;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+}
+.schedule-leg span { flex: 1; min-width: 0; }
+.schedule-leg em { flex: none; padding: 2px 8px; border-radius: 999px; color: #6b4e0e; background: #fff1c2; font-style: normal; font-weight: 800; }
+.schedule-leg:hover, .schedule-leg.active { color: #40372c; border-left-color: #e8a317; }
+.schedule-leg:hover i, .schedule-leg.active i { color: #e8a317; }
+
+.schedule-excluded { margin-top: 14px; padding: 12px 13px; border-radius: 13px; background: #fbf3e4; font-size: 12px; }
+.schedule-excluded strong { display: flex; align-items: center; gap: 5px; margin-bottom: 6px; color: #a5641b; }
+.schedule-excluded p { margin: 4px 0 0; color: #7a6c57; line-height: 1.45; }
+.schedule-excluded b { color: #40372c; }
+
+body.dark .schedule-head h2, body.dark .schedule-stop strong, body.dark .schedule-excluded b { color: #f3ead8; }
+body.dark .schedule-close, body.dark .schedule-stop { border-color: #4a4740; color: #e8dcc4; background: #2a2722; }
+body.dark .schedule-days, body.dark .schedule-excluded { background: #24211c; }
+body.dark .schedule-days button { color: #b9ad97; }
+body.dark .schedule-days button.active { color: #2a2416; }
+body.dark .schedule-leg, body.dark .schedule-excluded p { color: #b9ad97; }
+body.dark .schedule-leg:hover, body.dark .schedule-leg.active { color: #f3ead8; }
+body.dark .schedule-leg em { color: #f6d77a; background: #3a3322; }
+.schedule-leg-detail { margin: 2px 0 8px 24px; padding: 6px 0 6px 14px; border-left: 2px solid #e8a317; }
+.schedule-stop > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.schedule-stop small { color: #8a7d6a; font-size: 11px; font-weight: 700; }
+.schedule-stop.lodging { background: #fff8df; border-color: #f0d98c; }
+.schedule-stop.lodging > span { background: #40372c; }
+.schedule-stay { display: flex; align-items: center; gap: 4px; color: #8a7d6a; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.schedule-stay input { width: 52px; padding: 4px 6px; border: 1px solid #e6dcc8; border-radius: 8px; color: #40372c; background: #fffefb; font: inherit; text-align: right; }
+.schedule-stay input:focus { outline: none; border-color: #dfa818; }
+body.dark .schedule-stop.lodging { background: #3a3322; border-color: #6b5a2c; }
+body.dark .schedule-stay input { color: #f3ead8; border-color: #4a4740; background: #24211c; }
+
+.schedule-stop small.schedule-hours-unknown { color: #c0782a; }
+.schedule-stop small.schedule-wait { color: #9a7b2f; }
+.schedule-head p span.schedule-theme-badge { padding: 2px 8px; border-radius: 999px; background: #fff1c7; color: #9a6a00; }
+body.dark .schedule-head p span.schedule-theme-badge { background: #3a3220; color: #f2c45a; }
+
+/* 검색 결과 목록 (추천 장소 패널 모양을 그대로 쓴다) */
+.recommend-panel.search-results .place-list { grid-template-columns: minmax(0, 1fr) !important; }
+.search-results .mini-place { width: 100% !important; min-width: 0 !important; font: inherit; text-align: left; cursor: pointer; }
+.search-results .mini-place-copy > * { display: block; }
+.search-results .mini-place-stats span { display: block !important; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -36,6 +36,10 @@ public class Group {
     @Column(name = "cloneCount")
     private Long cloneCount = 0L;
 
+    // 주인이 공유를 누른 그룹만 다른 회원이 조회·복제할 수 있다
+    @Column(columnDefinition = "boolean not null default false")
+    private boolean shared;
+
     @Builder
     private Group(
             Long groupId,
@@ -59,6 +63,10 @@ public class Group {
         if(groupName!=null){
             this.groupName=groupName;
         }
+    }
+
+    public void share(){
+        this.shared = true;
     }
 
     public void increaseCloneCount(){

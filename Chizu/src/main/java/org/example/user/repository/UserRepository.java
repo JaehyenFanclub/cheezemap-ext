@@ -9,6 +9,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
 
     boolean existsByEmailAndDeletedFalse(String email);
 
+    boolean existsByEmailIgnoreCaseAndDeletedFalse(String email);
+
     boolean existsByUserNicknameAndDeletedFalse(String userNickname);
 
     boolean existsByPhoneAndDeletedFalse(String phone);

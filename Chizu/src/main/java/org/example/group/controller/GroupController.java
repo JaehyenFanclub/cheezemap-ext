@@ -36,12 +36,13 @@ public class GroupController {
 
     @Operation(
             summary = "그룹 조회",
-            description = "경로에서 groupId를 받아서 그룹의 정보를 반환합니다."
+            description = "본인 그룹이거나 공유된 그룹의 정보를 반환합니다."
     )
     @GetMapping("/{groupId}")
     @ResponseStatus(HttpStatus.OK)
-    public GetResponseDto getGroupDetail(@PathVariable("groupId") Long groupId){
-        return groupService.getGroupDetail(groupId);
+    public GetResponseDto getGroupDetail(@PathVariable("groupId") Long groupId,
+                                          @RequestHeader(JwtAuthenticationFilter.TOKEN_HEADER) String token){
+        return groupService.getGroupDetail(groupId, token);
     }
 
     @Operation(
@@ -60,8 +61,9 @@ public class GroupController {
     )
     @GetMapping("/{groupId}/share")
     @ResponseStatus(HttpStatus.OK)
-    public ShareResponseDto shareGroup(@PathVariable("groupId") Long groupId){
-        return groupService.shareGroup(groupId);
+    public ShareResponseDto shareGroup(@PathVariable("groupId") Long groupId,
+                                          @RequestHeader(JwtAuthenticationFilter.TOKEN_HEADER) String token){
+        return groupService.shareGroup(groupId, token);
     }
 
     @Operation(
@@ -79,7 +81,7 @@ public class GroupController {
 
     @Operation(
             summary = "그룹에서 장소 추가",
-            description = "토큰을 받아서 유저를 확인 후 본인 소유그룹에 장소를 추가합니다."
+            description = "토큰을 받아서 유저를 확인 후 본인 소유그룹에 장소를 추가합니다. 이미 있는 장소면 메모만 바꿉니다."
     )
     @PostMapping("/{groupId}/addPlace")
     @ResponseStatus(HttpStatus.CREATED)
@@ -106,7 +108,7 @@ public class GroupController {
 
     @Operation(
             summary = "그룹 수정",
-            description = "토큰을 받아서 유저를 확인 후 그룹의 이름, 내용, 생성일(수정시 현재 시각)을 수정합니다."
+            description = "토큰을 받아서 유저를 확인 후 그룹의 이름, 메모, 날짜를 수정합니다."
     )
     @PutMapping("/{groupId}/update")
     @ResponseStatus(HttpStatus.OK)

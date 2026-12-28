@@ -38,6 +38,10 @@ public class GooglePlaceResponseDTO {
     @JsonProperty("userRatingCount")
     private Integer userRatingCount;
 
+    // 영업시간 원본 JSON (periods). 장소를 처음 저장할 때 Place.openingHours로 옮긴다
+    @JsonProperty("regularOpeningHours")
+    private java.util.Map<String, Object> regularOpeningHours; // JsonNode는 RestTemplate(Jackson 3)이 만들지 못해 Map으로 받는다
+
     @Getter
     @Setter
     @NoArgsConstructor

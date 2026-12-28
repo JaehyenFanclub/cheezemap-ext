@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -35,6 +36,12 @@ public class GlobalExceptionHandler {
         return message.contains("유효하지 않은 토큰")
                 || message.contains("이미 로그아웃된 토큰")
                 || message.contains("토큰은 필수");
+    }
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<MsgResponse> handleResponseStatus(ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode())
+                .body(new MsgResponse(ex.getReason(), String.valueOf(ex.getStatusCode().value())));
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)

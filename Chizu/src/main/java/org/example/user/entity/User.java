@@ -67,6 +67,10 @@ public class User extends BaseEntity {
     @Column(name = "provider_id")
     private String providerId;
 
+    // 비밀번호를 바꿀 때마다 올린다. 토큰에 적힌 값과 다르면 그 토큰은 쓸 수 없다
+    @Column(columnDefinition = "integer not null default 0")
+    private int tokenVersion;
+
     @Builder
     private User(
             String userName,
@@ -135,6 +139,7 @@ public class User extends BaseEntity {
 
     public void updatePassword(String encodedPassword) {
         this.password = encodedPassword;
+        this.tokenVersion++;
     }
 
     public void withdraw(String encodedRandomPassword) {

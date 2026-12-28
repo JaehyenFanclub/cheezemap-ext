@@ -6,7 +6,6 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.example.autoPlace.Entity.AutoPlace;
-import org.example.autoPlace.Entity.AutoPlacePhoto;
 import org.example.place.domain.Place;
 
 import java.time.LocalTime;
@@ -41,10 +40,10 @@ public class AutoPlaceResponseDto {
 
     private List<String> photoUrls;
 
-    public static AutoPlaceResponseDto fromEntity(AutoPlace autoPlace, Place place) {
+    public static AutoPlaceResponseDto fromEntity(AutoPlace autoPlace, Place place, String browserKey) {
         List<String> photoUrls = (autoPlace != null && autoPlace.getPhotos() != null)
                 ? autoPlace.getPhotos().stream()
-                .map(AutoPlacePhoto::getPhotoUrl)
+                .map(photo -> photo.getPhotoUrl().replaceAll("key=[^&]*", "key=" + browserKey)) // 예전에 키까지 저장한 주소도 바꾼다
                 .collect(Collectors.toList())
                 : Collections.emptyList();
 

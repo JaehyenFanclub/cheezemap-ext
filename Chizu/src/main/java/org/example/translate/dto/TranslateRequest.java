@@ -2,6 +2,7 @@ package org.example.translate.dto;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -13,6 +14,7 @@ import lombok.Setter;
 public class TranslateRequest {
 
     @NotBlank(message = "번역할 텍스트는 필수입니다.")
+    @Size(max = 2000, message = "번역할 텍스트는 2000자 이하여야 합니다.")
     @Schema(description = "번역할 원문", example = "치즈가 맛있어요.")
     private String text;
 

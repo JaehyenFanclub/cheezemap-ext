@@ -24,10 +24,20 @@ services:
       NAVITIME_API_KEY: ${NAVITIME_API_KEY:-}
       OAUTH2_GOOGLE_CLIENT_ID: ${OAUTH2_GOOGLE_CLIENT_ID:-}
       OAUTH2_GOOGLE_CLIENT_SECRET: ${OAUTH2_GOOGLE_CLIENT_SECRET:-}
-      OAUTH2_GOOGLE_REDIRECT_URI: ${OAUTH2_GOOGLE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/google}
+      OAUTH2_GOOGLE_REDIRECT_URI: ${OAUTH2_GOOGLE_REDIRECT_URI:-http://localhost:${WEB_PORT:-3000}/login/oauth2/code/google}
       OAUTH2_NAVER_CLIENT_ID: ${OAUTH2_NAVER_CLIENT_ID:-}
       OAUTH2_NAVER_CLIENT_SECRET: ${OAUTH2_NAVER_CLIENT_SECRET:-}
-      OAUTH2_NAVER_REDIRECT_URI: ${OAUTH2_NAVER_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/naver}
+      OAUTH2_NAVER_REDIRECT_URI: ${OAUTH2_NAVER_REDIRECT_URI:-http://localhost:${WEB_PORT:-3000}/login/oauth2/code/naver}
       OAUTH2_LINE_CLIENT_ID: ${OAUTH2_LINE_CLIENT_ID:-}
       OAUTH2_LINE_CLIENT_SECRET: ${OAUTH2_LINE_CLIENT_SECRET:-}
-      OAUTH2_LINE_REDIRECT_URI: ${OAUTH2_LINE_REDIRECT_URI:-http://localhost:8080/login/oauth2/code/line}
+      OAUTH2_LINE_REDIRECT_URI: ${OAUTH2_LINE_REDIRECT_URI:-http://localhost:${WEB_PORT:-3000}/login/oauth2/code/line}
+
+  web:
+    build:
+      context: ./frontend
+    container_name: cheezemap-web
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "${WEB_PORT:-3000}:80"

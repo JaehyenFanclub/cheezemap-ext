@@ -25,12 +25,21 @@ public class PlaceGroup {
     @JoinColumn(name = "placeId", nullable = false)
     private Place place;
 
+    @Column(name = "memo")
+    private String memo;
+
     @Builder
     public PlaceGroup(
             Place place,
-            Group group
+            Group group,
+            String memo
     ){
         this.place=place;
         this.group=group;
+        this.memo=memo;
+    }
+
+    public void updateMemo(String memo){
+        this.memo=memo;
     }
 }

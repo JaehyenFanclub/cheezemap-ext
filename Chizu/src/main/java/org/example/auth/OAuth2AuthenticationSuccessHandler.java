@@ -7,6 +7,8 @@ import java.io.IOException;
 import org.example.auth.service.SocialLoginService;
 import org.example.user.dto.LoginResponse;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.stereotype.Component;
@@ -34,22 +36,20 @@ public class OAuth2AuthenticationSuccessHandler extends SimpleUrlAuthenticationS
             HttpServletResponse response,
             Authentication authentication
     ) throws IOException {
-        clearAuthenticationAttributes(request);
+        // 로그인 상태는 JWT로만 유지하므로 OAuth2 진행용 세션은 끊는다
+        if (request.getSession(false) != null) {
+            request.getSession(false).invalidate();
+        }
 
         try {
             String registrationId = OAuth2RedirectSupport.extractRegistrationId(request);
             LoginResponse loginResponse = socialLoginService.loginFromOAuth(authentication, registrationId);
 
-            getRedirectStrategy().sendRedirect(
-                    request,
-                    response,
-                    OAuth2RedirectSupport.buildRedirectUri(
-                            request,
-                            successRedirectUri,
-                            "token",
-                            loginResponse.token()
-                    )
-            );
+            // URL에 넣으면 접속 로그와 방문 기록에 남는다. 프론트가 읽고 바로 지우는 쿠키로 준다
+            response.addHeader(HttpHeaders.SET_COOKIE, ResponseCookie.from("oauth_token", loginResponse.token())
+                    .path("/").maxAge(60).sameSite("Lax").secure(request.isSecure()).build().toString());
+            getRedirectStrategy().sendRedirect(request, response,
+                    OAuth2RedirectSupport.resolveRedirectUri(request, successRedirectUri));
         } catch (RuntimeException ex) {
             getRedirectStrategy().sendRedirect(
                     request,

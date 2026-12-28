@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/public")
 public class ClientConfigController {
 
-    @Value("${google.api.key:}")
+    @Value("${google.browser.api.key:}")
     private String googleApiKey;
 
     @GetMapping("/config")

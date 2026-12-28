@@ -16,11 +16,13 @@ import org.example.user.entity.User;
 import org.example.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
-import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RequiredArgsConstructor
 @Service
@@ -47,19 +49,23 @@ public class GroupService {
     }
 
     @Transactional(readOnly = true)
-    public GetResponseDto getGroupDetail(Long groupId){
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
+    public GetResponseDto getGroupDetail(Long groupId, String token){
+        Group group = findReadableGroup(groupId, token);
         List<PlaceGroup> places = placeGroupRepository.findByGroupId(groupId);
         List<Long> placeIds = new ArrayList<>();
+        Map<Long, String> placeMemos = new HashMap<>();
         for (PlaceGroup placeGroup : places) {
             placeIds.add(placeGroup.getPlace().getPlaceId());
+            if (placeGroup.getMemo() != null) {
+                placeMemos.put(placeGroup.getPlace().getPlaceId(), placeGroup.getMemo());
+            }
         }
         return new GetResponseDto(
                 group.getGroupDate(),
                 group.getGroupMemo(),
                 group.getGroupName(),
                 placeIds,
+                placeMemos,
                 group.getCloneCount()
         );
     }
@@ -74,9 +80,13 @@ public class GroupService {
         return new GetGroupsResponseDto(groupIds);
     }
 
-    public ShareResponseDto shareGroup(Long groupId){
+    @Transactional
+    public ShareResponseDto shareGroup(Long groupId, String token){
+        User user = findUserByToken(token);
         Group group = groupRepository.findById(groupId)
+                .filter(g -> g.getUser().getId().equals(user.getId()))
                 .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
+        group.share();
 
         String message = group.getGroupName()+"의 공유를 성공했습니다!";
         String url = ServletUriComponentsBuilder.fromCurrentContextPath()
@@ -88,29 +98,19 @@ public class GroupService {
         );
     }
 
-//    그룹이 존재하는지 살피고 존재한다면 사용자로부터 값을 입력받아 복제
+//    그룹이 존재하는지 살피고 존재한다면 사용자로부터 값을 입력받아 복제 (비운 칸은 원본 값)
     @Transactional
     public MsgResponse cloneGroup(Long groupId, String token, CloneGroupDto request){
-        Group group = groupRepository.findById(groupId)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
-        LocalDateTime now = LocalDateTime.now();
-        String groupMemo= request.groupMemo();
-        if(groupMemo != null && groupMemo.isBlank()){
-            groupMemo=group.getGroupMemo();
-        }
-        String groupName= request.groupName();
-        if(groupName != null && groupName.isBlank()){
-            groupName=group.getGroupName();
-        }
+        Group group = findReadableGroup(groupId, token);
         CreateGroupDto createGroupDto = new CreateGroupDto(
-                now,
-                groupMemo,
-                groupName
+                request.groupDate() == null ? group.getGroupDate() : request.groupDate(),
+                StringUtils.hasText(request.groupMemo()) ? request.groupMemo() : group.getGroupMemo(),
+                StringUtils.hasText(request.groupName()) ? request.groupName() : group.getGroupName()
         );
         Group cloneGroup = groupRepository.findByGroupId(createGroup(token, createGroupDto).groupId());
         List<PlaceGroup> places = placeGroupRepository.findByGroupId(groupId);
         for (PlaceGroup place : places) {
-            placeGroupService.addPlace(token, new AddPlaceDto(place.getPlace().getPlaceId(), cloneGroup.getGroupId()), true);
+            placeGroupService.addPlace(token, new AddPlaceDto(place.getPlace().getPlaceId(), cloneGroup.getGroupId(), place.getMemo()), true);
         }
         group.increaseCloneCount();
         String message = cloneGroup.getGroupName()+"이 성공적으로 복제되었습니다!";
@@ -125,17 +125,8 @@ public class GroupService {
         if(!group.getUser().getId().equals(user.getId())){
             throw new IllegalArgumentException("본인이 가진 그룹만 수정할 수 있습니다.");
         }
-        LocalDateTime now = LocalDateTime.now();
-        String groupMemo= request.groupMemo();
-        if(groupMemo != null && groupMemo.isBlank()){
-            groupMemo=group.getGroupMemo();
-        }
-        String groupName= request.groupName();
-        if(groupName != null && groupName.isBlank()){
-            groupName=group.getGroupName();
-        }
-        group.update(now, groupMemo, groupName);
-        String message = groupName+"의 수정이 완료되었습니다!";
+        group.update(request.groupDate(), request.groupMemo(), request.groupName());
+        String message = group.getGroupName()+"의 수정이 완료되었습니다!";
         return new MsgResponse(message, "200");
     }
 
@@ -154,6 +145,14 @@ public class GroupService {
         String message = group.getGroupName()+"의 삭제가 완료되었습니다!";
         groupRepository.delete(group);
         return new MsgResponse(message, "200");
+    }
+
+//    본인 그룹이거나 공유된 그룹만. 아니면 존재 여부도 알려주지 않는다
+    private Group findReadableGroup(Long groupId, String token) {
+        User user = findUserByToken(token);
+        return groupRepository.findById(groupId)
+                .filter(g -> g.isShared() || g.getUser().getId().equals(user.getId()))
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 그룹입니다."));
     }
 
 //    토큰검증 기능은 복붙
