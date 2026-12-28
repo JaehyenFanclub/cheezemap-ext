@@ -38,7 +38,7 @@ public class EmailVerificationService {
     private final StringRedisTemplate redis;
     private final SecureRandom random = new SecureRandom();
 
-    @Value("${spring.mail.username:}")
+    @Value("${MAIL_FROM:${spring.mail.username:}}")
     private String from;
 
     // 언어 코드 → {제목, 본문}. 프론트 i18n의 ko/ja/en과 맞춘다.
