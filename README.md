@@ -15,7 +15,7 @@
 
 설계 단계에서는 단순한 장소 검색 서비스를 넘어 **개인화된 장소 추천**과 **사용자 간의 경험 공유**에 중점을 두었습니다. 사용자의 좋아요·즐겨찾기·리뷰·그룹 활동과 연령·성별 등의 사용자 세그먼트 데이터를 활용해 개인의 취향에 맞는 주변 장소를 추천하고, 그룹과 리뷰, 메시지 기능을 통해 함께 방문할 장소를 계획하고 경험을 공유할 수 있도록 구성했습니다.
 
-관심 있는 장소를 저장하고 그룹으로 공유하는 것부터 리뷰와 메시지를 통한 사용자 간 소통, 개인화된 장소 추천, 대중교통 경로 탐색 및 번역 기능까지 하나의 서비스 흐름으로 연결하여 장소 탐색부터 방문 계획과 경험 공유까지 지원하도록 구현했습니다.
+관심 있는 장소를 저장하고 그룹으로 공유하는 것부터 리뷰와 메시지를 통한 사용자 간 소통, 개인화된 장소 추천, AI 여행 일정 제안, 경로 탐색 및 번역 기능까지 하나의 서비스 흐름으로 연결하여 장소 탐색부터 방문 계획과 경험 공유까지 지원하도록 구현했습니다.
 
 - [ERD](https://www.erdcloud.com/d/g47ek3tiHtyLd5HNY)
 - [API 명세서](https://app.notion.com/p/be6fac4c960783bb85188138d1710d4c?v=3e1fac4c9607837c83250868f457399a)
@@ -27,7 +27,7 @@
 | <div align="center">김태일<br>[kimkkorry](https://github.com/kimkkorry)</div><div align="center"> | <div align="center">한규원<br>[akaneblue](https://github.com/akaneblue)</div> | <div align="center">한재헌<br>[woolee1209-png](https://github.com/woolee1209-png)</div> |
 | :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- | :---------------------------------------------------------------------------- |
 | <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> | <div align="center"><img src="docimg/hangw.png" width=150 /></div> | <div align="center"><img src="https://via.placeholder.com/150" width=150 /></div> |
-| <div align="center">`공통`<br>DB 설계<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`장소 수집`<br>Google Places API(New) 연동·다단계 Fallback·AutoPlace<br>`장소 관리`<br>외부 Google ID·내부 placeId 분리·Stripe Lock 동시성 제어<br>`메뉴`<br>Place 종속 메뉴 CRUD·이미지 Multipart 업로드<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD</div> | <div align="center">`공통`<br>저장소 운영<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`인증/인가`<br>JWT·회원관리·Blacklist 로그아웃<br>Google/Naver/LINE OAuth2 통합<br>`리뷰`<br>CRUD·이미지·좋아요 / 추천 데이터 연동<br>`추천`<br>행동·세그먼트·통계 기반 개인화 랭킹<br>`경로`<br>NAVITIME 대중교통 API Backend Proxy<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD</div> | <div align="center">`프론트엔드`<br>지도 UI 구현<br>Google Maps API 연동<br>카테고리별 지도 필터링<br>장소 검색 및 상세 정보 UI<br>Google Directions 경로 안내<br>Wikimedia 이미지 Fallback<br>`사용자 UI`<br>회원가입·로그인<br>마이페이지<br>리뷰·좋아요·즐겨찾기<br>그룹 관리 화면<br>`UI/UX`<br>다크모드·날씨 카드<br>한국어·일본어 전환</div> |
+| <div align="center">`공통`<br>DB 설계<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`장소 수집`<br>Google Places API(New) 연동·다단계 Fallback·AutoPlace<br>`장소 관리`<br>외부 Google ID·내부 placeId 분리·Stripe Lock 동시성 제어<br>`메뉴`<br>Place 종속 메뉴 CRUD·이미지 Multipart 업로드<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD</div> | <div align="center">`공통`<br>저장소 운영<br>PR 리뷰·머지<br>`협업`<br>브랜치 관리<br>`인증/인가`<br>JWT·회원관리·Blacklist 로그아웃<br>Google/Naver/LINE OAuth2 통합<br>이메일 인증·로그인 시도 제한<br>`리뷰`<br>CRUD·이미지·좋아요 / 추천 데이터 연동<br>`추천`<br>행동·세그먼트·통계 기반 개인화 랭킹<br>`경로`<br>NAVITIME 대중교통 API Backend Proxy<br>`AI 일정`<br>Gemini 기반 여행 일정 제안<br>`프론트엔드`<br>정적 HTML/JS → React 전환<br>`인프라`<br>Docker·GHCR·GitHub Actions CI/CD<br>Render 배포 전환</div> | <div align="center">`프론트엔드`<br>지도 UI 구현<br>Google Maps API 연동<br>카테고리별 지도 필터링<br>장소 검색 및 상세 정보 UI<br>Google Directions 경로 안내<br>Wikimedia 이미지 Fallback<br>`사용자 UI`<br>회원가입·로그인<br>마이페이지<br>리뷰·좋아요·즐겨찾기<br>그룹 관리 화면<br>`UI/UX`<br>다크모드·날씨 카드<br>한국어·일본어 전환</div> |
 
 ## 🚀 기술 스택
 
@@ -35,13 +35,13 @@ Category | Stack
 --- | --- |
 Language | ![Java](https://img.shields.io/badge/java%2017-007396?style=for-the-badge&logo=java&logoColor=white)
 IDE | ![intellij-idea](https://img.shields.io/badge/intellij%20idea-000000?style=for-the-badge&logo=intellijidea&logoColor=white)
-Framework | ![Spring Boot](https://img.shields.io/badge/Spring%20Boot%204.1.0-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+Framework | ![Spring Boot](https://img.shields.io/badge/Spring%20Boot%204.1.4-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
 Build Tool | ![gradle](https://img.shields.io/badge/gradle-02303A?style=for-the-badge&logo=gradle&logoColor=white)
-Database | ![MySQL](https://img.shields.io/badge/mysql%208.4-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-Library | ![Spring Security](https://img.shields.io/badge/spring%20security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white) ![JPA](https://img.shields.io/badge/JPA-6DB33F?style=for-the-badge) ![Thymeleaf](https://img.shields.io/badge/thymeleaf-005F0F?style=for-the-badge&logo=thymeleaf&logoColor=white) ![Lombok](https://img.shields.io/badge/lombok-BC3A2C?style=for-the-badge) ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
-API | ![Swagger](https://img.shields.io/badge/springdoc%20openapi-85EA2D?style=for-the-badge&logo=swagger&logoColor=black) ![Google Maps](https://img.shields.io/badge/google%20maps-4285F4?style=for-the-badge&logo=googlemaps&logoColor=white) ![Google Places](https://img.shields.io/badge/google%20places%20api-EA4335?style=for-the-badge&logo=google&logoColor=white) ![OAuth2](https://img.shields.io/badge/oauth2-000000?style=for-the-badge) ![NAVITIME](https://img.shields.io/badge/NAVITIME-0066FF?style=for-the-badge) ![Google Translate](https://img.shields.io/badge/google%20translate-4285F4?style=for-the-badge&logo=googletranslate&logoColor=white)
-Frontend | ![HTML5](https://img.shields.io/badge/html5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-Infra | ![Docker](https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) ![GHCR](https://img.shields.io/badge/ghcr-000000?style=for-the-badge&logo=github&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github%20actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
+Database | ![PostgreSQL](https://img.shields.io/badge/postgresql%2018-4169E1?style=for-the-badge&logo=postgresql&logoColor=white) ![Redis](https://img.shields.io/badge/redis-FF4438?style=for-the-badge&logo=redis&logoColor=white)
+Library | ![Spring Security](https://img.shields.io/badge/spring%20security-6DB33F?style=for-the-badge&logo=springsecurity&logoColor=white) ![JPA](https://img.shields.io/badge/JPA-6DB33F?style=for-the-badge) ![Lombok](https://img.shields.io/badge/lombok-BC3A2C?style=for-the-badge) ![JWT](https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white)
+API | ![Swagger](https://img.shields.io/badge/springdoc%20openapi-85EA2D?style=for-the-badge&logo=swagger&logoColor=black) ![Google Maps](https://img.shields.io/badge/google%20maps-4285F4?style=for-the-badge&logo=googlemaps&logoColor=white) ![Google Places](https://img.shields.io/badge/google%20places%20api-EA4335?style=for-the-badge&logo=google&logoColor=white) ![OAuth2](https://img.shields.io/badge/oauth2-000000?style=for-the-badge) ![NAVITIME](https://img.shields.io/badge/NAVITIME-0066FF?style=for-the-badge) ![Google Translate](https://img.shields.io/badge/google%20translate-4285F4?style=for-the-badge&logo=googletranslate&logoColor=white) ![Gemini](https://img.shields.io/badge/gemini-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
+Frontend | ![React](https://img.shields.io/badge/react%2019-61DAFB?style=for-the-badge&logo=react&logoColor=black) ![Vite](https://img.shields.io/badge/vite%207-646CFF?style=for-the-badge&logo=vite&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+Infra | ![Docker](https://img.shields.io/badge/docker-2496ED?style=for-the-badge&logo=docker&logoColor=white) ![Render](https://img.shields.io/badge/render-000000?style=for-the-badge&logo=render&logoColor=white) ![nginx](https://img.shields.io/badge/nginx-009639?style=for-the-badge&logo=nginx&logoColor=white)
 Tools | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=GitHub&logoColor=white) ![git](https://img.shields.io/badge/git-F05032?style=for-the-badge&logo=git&logoColor=white)
 
 <details>
@@ -49,7 +49,7 @@ Tools | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge
 <div markdown="1">
   <br/>
   <details>
-  <summary><strong> 1️⃣ Spring Boot 4.1.0</strong></summary>
+  <summary><strong> 1️⃣ Spring Boot 4.1.4</strong></summary>
     <div markdown="1">
 
     1. 스타터 의존성으로 웹·보안·JPA를 빠르게 구성할 수 있습니다.
@@ -60,13 +60,14 @@ Tools | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge
   </details>
 
   <details>
-  <summary><strong> 2️⃣ MySQL</strong></summary>
+  <summary><strong> 2️⃣ PostgreSQL & Redis</strong></summary>
     <div markdown="1">
 
     1. 장소·리뷰·그룹 등 관계형 데이터가 많아 RDB가 적합합니다.
-    2. 로컬에서 `cheezemap_db`를 바로 띄워 개발할 수 있습니다.
+    2. Render가 PostgreSQL과 Redis 호환 Key Value를 함께 제공해 `render.yaml` 하나로 연결할 수 있습니다.
     3. JPA `ddl-auto=update`로 엔티티와 스키마를 맞춰가며 개발합니다.
-    4. 테스트는 H2를 런타임으로 둘 수 있게 구성해 두었습니다.
+    4. 이메일 인증코드·로그아웃 토큰·로그인 실패 횟수처럼 만료가 필요한 값은 Redis TTL로 관리합니다.
+    5. 테스트는 H2 인메모리 DB(PostgreSQL 모드)로 실행합니다.
 
   </details>
 
@@ -76,8 +77,8 @@ Tools | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge
 
     1. 로컬 회원가입/로그인은 JWT 헤더 인증으로 Stateless하게 처리합니다.
     2. Google, Naver, LINE 소셜 로그인을 Spring Security OAuth2 Client로 연동합니다.
-    3. 로그아웃 시 토큰 블랙리스트로 재사용을 막습니다.
-    4. API와 정적 프론트(지도 화면)를 같은 서버에서 제공할 수 있습니다.
+    3. 로그아웃한 토큰은 만료 시각까지 Redis 블랙리스트에 두어 재사용을 막습니다.
+    4. 화면과 API를 같은 도메인에서 제공해 CORS를 열지 않습니다.
 
   </details>
 
@@ -103,32 +104,34 @@ Tools | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge
   </details>
 
   <details>
-  <summary><strong> 6️⃣ 정적 프론트 (HTML/JS)</strong></summary>
+  <summary><strong> 6️⃣ React & Vite</strong></summary>
     <div markdown="1">
 
-    1. Spring이 `static/`의 지도 UI를 바로 서빙합니다.
-    2. 회원가입·프로필 수정 페이지를 별도 SPA 없이 제공합니다.
-    3. 지도 클릭 → 장소 카드 → 그룹/리뷰 흐름을 한 화면에서 처리합니다.
+    1. 정적 HTML/JS로 만든 화면을 React 컴포넌트로 나눠 유지보수하기 쉽게 바꿨습니다.
+    2. 지도·회원가입·프로필 수정·추가 정보 입력 페이지를 React Router로 나누고 페이지 단위로 lazy 로드합니다.
+    3. 개발 중에는 Vite 프록시, 배포 환경에서는 nginx가 API 경로만 Spring으로 넘깁니다.
+    4. 지도 클릭 → 장소 카드 → 그룹/리뷰 흐름을 한 화면에서 처리합니다.
 
   </details>
 
   <details>
-  <summary><strong> 7️⃣ Docker & GitHub Actions</strong></summary>
+  <summary><strong> 7️⃣ Docker & Render</strong></summary>
     <div markdown="1">
 
-    1. JDK 17 Multi-stage 빌드로 이미지 크기를 줄이고 Non-root(`spring`)로 실행합니다.
-    2. Compose로 MySQL 8.4 + 앱을 묶고 healthcheck로 기동 순서를 맞춥니다.
-    3. 로컬은 `docker-compose.yml`(build), 운영은 `docker-compose.prod.yml`(GHCR pull)로 분리합니다.
-    4. `main` Push 시 Buildx로 이미지 빌드·푸시하고, `workflow_dispatch`로 SSH 수동 배포합니다.
+    1. Multi-stage 빌드로 실행 이미지에는 JRE·nginx·빌드 결과물만 담고 Non-root(`spring`)로 실행합니다.
+    2. `render.yaml`(Blueprint)에 웹 서비스·PostgreSQL·Redis를 함께 선언해 인프라 설정을 코드로 관리합니다.
+    3. Push하면 Render가 직접 빌드·배포하므로 별도의 이미지 저장소나 SSH 배포 스크립트가 필요 없습니다.
+    4. 무료 요금제에 맞춰 화면(nginx)과 백엔드(Spring)를 컨테이너 하나로 묶었습니다.
 
   </details>
 
   <details>
-  <summary><strong> 8️⃣ NAVITIME & Translation API</strong></summary>
+  <summary><strong> 8️⃣ NAVITIME & Translation & Gemini API</strong></summary>
     <div markdown="1">
 
     1. RapidAPI NAVITIME TotalNavi를 Backend Proxy로 호출해 API Key를 프론트에 노출하지 않습니다.
-    2. Google Cloud Translation으로 리뷰 텍스트를 ko/ja/en으로 번역합니다.
+    2. Google Cloud Translation으로 리뷰·쪽지 텍스트를 ko/ja/en으로 번역합니다.
+    3. Gemini가 그룹에 담은 장소로 날짜별 일정을 만들고, 서버가 휴무일·이동 거리를 다시 검증합니다.
 
   </details>
 
@@ -139,37 +142,52 @@ Tools | ![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge
 ## 📁 아키텍처
 ```
 Cheezemap/
-├── .github/workflows/deploy.yml    # GHCR 빌드·푸시 + SSH 수동 배포
-├── docker-compose.yml              # 로컬: MySQL + 앱 빌드
-├── docker-compose.prod.yml         # 운영: GHCR 이미지 pull
-├── Chizu/                          # Gradle Spring Boot 모듈 (여기가 실제 앱)
-│   ├── Dockerfile                  # Multi-stage (JDK build / JRE run)
+├── render.yaml                     # Render Blueprint (웹 서비스 + PostgreSQL + Redis)
+├── render/                         # Render 배포용: 화면 + 백엔드를 컨테이너 하나로 묶음
+│   ├── Dockerfile                  # Vite 빌드 → Gradle 빌드 → JRE + nginx 실행
+│   └── nginx.conf                  # API 경로는 Spring으로, 나머지는 React로
+├── docker-compose.yml              # 로컬: 백엔드(app) + 프론트(web) 빌드·실행
+├── Chizu/                          # 백엔드 (Gradle Spring Boot 모듈)
+│   ├── Dockerfile                  # 로컬 Compose용 백엔드 이미지
 │   ├── build.gradle
 │   ├── src/main/java/org/example/
 │   │   ├── auth/                   # 소셜 로그인 (Google / Naver / LINE)
-│   │   ├── user/                   # 회원가입, JWT 로그인, 마이페이지
+│   │   ├── user/                   # 회원가입, 이메일 인증, JWT 로그인, 마이페이지
 │   │   ├── place/                  # 장소 CRUD, 좋아요·즐겨찾기, 선호도, 주변 추천
 │   │   ├── autoPlace/              # Google Places 연동·캐시
 │   │   ├── menu/                   # 장소별 메뉴·메뉴 사진
 │   │   ├── group/                  # 그룹 CRUD, 공유, 복제
-│   │   ├── placeGroup/             # 그룹-장소 매핑
+│   │   ├── placeGroup/             # 그룹-장소 매핑, 장소별 메모
+│   │   ├── schedule/               # AI 여행 일정 제안 (Gemini)
 │   │   ├── review/                 # 리뷰·사진·좋아요
 │   │   ├── message/                # 1:1 메시지
 │   │   ├── route/                  # NAVITIME 대중교통 경로 Proxy
-│   │   ├── translate/              # Google Translate 리뷰 번역
-│   │   ├── config/                 # Security, JWT, OpenAPI
+│   │   ├── translate/              # Google Translate 리뷰·쪽지 번역
+│   │   ├── common/                 # 공통 엔티티·enum, 이미지 저장 (S3 / 로컬)
+│   │   ├── config/                 # Security, JWT, Redis 블랙리스트, 호출 제한, OpenAPI
 │   │   └── exception/
-│   └── src/main/resources/static/  # CHEESE MAP 지도 UI
-└── uploads/                        # 리뷰/유저 이미지 저장
+│   ├── src/main/resources/         # application.properties
+│   └── src/test/                   # 단위·보안 통합 테스트
+├── frontend/                       # 프론트엔드 (React + Vite)
+│   ├── Dockerfile, nginx.conf      # 로컬 Compose용 프론트 이미지
+│   ├── vite.config.js              # 개발 서버, API 프록시
+│   ├── public/                     # 이미지, 약관 페이지
+│   └── src/
+│       ├── pages/                  # 지도, 회원가입, 프로필 수정, 추가 정보 입력
+│       ├── map/                    # 지도·장소·그룹·일정·경로 컴포넌트와 로직
+│       └── styles/
+└── docimg/                         # README 이미지
 ```
 
 ```
 요청 흐름:
-- 브라우저 → 정적 지도 UI (Google Maps JS)
-- REST API → JWT 헤더 또는 OAuth2 콜백
+- 브라우저 → nginx → React 화면 (Google Maps JS)
+- 브라우저 → nginx → Spring REST API (JWT 헤더 또는 OAuth2 콜백)
 - Google Places API → AutoPlace 저장 후 Place와 연결
 - 추천 API → 반경 내 장소를 평점·리뷰 수·연령/성별 히트로 정렬
-- 경로 API → Backend Proxy → RapidAPI NAVITIME
+- 일정 API → 영업시간·이동 시간 계산 → Gemini → 서버 검증 후 저장
+- 대중교통 경로 API → Backend Proxy → RapidAPI NAVITIME
+- 자동차·도보 경로 → 브라우저에서 Google Maps JS 경로 라이브러리 호출
 - 번역 API → Google Cloud Translation (ko / ja / en)
 ```
 
@@ -177,6 +195,8 @@ Cheezemap/
 
 ## 📊 ERD 설계
 <img src="docimg/erd.png" width="800px" />
+
+> 위 그림은 초기 설계 기준이라 이후 추가된 장소 좋아요·일정 테이블이 빠져 있습니다. 현재 구조는 아래 목록을 참고해 주세요.
 
 ### 테이블 구조 (엔티티 기준)
 <details>
@@ -201,7 +221,11 @@ Cheezemap/
 
 #### 📁 그룹 관련
 - 그룹 (`table_group`) — `group`은 SQL 예약어라 테이블명 변경
-- 그룹-장소 (`PlaceGroup`)
+- 그룹-장소 (`PlaceGroup`) — 장소별 메모
+
+#### 🗓️ 일정 관련
+- 일정 (`Schedule`) — 시작일·일수, 출발 시간, 숙소, 테마
+- 일정 장소 (`ScheduleItem`) — 날짜별 방문 순서, 이동 시간·메모
 
 #### ⭐ 리뷰 관련
 - 리뷰 (`reviews`)
@@ -220,13 +244,14 @@ Cheezemap/
 
 ### 도메인 구성
 ```
-✅ 인증/인가: 로컬 회원가입·로그인, JWT, 토큰 블랙리스트 로그아웃
+✅ 인증/인가: 이메일 인증 회원가입·로그인, JWT, 토큰 블랙리스트 로그아웃, 로그인 시도 제한
 ✅ 소셜 로그인: Google / Naver / LINE OAuth2 (+ Google People API 프로필 보강)
-✅ 장소: 등록/수정/삭제, 사진, 좋아요·즐겨찾기, 클릭 선호도 기록
+✅ 장소: 등록/수정/삭제·사진(관리자), 좋아요·즐겨찾기, 클릭 선호도 기록
 ✅ 추천: 현재 위치 반경 내 평점·리뷰·세그먼트 히트 가중 정렬 (Top 20)
-✅ Google Places: Place ID로 상세 조회·사진 프록시, 로컬 캐시
-✅ 메뉴: 장소별 메뉴 CRUD 및 사진
+✅ Google Places: Place ID로 상세 조회, DB 캐시
+✅ 메뉴: 장소별 메뉴 조회, 등록/수정/삭제·사진(관리자)
 ✅ 그룹: 생성/수정/삭제, 장소 추가, 공유, 복제
+✅ 일정: 그룹 장소로 AI 일정 제안, 조회/삭제 (`/api/schedules`)
 ✅ 리뷰: 작성/수정/삭제, 사진, 좋아요 토글, 별점→선호도(`+5~-5`), 사용자 리뷰 최신순 조회
 ✅ 메시지: 송수신, 수정/삭제, 미읽음 개수, 닉네임 검색
 ✅ 유저: 마이페이지 조회/수정, 프로필 사진, Soft Delete 탈퇴
@@ -238,18 +263,19 @@ Cheezemap/
 
 ##  🛠 주요 기능
 ```
-🔐 인증: 회원가입 | JWT 로그인 | Blacklist 로그아웃 | Google/Naver/LINE
+🔐 인증: 이메일 인증 회원가입 | JWT 로그인 | 로그인 시도 제한 | Blacklist 로그아웃 | Google/Naver/LINE
 👤 유저: 마이페이지 | 프로필 사진 | 비밀번호 변경 | Soft Delete 탈퇴 | 내 리뷰
-🗺️ 지도: Google 기본 POI | 카테고리 Map ID 필터 | 장소 클릭 카드
-📍 장소: 등록 | 수정 | 삭제 | 사진 | 좋아요 | 즐겨찾기 | 선호도(hit)
+🗺️ 지도: Google 기본 POI | 카테고리 Map ID 필터 | 장소 클릭 카드 | 휠체어 접근 장소 표시
+📍 장소: 등록·수정·삭제·사진(관리자) | 좋아요 | 즐겨찾기 | 선호도(hit)
 🎯 추천: 반경 검색 | 평점 Shrinkage | 리뷰 Log 가중 | 세그먼트 hit 0.6
-🍽️ 메뉴: 등록 | 수정 | 삭제 | 사진
+🍽️ 메뉴: 조회 | 등록·수정·삭제·사진(관리자)
 📁 그룹: 생성 | 공유 | 복제 | 그룹에 장소 담기
+🗓️ 일정: AI 일정 제안 | 테마 | 숙소 기준 동선 | 영업시간 반영
 ⭐ 리뷰: 작성 | 사진 | 좋아요 | 장소 평점·리뷰 수 갱신 | 별점→선호도 `+5~-5`
 💬 메시지: 1:1 채팅 | 미읽음 알림
-🚇 경로: NAVITIME 대중교통 (최대 5개, time_optimized)
+🚇 경로: NAVITIME 대중교통 (최대 5개, time_optimized) | Google 자동차·도보
 🌐 번역: 리뷰, 쪽지 텍스트 ko / ja / en
-🐳 인프라: Docker Compose | GHCR | GitHub Actions CI/CD
+🐳 인프라: Docker | Render Blueprint 자동 배포
 ```
 
 <details>
@@ -257,9 +283,11 @@ Cheezemap/
   <br>
 
 - [x] 로컬 회원가입/로그인 후 JWT 발급 (BCrypt 비밀번호)
+- [x] 회원가입 이메일 인증 — 6자리 코드, 5분 유효, 5회 초과 시 재발급
+- [x] 로그인 5회 실패마다 잠금 (5분 → 15분 → 30분), IP별 분당 20회 제한
 - [x] 이메일·닉네임·전화번호 중복 검증
 - [x] 요청 헤더 기반 JWT 필터
-- [x] 로그아웃 시 토큰 블랙리스트
+- [x] 로그아웃 시 토큰 블랙리스트 (Redis), 비밀번호 변경 시 기존 토큰 무효화
 - [x] Google / Naver / LINE OAuth2 → 서비스 JWT 통합 발급
 - [x] 기존 로컬 계정과 소셜 계정 연결
 - [x] Google People API로 생일·성별·전화번호 보강
@@ -274,7 +302,9 @@ Cheezemap/
 - [x] Google Maps JS로 일본 리전 지도 표시
 - [x] 음식점/카페/편의·의료/관광/교통 카테고리별 Map ID 전환
 - [x] POI 클릭 시 Places API로 상세 조회
-- [x] `AutoPlace` 캐시 및 사진 미디어 URL 프록시
+- [x] 조회한 장소를 `AutoPlace`에 캐시해 Google API 재호출 최소화
+- [x] 휠체어 접근 정보가 확인된 주변 장소 표시
+- [x] 서버용 키와 브라우저용 키 분리, 외부 API·메일 발송 IP별 호출 제한
 </details>
 
 <details>
@@ -294,7 +324,7 @@ Cheezemap/
 
 - [x] 내 그룹 생성/조회/수정/삭제
 - [x] 그룹에 장소 추가·삭제 (추가 시 선호도 `+5`)
-- [x] 그룹 공유
+- [x] 그룹 공유 — 공유한 그룹만 다른 회원이 조회·복제 가능
 - [x] 그룹 복제(clone)
 </details>
 
@@ -323,74 +353,152 @@ Cheezemap/
 </details>
 
 <details>
-  <summary><strong>7️⃣ 대중교통 경로 & 번역</strong></summary>
+  <summary><strong>7️⃣ 경로 & 번역</strong></summary>
   <br>
 
 - [x] `GET /api/route/transit` — NAVITIME TotalNavi Backend Proxy
 - [x] 출발·도착 좌표 검증, 출발 시간 미지정 시 도쿄 현지 시간
 - [x] `shape` / `time_optimized` 등 옵션 서버 관리, 최대 5개 경로
 - [x] API Key 백엔드 관리 (프론트 미노출)
+- [x] 자동차·도보 경로는 Google Maps JS 경로 라이브러리로 계산 (자동차는 통행료 포함)
 - [x] `POST /api/translate` — Google Translate (ko / ja / en)
+</details>
+
+<details>
+  <summary><strong>8️⃣ AI 여행 일정</strong></summary>
+  <br>
+
+- [x] `POST /api/schedules/suggest` — 그룹에 담은 장소로 최대 7일 일정 생성 (Gemini)
+- [x] 가족·커플·친구·혼자 테마별 하루 방문 수와 체류 시간, 추천 장소 종류 적용
+- [x] 숙소를 지정하면 매일 숙소에서 출발해 숙소로 돌아오는 동선 구성
+- [x] Google Places 영업시간을 반영해 휴무일 배정 방지
+- [x] 이동 시간은 서버가 계산하고, 영업시간 위반이 줄거나 거리가 10% 넘게 줄 때만 2-opt로 순서 보정
+- [x] 일정에 넣지 못한 장소와 이유 표시
 </details>
 
 <br>
 
-## ⭐ CI/CD
+## ⭐ 배포
 
-Docker 기반 개발·운영 환경과 GitHub Actions CI/CD를 구성했습니다.
+[Render](https://render.com) Blueprint로 배포합니다. 웹 서비스·PostgreSQL·Redis 설정은 모두 `render.yaml`에 있습니다.
 
 **배포 흐름**
 
-`main Push → Docker Image Build → GHCR Push`
-
-`수동 배포(workflow_dispatch) → SSH 접속 → 최신 Image Pull → Docker Compose 재배포`
+`Blueprint에 연결한 브랜치에 Push → Render가 render/Dockerfile 빌드 → 자동 배포`
 
 <details>
-  <summary><strong> Docker / Compose</strong></summary>
-    <div markdown="1">
+  <summary><strong> Render 구성</strong></summary>
+  <br>
 
-- JDK 17 Multi-stage Dockerfile — 빌드(JDK) / 실행(JRE) 분리
-- Non-root(`spring`) 사용자로 애플리케이션 실행
-- `docker-compose.yml` — 로컬 빌드 + MySQL 8.4
-- `docker-compose.prod.yml` — GHCR 이미지 pull + MySQL 8.4
-- MySQL healthcheck 기반 기동 순서 제어
-- named volume으로 DB·업로드 파일 영속화
-- GitHub Secrets로 DB·JWT·OAuth·NAVITIME 등 환경변수 주입
+| 이름 | 종류 | 역할 |
+| --- | --- | --- |
+| `cheezemap` | Web Service (Docker) | nginx + Spring Boot를 컨테이너 하나로 실행 |
+| `cheezemap-db` | PostgreSQL 18 | 서비스 데이터 |
+| `cheezemap-redis` | Key Value (Redis 호환) | 이메일 인증코드, 로그아웃 토큰, 호출 제한 |
 
-  </details>
-
-<details>
-  <summary><strong> GitHub Actions</strong></summary>
-    <div markdown="1">
-
-- `.github/workflows/deploy.yml`
-- Buildx + GHA cache로 Docker Image Build & Push
-- 태그: branch / sha / latest
-- `workflow_dispatch` + SSH(`appleboy/ssh-action`)로 운영 서버 수동 배포
-
-  </details>
+- nginx가 10000번 포트로 요청을 받아 API 경로는 Spring(8080)으로, 나머지는 React 화면으로 보냅니다.
+- nginx는 Spring이 준비된 뒤에 열립니다.
+- API 경로를 추가하면 `render/nginx.conf`, `frontend/nginx.conf`, `frontend/vite.config.js`의 경로 목록을 함께 수정해야 합니다.
+</details>
 
 <details>
-  <summary><strong> 로컬 실행</strong></summary>
-    <div markdown="1">
-      <h3>Gradle 모듈은 루트가 아니라 <code>Chizu/</code> 입니다</h3>
+  <summary><strong> 처음 배포하기</strong></summary>
+  <br>
 
-      ```bash
-      # Docker Compose (권장)
-      # .env에 DB·JWT·OAuth·Google·NAVITIME 키 설정 후
-      docker compose up --build
+1. Render 대시보드에서 **New > Blueprint**를 선택하고 이 저장소를 연결합니다.
+2. `render.yaml`에 `sync: false`로 표시된 값(메일, Google, Gemini, NAVITIME, OAuth 키)을 화면에서 입력합니다. DB·Redis 접속 정보와 `JWT_SECRET`은 자동으로 채워집니다.
+3. 도메인을 연결했다면 환경변수에 `SITE_URL=https://도메인`을 추가합니다.
+4. Google·Naver·LINE 개발자 콘솔에 `https://도메인/login/oauth2/code/{google|naver|line}`을 콜백 주소로 등록합니다.
+</details>
 
-      # 또는 Gradle 직접 실행
-      # 1) MySQL에 cheezemap_db 준비
-      # 2) .env / application.properties에 키 설정
-      cd Chizu
-      ./gradlew bootRun
-      ```
+<details>
+  <summary><strong> 무료 요금제 주의사항</strong></summary>
+  <br>
 
-      <p>✅ 앱: <code>http://localhost:8080</code></p>
-      <p>✅ Swagger: <code>http://localhost:8080/swagger-ui.html</code></p>
-      <p>✅ 운영 Swagger: <a href="https://cheezemap.life/swagger-ui.html">https://cheezemap.life/swagger-ui.html</a></p>
-      <p>✅ IntelliJ에서는 <code>Chizu</code> 폴더를 Gradle 프로젝트로 열어야 의존성이 잡힙니다</p>
+- 15분 동안 요청이 없으면 서버가 잠들어, 다음 첫 접속이 느립니다.
+- 서버 디스크는 재배포·재시작·잠들 때마다 초기화됩니다. 업로드한 이미지를 보존하려면 `AWS_S3_BUCKET` 등 S3 환경변수를 설정해야 합니다.
+- PostgreSQL은 생성 30일 뒤 만료되고, 14일 안에 유료로 바꾸지 않으면 데이터가 삭제됩니다. 백업도 지원하지 않습니다.
+- Key Value는 재시작하면 데이터가 사라집니다.
+- SMTP 25·465·587 포트가 막혀 있어 2525 포트를 지원하는 Brevo로 메일을 보냅니다.
+
+자세한 내용은 [Render 무료 요금제 문서](https://render.com/docs/free)를 참고해 주세요.
+</details>
+
+<br>
+
+## 💻 로컬 실행
+
+**준비물**: JDK 17, Node.js 22, PostgreSQL, Redis
+
+저장소 루트에 `.env` 파일을 만듭니다.
+
+```properties
+# 필수
+SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/cheezemap_db
+SPRING_DATASOURCE_USERNAME=
+SPRING_DATASOURCE_PASSWORD=
+# 32바이트 이상
+JWT_SECRET=
+GOOGLE_API_KEY=
+
+# 필수 (사용하지 않는 소셜 로그인도 비워 두면 실행되지 않으므로 임의 값을 넣습니다)
+OAUTH2_GOOGLE_CLIENT_ID=
+OAUTH2_GOOGLE_CLIENT_SECRET=
+OAUTH2_GOOGLE_REDIRECT_URI=http://localhost:5173/login/oauth2/code/google
+OAUTH2_NAVER_CLIENT_ID=
+OAUTH2_NAVER_CLIENT_SECRET=
+OAUTH2_NAVER_REDIRECT_URI=http://localhost:5173/login/oauth2/code/naver
+OAUTH2_LINE_CLIENT_ID=
+OAUTH2_LINE_CLIENT_SECRET=
+OAUTH2_LINE_REDIRECT_URI=http://localhost:5173/login/oauth2/code/line
+
+# 선택: AI 일정, 대중교통 경로
+GEMINI_API_KEY=
+NAVITIME_API_KEY=
+
+# 선택: 이메일 회원가입 (Gmail 계정과 앱 비밀번호)
+MAIL_USERNAME=
+MAIL_PASSWORD=
+```
+
+Redis 주소는 기본값이 `localhost:6379`이며 `REDIS_HOST`, `REDIS_PORT`로 바꿀 수 있습니다. 이미지는 S3를 설정하지 않으면 `uploads/` 폴더에 저장됩니다.
+
+**백엔드** — Gradle 모듈은 루트가 아니라 `Chizu/`입니다. IntelliJ에서도 `Chizu` 폴더를 Gradle 프로젝트로 열어야 합니다.
+
+```bash
+cd Chizu
+./gradlew bootRun
+```
+
+**프론트엔드**
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+- 화면: `http://localhost:5173`
+- Swagger: `http://localhost:8080/swagger-ui.html`
+
+<details>
+  <summary><strong> Docker Compose로 실행</strong></summary>
+  <br>
+
+`docker-compose.yml`은 백엔드와 프론트만 실행합니다. PostgreSQL과 Redis는 따로 띄우고, 컨테이너에서 접근할 수 있도록 `.env`의 주소를 바꿔야 합니다.
+
+```properties
+SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/cheezemap_db
+REDIS_HOST=host.docker.internal
+```
+
+소셜 로그인을 쓴다면 `OAUTH2_*_REDIRECT_URI`의 포트도 `3000`으로 바꿉니다.
+
+```bash
+docker compose up --build
+```
+
+- 화면: `http://localhost:3000`
 </details>
 
 </br>
@@ -457,6 +565,8 @@ OAuth2 제공자별로 이름, 전화번호 등의 사용자 프로필 제공 �
 <details>
   <summary><strong>3️⃣ GitHub Container Registry (GHCR) 이미지 태그 대소문자 오류 및 배포 실패</strong></summary>
     <div markdown="1">
+
+> Render로 옮기기 전, GitHub Actions와 GHCR로 배포하던 때의 기록입니다. 해당 워크플로는 현재 저장소에 없습니다.
 
 **문제 상황**
 
